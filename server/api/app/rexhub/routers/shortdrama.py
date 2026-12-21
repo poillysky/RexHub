@@ -23,11 +23,12 @@ import urllib.request
 from collections import OrderedDict
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.rexhub import network_store, services_store
+from app.rexhub import config, network_store, services_store
 from app.rexhub.auth_guard import require_session, session_token
+from app.rexhub.routers import drama_hub
 
 router = APIRouter(prefix="/api/shortdrama", tags=["shortdrama"])
 
@@ -67,6 +68,8 @@ _PLACEHOLDER_RE = re.compile(r"\{([A-Za-z0-9_.-]+)\}")
 
 _cache: OrderedDict[str, tuple[float, dict]] = OrderedDict()
 _lock = threading.Lock()
+BRAND_DIR = config.BASE_DIR / "web" / "public" / "brand" / "drama"
+BRAND_FILE_RE = re.compile(r"^[a-z0-9_-]{1,40}\.png$")
 
 
 class SiteCard(BaseModel):
@@ -74,6 +77,7 @@ class SiteCard(BaseModel):
     name: str
     enabled: bool
     capabilities: list[str]
+    tier: str = "serious"
     ui: dict = Field(default_factory=dict)
 
 
@@ -287,9 +291,9 @@ def _get_json(path: str, base: str) -> dict:
             method="GET",
         )
         try:
-            # 本地插件地址必须直连，否则启用代理后会把 127.0.0.1 送进代理导致整体不可用
-            host = (urllib.parse.urlparse(base).hostname or "").lower()
-            if host in {"127.0.0.1", "localhost", "::1"}:
+            # 本地/内网服务地址必须直连，否则启用代理后会把 127.0.0.1 送进代理导致整体不可用
+            host = urllib.parse.urlparse(base).hostname or ""
+            if network_store.is_local_host(host):
                 with network_store.open_direct(request, TIMEOUT) as response:
                     return json.loads(response.read().decode("utf-8"))
             with network_store.open_url(request, TIMEOUT, "shortdrama") as response:
@@ -330,10 +334,20 @@ def _row(site: str) -> dict:
 def _visible_rows() -> list[dict]:
     rows: list[dict] = []
     for row in services_store.list_sources(SOURCE_KIND):
-        if not _endpoint(row, "shortdrama.catalog"):
-            continue
-        rows.append(row)
+        if drama_hub.is_hub(row) or _endpoint(row, "shortdrama.catalog"):
+            rows.append(row)
     return rows
+
+
+async def _hub_site(site: str) -> drama_hub.HubSite | None:
+    try:
+        return await asyncio.to_thread(drama_hub.resolve_site, site)
+    except HTTPException:
+        # hub 不可达时，若请求的是 legacy 服务（含别名）继续走旧逻辑，不把 hub 错误盖过去
+        legacy_id = SITE_ALIASES.get(site, site)
+        if services_store.get_service(legacy_id):
+            return None
+        raise
 
 
 def _raw_endpoint(row: dict, capability: str) -> dict:
@@ -518,13 +532,24 @@ def _site_ui(row: dict) -> dict:
 async def list_sites(request: Request) -> SiteListResponse:
     require_session(request)
     rows = _visible_rows()
+    hub_rows = [row for row in rows if drama_hub.is_hub(row)]
+    legacy_rows = [row for row in rows if not drama_hub.is_hub(row)]
     # 插件未启动时 _base 会阻塞到 healthcheck 超时，必须并发且放到线程池
     bases = await asyncio.gather(
-        *(_base_async(row) for row in rows),
+        *(_base_async(row) for row in legacy_rows),
         return_exceptions=True,
     )
     items: list[SiteCard] = []
-    for row, base in zip(rows, bases):
+    # drama-hub 服务会展开成多个站点（每个内容源一张卡片），tier 交给前端分区展示
+    hub_error: HTTPException | None = None
+    for row in hub_rows:
+        try:
+            cards = await asyncio.to_thread(drama_hub.site_cards, row)
+        except HTTPException as error:
+            hub_error = hub_error or error
+            continue
+        items.extend(SiteCard(**card) for card in cards)
+    for row, base in zip(legacy_rows, bases):
         if isinstance(base, BaseException):
             continue
         site_id, name = _site_meta(row)
@@ -537,7 +562,30 @@ async def list_sites(request: Request) -> SiteListResponse:
                 ui=_site_ui(row),
             )
         )
+    # 全部来源都不可用时把上游错误交给前端展示，避免误报「暂无可用的短剧片源」
+    if not items and hub_error is not None:
+        raise hub_error
     return SiteListResponse(items=items)
+
+
+@router.get("/brand/{filename}")
+async def brand_logo(
+    filename: str,
+    request: Request,
+    token: str | None = Query(default=None),
+):
+    """短剧片源品牌图标：本地静态资源，带会话鉴权（PWA 走 Cookie，iOS 走 query token）。"""
+    require_session(request, token)
+    if not BRAND_FILE_RE.fullmatch(filename):
+        raise HTTPException(status_code=404, detail="图标不存在")
+    target = BRAND_DIR / filename
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail="图标不存在")
+    return FileResponse(
+        target,
+        media_type="image/png",
+        headers={"Cache-Control": "private, max-age=86400"},
+    )
 
 
 @router.get("/search", response_model=DramaPage)
@@ -546,11 +594,28 @@ async def search_all(
     q: str = Query(min_length=1, max_length=100),
     page: int = Query(default=1, ge=1),
     limit: int = Query(default=0, ge=0, le=24),
+    tier: str = Query(default="serious", max_length=20),
 ) -> DramaPage:
-    """全局搜索：依次尝试可见站点，跳过不可用的插件。"""
+    """全局搜索：只搜指定分区（默认常规），先试 drama-hub 源再试其他站点。"""
     require_session(request)
-    rows = _visible_rows()
     last_error: HTTPException | None = None
+    hub_sites = await asyncio.to_thread(drama_hub.sites_by_tier, tier)
+    first_payload: dict | None = None
+    for ctx in hub_sites:
+        try:
+            payload = await asyncio.to_thread(drama_hub.search, ctx, q, page, limit)
+        except HTTPException as error:
+            if error.status_code in (404, 502, 503):
+                last_error = error
+                continue
+            raise
+        if first_payload is None:
+            first_payload = payload
+        if payload.get("items"):
+            return DramaPage(**payload)
+    if first_payload is not None:
+        return DramaPage(**first_payload)
+    rows = [row for row in _visible_rows() if not drama_hub.is_hub(row)]
     for row in rows:
         site_id, name = _site_meta(row)
         params: dict[str, object] = {"q": q, "page": page}
@@ -571,6 +636,11 @@ async def search_all(
 async def categories(request: Request, site: str) -> CatalogDimensions:
     """插件自带的分类维度；插件没有该接口时返回空列表。"""
     require_session(request)
+    ctx = await _hub_site(site)
+    if ctx is not None:
+        return CatalogDimensions(
+            dimensions=await asyncio.to_thread(drama_hub.dimensions, ctx)
+        )
     row = _row(site)
     spec = _endpoint(row, "shortdrama.categories")
     if spec:
@@ -594,6 +664,20 @@ async def catalog(
     limit: int = Query(default=0, ge=0, le=24),
 ) -> DramaPage:
     require_session(request)
+    ctx = await _hub_site(site)
+    if ctx is not None:
+        tid = str(
+            request.query_params.get("tid")
+            or request.query_params.get("category")
+            or ""
+        ).strip()
+        if tid.lower() == "all":
+            tid = ""
+        filters = drama_hub.parse_filters(request.query_params)
+        payload = await asyncio.to_thread(
+            drama_hub.category, ctx, tid, page, filters, limit
+        )
+        return DramaPage(**payload)
     row = _row(site)
     site_id, name = _site_meta(row)
     params: dict[str, object] = {"page": page}
@@ -617,6 +701,10 @@ async def search_site(
     limit: int = Query(default=0, ge=0, le=24),
 ) -> DramaPage:
     require_session(request)
+    ctx = await _hub_site(site)
+    if ctx is not None:
+        payload = await asyncio.to_thread(drama_hub.search, ctx, q, page, limit)
+        return DramaPage(**payload)
     row = _row(site)
     site_id, name = _site_meta(row)
     params: dict[str, object] = {"q": q, "page": page}
@@ -626,8 +714,11 @@ async def search_site(
 
 @router.get("/{site}/lists")
 async def rank_lists(request: Request, site: str) -> dict:
-    """榜单分组：优先用插件声明的 ranks，否则合成通用热门/最新。"""
+    """榜单分组：drama-hub 源返回榜单/分类/筛选三块；其余按插件声明兜底。"""
     require_session(request)
+    ctx = await _hub_site(site)
+    if ctx is not None:
+        return await asyncio.to_thread(drama_hub.lists, ctx)
     row = _row(site)
     if not _endpoint(row, "shortdrama.ranks"):
         return {
@@ -699,6 +790,17 @@ async def rank_list(
     limit: int = Query(default=0, ge=0, le=24),
 ) -> DramaPage:
     require_session(request)
+    ctx = await _hub_site(site)
+    if ctx is not None:
+        filters = drama_hub.parse_filters(request.query_params)
+        if not filters and filter_id:
+            filters = await asyncio.to_thread(
+                drama_hub.filter_from_legacy, ctx, filter_id
+            )
+        payload = await asyncio.to_thread(
+            drama_hub.category, ctx, rank, page, filters, limit
+        )
+        return DramaPage(**payload)
     row = _row(site)
     site_id, name = _site_meta(row)
     params: dict[str, object] = {
@@ -725,6 +827,10 @@ async def series(
     request: Request,
 ) -> SeriesDetail:
     require_session(request)
+    ctx = await _hub_site(site)
+    if ctx is not None:
+        payload = await asyncio.to_thread(drama_hub.detail, ctx, series_id)
+        return SeriesDetail(**payload)
     row = _row(site)
     site_id, name = _site_meta(row)
     payload = await _call(row, "shortdrama.detail", {"id": series_id})
@@ -779,6 +885,18 @@ async def play(
     上游变化只改服务配置，服务端与客户端零改动。
     """
     require_session(request, token)
+    ctx = await _hub_site(site)
+    if ctx is not None:
+        info = await asyncio.to_thread(drama_hub.resolve_play, ctx, episode_id)
+        url = (
+            str(request.base_url).rstrip("/")
+            + f"/api/shortdrama/{urllib.parse.quote(site, safe='')}"
+            + f"/episodes/{urllib.parse.quote(episode_id, safe='')}/stream"
+        )
+        session = session_token(request, token)
+        if session:
+            url = f"{url}?{urllib.parse.urlencode({'token': session})}"
+        return PlayInfo(url=url, headers={}, kind=info["kind"])
     row = _row(site)
     spec = _endpoint(row, "shortdrama.stream")
     if not spec:
@@ -813,6 +931,15 @@ async def stream(
     服务内部是 CDN 直链、自解密还是 302，服务端都不感知。
     """
     require_session(request, token)
+    ctx = await _hub_site(site)
+    if ctx is not None:
+        return await drama_hub.stream_response(
+            ctx,
+            episode_id,
+            request,
+            token_query=session_token(request, token),
+            sub=request.query_params.get("sub") or "",
+        )
     row = _row(site)
     spec = _endpoint(row, "shortdrama.stream")
     if not spec:

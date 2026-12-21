@@ -5,6 +5,8 @@ from typing import Any
 
 import app.core.pg as pg
 from app.search.constants import MAX_SEARCH_OFFSET, escape_ilike
+from app.search.keywords import _cjk_run_bigrams, has_cjk, search_hash_clause
+from app.search.resource_schema import ED2K_RESOURCES, RESOURCE_SOURCES
 from app.search.resource_format import (
     FILTERED_CORE_COLS,
     PUBLIC_RESOURCE_FILTER,
@@ -15,6 +17,7 @@ from app.search.resource_format import (
     pack_row_unsplit,
 )
 
+from .cache import cjk_bigram_index_available
 from .filters import _ILIKE_ESC, _list_enrich_sql
 
 
@@ -25,8 +28,6 @@ def _browse_page_params(p: int, ps: int) -> tuple[int, int, int]:
     offset = min((page - 1) * page_size, MAX_SEARCH_OFFSET)
     return page, page_size, offset
 
-
-_browse_indexes_ready = False
 
 # 浏览查询兜底超时：深翻页/大表 COUNT 超时后不再无限挂起
 _BROWSE_TIMEOUT_MS = 8000
@@ -45,21 +46,6 @@ def _empty_page(page: int, page_size: int, *, offset: int) -> dict[str, Any]:
 def _is_timeout(exc: Exception) -> bool:
     msg = str(exc).lower()
     return "timeout" in msg or "canceling statement" in msg
-
-
-def _ensure_browse_indexes() -> None:
-    """确保 browse 所需的 board_fid 索引已创建。"""
-    global _browse_indexes_ready
-    if _browse_indexes_ready:
-        return
-    try:
-        pg.query(
-            "CREATE INDEX IF NOT EXISTS idx_resource_sources_board_fid "
-            "ON resource_sources (board_fid)"
-        )
-    except Exception:
-        pass
-    _browse_indexes_ready = True
 
 
 def browse_resources(
@@ -94,11 +80,15 @@ def browse_resources(
     kw_params: list[Any] = []
     if len(kw) >= 2:
         pat = f"%{escape_ilike(kw)}%"
-        kw_sql = (
-            f"AND (r.filename ILIKE %s {_ILIKE_ESC} "
-            f"OR COALESCE(rs.title, '') ILIKE %s {_ILIKE_ESC})"
+        grams = (
+            list(dict.fromkeys(_cjk_run_bigrams(kw)))
+            if has_cjk(kw) and cjk_bigram_index_available()
+            else None
         )
-        kw_params = [pat, pat]
+        clause, kw_params = search_hash_clause(
+            pat, grams, include_description=False
+        )
+        kw_sql = f"AND {clause}"
 
     fid = (board_fid or "").strip()
     board_name = (board or "").strip()
@@ -107,18 +97,22 @@ def browse_resources(
 
     # 有 board_fid：按 fid 精确匹配，或 fid:% 前缀匹配
     if fid:
-        _ensure_browse_indexes()
         # 同时命中 141、141 子树与 141:% 前缀；141:689 这类「主 fid + 子 fid」也覆盖
         fid_params: list[Any] = [fid, f"{fid}:%%", *kw_params]
         list_sql = f"""
-WITH filtered AS (
-  SELECT {FILTERED_CORE_COLS}
-  FROM resource_sources rs
-  JOIN ed2k_resources r ON r.hash = rs.hash
+WITH deduped AS (
+  SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
+  FROM {RESOURCE_SOURCES} rs
+  JOIN {ED2K_RESOURCES} r ON r.hash = rs.hash
   WHERE (rs.board_fid = %s OR rs.board_fid LIKE %s)
   {PUBLIC_RESOURCE_FILTER}
   {link_sql}
   {kw_sql}
+  ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
+),
+filtered AS (
+  SELECT {FILTERED_CORE_COLS}
+  FROM deduped r
   ORDER BY r.created_at DESC
   LIMIT %s OFFSET %s
 )
@@ -131,9 +125,9 @@ WITH filtered AS (
         )
         if with_total_count:
             count_sql = f"""
-SELECT COUNT(*)::int AS total_count
-FROM resource_sources rs
-JOIN ed2k_resources r ON r.hash = rs.hash
+SELECT COUNT(DISTINCT r.hash)::int AS total_count
+FROM {RESOURCE_SOURCES} rs
+JOIN {ED2K_RESOURCES} r ON r.hash = rs.hash
 WHERE (rs.board_fid = %s OR rs.board_fid LIKE %s)
 {PUBLIC_RESOURCE_FILTER}
 {link_sql}
@@ -176,7 +170,7 @@ WHERE (rs.board_fid = %s OR rs.board_fid LIKE %s)
     params: list[Any] = []
     if link_sql:
         where.append(link_sql)
-    need_meta = bool(board_name or parent or kw_sql)
+    need_meta = bool(board_name or parent)
     if parent:
         where.append(
             "AND (rs.board_name = %s OR rs.board_name LIKE %s OR rs.board_name LIKE %s)"
@@ -195,11 +189,16 @@ WHERE (rs.board_fid = %s OR rs.board_fid LIKE %s)
 
     if need_meta:
         list_sql = f"""
-WITH filtered AS (
-  SELECT {FILTERED_CORE_COLS}
-  FROM resource_sources rs
-  JOIN ed2k_resources r ON r.hash = rs.hash
+WITH deduped AS (
+  SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
+  FROM {RESOURCE_SOURCES} rs
+  JOIN {ED2K_RESOURCES} r ON r.hash = rs.hash
   WHERE {where_sql}
+  ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
+),
+filtered AS (
+  SELECT {FILTERED_CORE_COLS}
+  FROM deduped r
   ORDER BY r.created_at DESC
   LIMIT %s OFFSET %s
 )
@@ -207,10 +206,15 @@ WITH filtered AS (
 """
     else:
         list_sql = f"""
-WITH filtered AS (
-  SELECT {FILTERED_CORE_COLS}
-  FROM ed2k_resources r
+WITH deduped AS (
+  SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
+  FROM {ED2K_RESOURCES} r
   WHERE {where_sql}
+  ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
+),
+filtered AS (
+  SELECT {FILTERED_CORE_COLS}
+  FROM deduped r
   ORDER BY r.created_at DESC
   LIMIT %s OFFSET %s
 )
@@ -225,15 +229,15 @@ WITH filtered AS (
     if with_total_count:
         if need_meta:
             count_sql = f"""
-SELECT COUNT(*)::int AS total_count
-FROM resource_sources rs
-JOIN ed2k_resources r ON r.hash = rs.hash
+SELECT COUNT(DISTINCT r.hash)::int AS total_count
+FROM {RESOURCE_SOURCES} rs
+JOIN {ED2K_RESOURCES} r ON r.hash = rs.hash
 WHERE {where_sql}
 """
         else:
             count_sql = f"""
-SELECT COUNT(*)::int AS total_count
-FROM ed2k_resources r
+SELECT COUNT(DISTINCT r.hash)::int AS total_count
+FROM {ED2K_RESOURCES} r
 WHERE {where_sql}
 """
         try:
@@ -280,7 +284,7 @@ def resource_by_hash(hash_: str) -> dict[str, Any] | None:
         return None
     sql = f"""
 SELECT {RESOURCE_SELECT}
-FROM ed2k_resources r
+FROM {ED2K_RESOURCES} r
 {SOURCE_META_JOIN}
 WHERE r.hash = %s
 {PUBLIC_RESOURCE_FILTER}

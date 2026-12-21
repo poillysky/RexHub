@@ -2,8 +2,8 @@
   "settings": {
     "resource_db": {
       "enabled": true,
-      "dsn": "postgresql://postgres:postgres@192.168.2.38:5435/ed2k",
-      "note": "色花资源库（仓库搜索）；勿填元库 SNS_META_DSN"
+      "dsn": "postgresql://postgres:postgres@192.168.2.38:5436/shtdb",
+      "note": "SHTDB 色花资源库（article/article_links）；勿填元库 SNS_META_DSN"
     },
     "bitmagnet_db": {
       "enabled": true,

@@ -7,6 +7,8 @@ from time import monotonic
 
 import asyncpg
 
+from app.search.resource_schema import ED2K_RESOURCES, RESOURCE_SOURCES
+
 from .constants import (
     BITMAGNET_TIMEOUT_MS,
     CACHE_MAX,
@@ -332,8 +334,8 @@ async def _search_bitmagnet(
 async def _sehuatang_meta(item: dict, rows) -> dict:
     """按 hash 批量取帖子信息：帖子标题、板块、来源帖、正文、预览图与提取码。
 
-    ed2k_resources 与 resource_sources 是 1:1（哈希唯一索引），
-    一次性批量读回比逐条回表快得多，也避免用无索引的链接数组做匹配。
+    SHTDB 同一 hash 可能出现在多个帖子（跨帖转贴），按列表/详情同一优先级
+    （主链接 > 更新时间 > 链接 id）取一条，避免字典覆盖成任意帖子。
     """
 
     hashes = [str(row["hash"] or "").upper() for row in rows if row["hash"]]
@@ -342,9 +344,10 @@ async def _sehuatang_meta(item: dict, rows) -> dict:
     try:
         got = await _fetch(
             item,
-            "SELECT hash, title, board_name, source_url, description, preview_images,"
-            " extract_password"
-            " FROM resource_sources WHERE hash = ANY($1::text[])",
+            "SELECT DISTINCT ON (hash) hash, title, board_name, source_url, description,"
+            " preview_images, extract_password"
+            f" FROM {RESOURCE_SOURCES} rs WHERE hash = ANY($1::text[])"
+            " ORDER BY hash, is_primary DESC, update_time DESC NULLS LAST, link_id DESC",
             hashes,
         )
     except Exception:  # noqa: BLE001 - 元数据缺失不影响检索
@@ -361,7 +364,7 @@ async def _search_sehuatang(
         item,
         keyword,
         limit,
-        table="ed2k_resources",
+        table=f"{ED2K_RESOURCES} r",
         columns="filename, ed2k_link, search_string, size, created_at, hash",
         column="filename",
         title_key="filename",

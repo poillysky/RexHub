@@ -10,6 +10,8 @@ export type DramaSite = {
   name: string;
   enabled: boolean;
   capabilities: string[];
+  /** 内容分区：serious（常规）/ private（私密） */
+  tier?: string;
   ui?: {
     shortdrama?: {
       title?: string;
@@ -70,8 +72,11 @@ export type DramaFilterItem = {
 };
 
 export type DramaFilterGroup = {
+  key?: string;
   title: string;
   items: DramaFilterItem[];
+  /** 可选分类作用域：声明后只在指定分类下显示 */
+  types?: string[];
 };
 
 export type DramaRank = {
@@ -84,6 +89,19 @@ export type DramaRankGroup = {
   id: string;
   title: string;
   ranks: DramaRank[];
+};
+
+export type DramaLists = {
+  groups: DramaRankGroup[];
+  classes: DramaFilterItem[];
+  rankings: DramaFilterItem[];
+  filters: DramaFilterGroup[];
+};
+
+export type DramaCatalogFilter = {
+  key: string;
+  slot: number;
+  value: string;
 };
 
 async function getJson<T>(path: string, signal?: AbortSignal): Promise<T> {
@@ -110,15 +128,20 @@ export async function fetchDramaSearch(
   );
 }
 
-export async function fetchDramaRankGroups(
+export async function fetchDramaLists(
   site: string,
   signal?: AbortSignal,
-): Promise<DramaRankGroup[]> {
-  const data = await getJson<{ groups: DramaRankGroup[] }>(
+): Promise<DramaLists> {
+  const data = await getJson<Partial<DramaLists>>(
     `/shortdrama/${encodeURIComponent(site)}/lists`,
     signal,
   );
-  return data.groups ?? [];
+  return {
+    groups: data.groups ?? [],
+    classes: data.classes ?? [],
+    rankings: data.rankings ?? [],
+    filters: data.filters ?? [],
+  };
 }
 
 export async function fetchDramaRank(
@@ -135,6 +158,28 @@ export async function fetchDramaRank(
   if (limit > 0) params.set('limit', String(limit));
   return getJson<DramaPage>(
     `/shortdrama/${encodeURIComponent(site)}/rank?${params}`,
+    signal,
+  );
+}
+
+/** 分类筛选页：tid 为分类 / 榜单 id，筛选值按 f_<key>@<slot> 透传。 */
+export async function fetchDramaCatalog(
+  site: string,
+  options: {
+    page?: number;
+    tid?: string;
+    filters?: DramaCatalogFilter[];
+  },
+  signal?: AbortSignal,
+): Promise<DramaPage> {
+  const params = new URLSearchParams({ page: String(options.page ?? 1) });
+  if (options.tid) params.set('tid', options.tid);
+  for (const filter of options.filters ?? []) {
+    if (!filter.value) continue;
+    params.set(`f_${filter.key}@${filter.slot}`, filter.value);
+  }
+  return getJson<DramaPage>(
+    `/shortdrama/${encodeURIComponent(site)}/catalog?${params}`,
     signal,
   );
 }

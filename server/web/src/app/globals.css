@@ -139,15 +139,16 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     color-scheme: light;
-    /* iOS PWA：禁单独 height:100%，否则会静默退出 cover，底栏露出白缝 */
-    --app-height: 100vh;
+    /* iOS PWA：禁单独 height:100%，否则会静默退出 cover，底栏露出白缝。
+       standalone 也不写 100vh：iOS 26 PWA 的 100vh 比可视区高，会把底部元素推出屏幕。 */
+    --app-height: 100dvh;
     --keyboard-inset: 0px;
     --chat-keyboard-inset: 0px;
     --form-keyboard-inset: 0px;
     --form-lift: 0px;
-    --vv-height: 100vh;
+    --vv-height: 100dvh;
     --vv-offset-top: 0px;
-    height: var(--app-height, 100vh);
+    height: var(--app-height, 100dvh);
     overflow: hidden;
     overscroll-behavior: none;
     background-color: #f2f2f7;
@@ -160,8 +161,8 @@
   body {
     margin: 0;
     padding: 0;
-    height: var(--app-height, 100vh);
-    min-height: var(--app-height, 100vh);
+    height: var(--app-height, 100dvh);
+    min-height: var(--app-height, 100dvh);
     max-height: none;
     overflow: hidden;
     overscroll-behavior: none;
@@ -175,7 +176,7 @@
     background-color: #05070c;
   }
   body > * {
-    height: var(--app-height, 100vh);
+    height: var(--app-height, 100dvh);
     min-height: 0;
   }
 }
@@ -187,14 +188,14 @@
 }
 
 html[data-standalone='1'] {
-  --app-height: 100vh;
+  --app-height: 100dvh;
 }
 
 html[data-standalone='1'],
 html[data-standalone='1'] body,
 html[data-standalone='1'] body > * {
-  height: var(--app-height, 100vh);
-  min-height: var(--app-height, 100vh);
+  height: var(--app-height, 100dvh);
+  min-height: var(--app-height, 100dvh);
 }
 
 /* env(safe-area) 偶发为 0：standalone / native 给底栏保底。

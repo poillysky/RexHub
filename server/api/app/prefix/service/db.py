@@ -7,6 +7,7 @@
 from typing import Any
 
 import app.core.pg as pg
+from app.search.resource_schema import RESOURCE_SOURCES
 
 from .params import PREFIX_SOURCES_PER_HASH, _active_scan_timeout
 
@@ -35,7 +36,7 @@ def _query_prefix_scan(sql: str, params: list[Any]) -> list[dict[str, Any]]:
 _PREFIX_META_LATERAL = f"""
 LEFT JOIN LATERAL (
   SELECT title, description, preview_images, board_fid, board_name, ed2k_links
-  FROM resource_sources
+  FROM {RESOURCE_SOURCES} rs_src
   WHERE hash = r.hash
   ORDER BY
     CASE

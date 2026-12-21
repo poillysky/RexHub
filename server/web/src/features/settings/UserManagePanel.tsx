@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronRight, KeyRound, LogOut, Ticket, Trash2, Users } from 'lucide-react';
+import { ChevronRight, KeyRound, LogOut, Trash2, Users } from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 import {
   adminCreateUser,
@@ -10,11 +10,8 @@ import {
   adminRevokeUserSessions,
   adminSetUserRole,
   authChangePassword,
-  fetchInviteCodes,
   listUsers,
-  rotateInviteCodes,
 } from '@/lib/api';
-import { copyText } from '@/lib/clipboard';
 import type { AuthUser } from '@/types/resource';
 import { AppPush } from '@/components/ui/AppPush';
 import { AppFootnote, AppMsg } from '@/components/ui/AppMsg';
@@ -25,7 +22,6 @@ type Sub =
   | 'password'
   | 'users'
   | 'create'
-  | 'invites'
   | { kind: 'detail'; user: AuthUser };
 
 /** 后端 bcrypt 只取前 72 字节，超出部分会被忽略 */
@@ -85,9 +81,6 @@ export function UserManagePanel({
   const [detailMsg, setDetailMsg] = useState('');
   const [deleteConfirm, setDeleteConfirm] = useState('');
 
-  const [invites, setInvites] = useState<{ admin: string; user: string } | null>(null);
-  const [inviteMsg, setInviteMsg] = useState('');
-
   const initial = (user?.username || '?').slice(0, 1).toUpperCase();
   const selfId = user?.id;
 
@@ -107,35 +100,6 @@ export function UserManagePanel({
   useEffect(() => {
     if (sub === 'users') void refreshUsers();
   }, [sub, refreshUsers]);
-
-  useEffect(() => {
-    if (sub !== 'invites' || !isAdmin) return;
-    setInviteMsg('');
-    fetchInviteCodes()
-      .then(setInvites)
-      .catch((e) => setInviteMsg(e instanceof Error ? e.message : '加载失败'));
-  }, [sub, isAdmin]);
-
-  async function onRotateInvites() {
-    if (!window.confirm('轮换后旧邀请码立即失效，确定继续？')) return;
-    setBusy(true);
-    setInviteMsg('');
-    try {
-      setInvites(await rotateInviteCodes());
-      setInviteMsg('已轮换，旧邀请码已失效');
-    } catch (e) {
-      setInviteMsg(e instanceof Error ? e.message : '轮换失败');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function onCopyInvite(kind: 'admin' | 'user') {
-    const code = invites?.[kind];
-    if (!code) return;
-    const ok = await copyText(code);
-    setInviteMsg(ok ? `已复制${kind === 'admin' ? '管理员' : '普通用户'}邀请码` : '复制失败，请手动选择文本');
-  }
 
   async function onChangePassword() {
     const err = passwordError(nextPwd);
@@ -319,18 +283,6 @@ export function UserManagePanel({
                   <ChevronRight className="settings-nav__chev" size={16} strokeWidth={2.25} />
                 </button>
               </li>
-              <li>
-                <button type="button" className="settings-nav" onClick={() => setSub('invites')}>
-                  <span className="settings-nav__icon settings-nav__icon--indigo" aria-hidden>
-                    <Ticket size={14} strokeWidth={2.25} />
-                  </span>
-                  <span className="settings-nav__main">
-                    <span className="settings-nav__title">邀请码</span>
-                    <span className="settings-nav__desc">查看 · 复制 · 轮换 · 决定注册角色</span>
-                  </span>
-                  <ChevronRight className="settings-nav__chev" size={16} strokeWidth={2.25} />
-                </button>
-              </li>
             </ul>
           </>
         ) : null}
@@ -424,60 +376,6 @@ export function UserManagePanel({
             </button>
           </div>
           {pwdMsg ? <AppMsg onDismiss={() => setPwdMsg('')}>{pwdMsg}</AppMsg> : null}
-        </AppPush>
-      ) : null}
-
-      {sub === 'invites' ? (
-        <AppPush
-          title="邀请码"
-          scrollKey="users-invites"
-          onBack={() => setSub(null)}
-        >
-          <p className="settings-group-label">当前有效邀请码</p>
-          <ul className="settings-group">
-            <li>
-              <div className="settings-kv">
-                <span className="settings-kv__key">管理员注册</span>
-                <span className="settings-kv__val">{invites?.admin || '—'}</span>
-              </div>
-            </li>
-            <li>
-              <div className="settings-kv">
-                <span className="settings-kv__key">普通用户注册</span>
-                <span className="settings-kv__val">{invites?.user || '—'}</span>
-              </div>
-            </li>
-          </ul>
-          <div className="app-actions">
-            <button
-              type="button"
-              className="app-btn-secondary"
-              disabled={!invites?.admin}
-              onClick={() => void onCopyInvite('admin')}
-            >
-              复制管理员码
-            </button>
-            <button
-              type="button"
-              className="app-btn-secondary"
-              disabled={!invites?.user}
-              onClick={() => void onCopyInvite('user')}
-            >
-              复制普通用户码
-            </button>
-          </div>
-          <AppFootnote>邀请码只存元库；轮换后旧码立即失效，已注册账号不受影响。</AppFootnote>
-          <div className="app-actions">
-            <button
-              type="button"
-              className="app-btn-primary app-btn-block"
-              disabled={busy}
-              onClick={() => void onRotateInvites()}
-            >
-              轮换邀请码
-            </button>
-          </div>
-          <AppMsg onDismiss={() => setInviteMsg('')}>{inviteMsg}</AppMsg>
         </AppPush>
       ) : null}
 

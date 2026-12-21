@@ -22,7 +22,7 @@ import { useStackCover } from '@/hooks/useStackCover';
 import { UserManagePanel } from './UserManagePanel';
 import { BitmagnetDbPanel } from './BitmagnetDbPanel';
 import { P115Panel } from './P115Panel';
-import { ForumManagePanel } from './ForumManagePanel';
+import { ResourceDbPanel } from './ResourceDbPanel';
 import { AiModelsPanel } from './AiModelsPanel';
 import { NetworkPanel } from './NetworkPanel';
 import { CloudSaverPanel } from './CloudSaverPanel';
@@ -125,7 +125,7 @@ const SECTIONS: Section[] = [
       {
         id: 'forum',
         title: '色花堂',
-        desc: '链接信息 · 论坛板块',
+        desc: '连接信息 · 数据备份',
         tags: ['片商'],
         Icon: MessagesSquare,
         accent: 'blue',
@@ -290,7 +290,7 @@ export function SettingsScreen() {
         <CloudSaverPanel onBack={() => setPanel('hub')} />
       ) : null}
       {panel === 'forum' ? (
-        <ForumManagePanel onBack={() => setPanel('hub')} />
+        <ResourceDbPanel title="色花堂" onBack={() => setPanel('hub')} />
       ) : null}
       {panel === 'avdb' ? (
         <AvdbPanel onBack={() => setPanel('hub')} />

@@ -6,38 +6,6 @@
 import { apiFetch, parseError } from './client';
 import type { Envelope } from './client';
 
-export type ForumRegionId = 'japan' | 'china' | 'western' | 'mixed' | 'other';
-
-export type SehuatangForumSettings = {
-  regionByKey: Record<string, ForumRegionId>;
-  updated_at?: string;
-};
-
-export async function getSehuatangForumSettings(): Promise<SehuatangForumSettings> {
-  const res = await apiFetch('/settings/forum/sehuatang');
-  if (!res.ok) throw new Error(await parseError(res));
-  const data = ((await res.json()) as Envelope<SehuatangForumSettings>).data;
-  return {
-    regionByKey: (data?.regionByKey || {}) as Record<string, ForumRegionId>,
-    updated_at: data?.updated_at,
-  };
-}
-
-export async function putSehuatangForumSettings(body: {
-  regionByKey: Record<string, ForumRegionId>;
-}): Promise<SehuatangForumSettings> {
-  const res = await apiFetch('/settings/forum/sehuatang', {
-    method: 'PUT',
-    body: JSON.stringify({ regionByKey: body.regionByKey }),
-  });
-  if (!res.ok) throw new Error(await parseError(res));
-  const data = ((await res.json()) as Envelope<SehuatangForumSettings>).data;
-  return {
-    regionByKey: (data?.regionByKey || {}) as Record<string, ForumRegionId>,
-    updated_at: data?.updated_at,
-  };
-}
-
 export type NetworkConfig = {
   proxyUrl?: string;
   proxyEnabled?: boolean;

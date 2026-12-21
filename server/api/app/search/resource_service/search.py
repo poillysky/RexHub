@@ -6,6 +6,7 @@ from typing import Any
 
 import app.core.pg as pg
 from app.core.region_board_allowlist import normalize_region, region_allowlist_sql
+from app.search.resource_schema import ED2K_RESOURCES
 from app.search.av import (
     is_av_code_keyword,
     is_uncensored_maker_code,
@@ -77,17 +78,17 @@ def _search_count_sql(where_sql: str, *, meta_sql: str = "") -> str:
     """
     if not meta_sql.strip():
         return f"""
-SELECT COUNT(*)::int AS total_count
-FROM ed2k_resources r
+SELECT COUNT(DISTINCT r.hash)::int AS total_count
+FROM {ED2K_RESOURCES} r
 WHERE {where_sql}
 """
     return f"""
 WITH cand AS MATERIALIZED (
   SELECT r.hash, r.filename
-  FROM ed2k_resources r
+  FROM {ED2K_RESOURCES} r
   WHERE {where_sql}
 )
-SELECT COUNT(*)::int AS total_count
+SELECT COUNT(DISTINCT r.hash)::int AS total_count
 FROM cand r
 {FILTER_META_JOIN}
 WHERE TRUE
@@ -110,33 +111,56 @@ def _search_list_sql(
     """
     if not with_meta:
         return f"""
-WITH filtered AS (
-  SELECT {FILTERED_CORE_COLS}
-  FROM ed2k_resources r
+WITH deduped AS (
+  SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
+  FROM {ED2K_RESOURCES} r
   WHERE {where_sql}
+  ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
+),
+filtered AS (
+  SELECT {FILTERED_CORE_COLS}
+  FROM deduped r
   ORDER BY {order}
   LIMIT %s OFFSET %s
 )
 {_list_enrich_sql("filtered")}
 """
-    total_col = ", count(*) OVER () AS __total" if with_total else ""
-    enrich = (
-        f"""
-SELECT {RESOURCE_SELECT}, r.__total
+    if with_total:
+        # 同一 hash 可能跨帖重复：先按 hash 去重再分页/计数，总数与列表口径一致
+        return f"""
+WITH cand AS MATERIALIZED (
+  SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
+  FROM {ED2K_RESOURCES} r
+  WHERE {where_sql}
+  ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
+),
+matched AS MATERIALIZED (
+  SELECT {FILTERED_CORE_COLS}
+  FROM cand r
+  {FILTER_META_JOIN}
+  WHERE TRUE
+  {meta_sql}
+),
+filtered AS (
+  SELECT {FILTERED_CORE_COLS}
+  FROM matched r
+  {FILTER_META_JOIN}
+  ORDER BY {order}
+  LIMIT %s OFFSET %s
+)
+SELECT {RESOURCE_SELECT}, (SELECT count(*)::int FROM matched) AS __total
 FROM filtered r
 {LIST_META_JOIN}
 """
-        if with_total
-        else _list_enrich_sql("filtered")
-    )
     return f"""
 WITH cand AS MATERIALIZED (
-  SELECT {FILTERED_CORE_COLS}
-  FROM ed2k_resources r
+  SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
+  FROM {ED2K_RESOURCES} r
   WHERE {where_sql}
+  ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
 ),
 filtered AS (
-  SELECT {FILTERED_CORE_COLS}{total_col}
+  SELECT {FILTERED_CORE_COLS}
   FROM cand r
   {FILTER_META_JOIN}
   WHERE TRUE
@@ -144,7 +168,7 @@ filtered AS (
   ORDER BY {order}
   LIMIT %s OFFSET %s
 )
-{enrich}
+{_list_enrich_sql("filtered")}
 """
 
 

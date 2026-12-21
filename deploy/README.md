@@ -18,11 +18,9 @@ cd rexhub-deploy
 cp /path/to/deploy/docker-compose.rexhub.yml docker-compose.yml
 
 docker compose pull && docker compose up -d
-# 首次登录拿邀请码
-docker logs rexhub | grep 管理员邀请码
 ```
 
-访问 `http://NAS_IP:3020`。
+访问 `http://NAS_IP:3020`。新库首次打开登录页会直接进入「创建管理员账号」流程；创建后只能走账号登录。
 
 ## 持久化
 

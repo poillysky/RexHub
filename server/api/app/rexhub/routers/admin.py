@@ -24,6 +24,7 @@ class ServiceBody(BaseModel):
     url: str = ""
     api_base: str = ""
     source_kind: str = ""
+    protocol: str = ""
     enabled: bool = True
     username: str = ""
     password: str = ""
@@ -63,6 +64,7 @@ _SERVICE_PUBLIC_FIELDS = (
     "url",
     "api_base",
     "source_kind",
+    "protocol",
     "enabled",
     "endpoints",
     "ui",

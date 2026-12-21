@@ -10,14 +10,14 @@
 # 目录: 任意目录放本文件 + data/ + config/
 # 启动: docker compose pull && docker compose up -d
 # 访问: http://NAS_IP:3020
-# 首次登录: docker logs rexhub | grep 管理员邀请码
+# 首次登录: 打开登录页创建管理员账号（免邀请码）
 # ============================================================
 
 name: rexhub
 
 services:
   app:
-    image: poillysky/rexhub:1.0.0
+    image: poillysky/rexhub:1.0.1
     container_name: rexhub
     restart: always
     ports:

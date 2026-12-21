@@ -8,6 +8,7 @@ import logging
 from typing import Any
 
 from app.search.constants import escape_ilike
+from app.search.resource_schema import ED2K_RESOURCES, RESOURCE_SOURCES
 from app.search.resource_format import PUBLIC_RESOURCE_FILTER
 
 from .codes import _std_code_key
@@ -189,8 +190,8 @@ SELECT
   rs.board_fid,
   rs.board_name,
   rs.ed2k_links
-FROM resource_sources rs
-JOIN ed2k_resources r ON r.hash = rs.hash
+FROM {RESOURCE_SOURCES} rs
+JOIN {ED2K_RESOURCES} r ON r.hash = rs.hash
 WHERE TRUE
 {PUBLIC_RESOURCE_FILTER}
   AND rs.title ILIKE %s ESCAPE '\\'

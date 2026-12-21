@@ -28,12 +28,6 @@ class AuthBody(BaseModel):
     password: str = Field(min_length=1, max_length=128)
 
 
-class RegisterBody(AuthBody):
-    """注册需邀请码：决定注册后的角色（管理员 / 普通用户）。"""
-
-    invite_code: str = Field(min_length=1, max_length=32)
-
-
 class ChangePasswordBody(BaseModel):
     current_password: str = Field(min_length=1, max_length=128)
     new_password: str = Field(min_length=1, max_length=128)
@@ -143,21 +137,32 @@ def require_admin(request: Request) -> dict[str, Any]:
     return user
 
 
+@router.get("/status", response_model=Envelope)
+def auth_status() -> Envelope:
+    """公开状态：库里是否已有账号（首次部署走创建管理员流程，之后只能登录）。"""
+    return Envelope(
+        data={"has_users": auth_store.user_count() > 0},
+        message="ok",
+    )
+
+
 @router.post("/register", response_model=Envelope)
-def register(body: RegisterBody, request: Request, response: Response) -> Envelope:
+def register(body: AuthBody, request: Request, response: Response) -> Envelope:
+    """首次创建管理员账号；库里已有账号时关闭注册，只能登录。"""
     _enforce_rate_limit(
         request,
         "auth:register",
         limit=REGISTER_LIMIT,
         window_s=REGISTER_WINDOW_S,
     )
-    is_admin = auth_store.resolve_invite(body.invite_code)
-    if is_admin is None:
-        raise HTTPException(status_code=400, detail="注册码无效")
+    if auth_store.user_count() > 0:
+        raise HTTPException(status_code=403, detail="系统已初始化，请使用账号登录")
     try:
-        user = auth_store.create_user(body.username, body.password, is_admin=is_admin)
+        user = auth_store.create_first_admin(body.username, body.password)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
+    if user is None:
+        raise HTTPException(status_code=403, detail="系统已初始化，请使用账号登录")
     raw = auth_store.create_session(int(user["id"]))
     _set_session_cookie(request, response, raw)
     response.status_code = 201
@@ -197,18 +202,6 @@ def me(user: dict[str, Any] = Depends(require_user)) -> Envelope:
     return Envelope(data=auth_store.public_user(user), message="ok")
 
 
-@router.get("/invites", response_model=Envelope)
-def get_invites(_admin: dict[str, Any] = Depends(require_admin)) -> Envelope:
-    """管理员查看当前邀请码（注册码）。"""
-    return Envelope(data=auth_store.invite_codes(), message="ok")
-
-
-@router.post("/invites/rotate", response_model=Envelope)
-def rotate_invites(_admin: dict[str, Any] = Depends(require_admin)) -> Envelope:
-    """管理员轮换邀请码，旧码立即失效。"""
-    return Envelope(data=auth_store.rotate_invites(), message="rotated")
-
-
 @router.post("/password", response_model=Envelope)
 def change_password(
     body: ChangePasswordBody,
@@ -238,7 +231,7 @@ def admin_create_user(
     response: Response,
     _admin: dict[str, Any] = Depends(require_admin),
 ) -> Envelope:
-    """管理员创建用户：角色直接指定，邀请码只用于自助注册。"""
+    """管理员创建用户：角色直接指定。"""
     try:
         user = auth_store.create_user(
             body.username,

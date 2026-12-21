@@ -13,6 +13,7 @@
 from typing import Any
 
 import app.core.pg as pg
+from app.search.resource_schema import ED2K_RESOURCES
 from app.search.resource_format import (
     FILTERED_CORE_COLS,
     FILTER_META_JOIN,
@@ -53,13 +54,13 @@ def search_count(
         sql = f"""
 WITH cand AS MATERIALIZED (
   SELECT r.hash, r.filename
-  FROM ed2k_resources r
+  FROM {ED2K_RESOURCES} r
   WHERE ({where_sql})
   {PUBLIC_RESOURCE_FILTER}
   {extra_where}
   LIMIT %s
 )
-SELECT COUNT(*)::int AS total
+SELECT COUNT(DISTINCT r.hash)::int AS total
 FROM cand r
 {FILTER_META_JOIN}
 WHERE ({meta_where})
@@ -67,8 +68,8 @@ WHERE ({meta_where})
         args = [*params, _SEARCH_COUNT_CAP * _COUNT_SCAN_FACTOR, *meta_params]
     else:
         sql = f"""
-SELECT COUNT(*)::int AS total FROM (
-  SELECT 1 FROM ed2k_resources r
+SELECT COUNT(DISTINCT hash)::int AS total FROM (
+  SELECT r.hash FROM {ED2K_RESOURCES} r
   WHERE ({where_sql})
   {PUBLIC_RESOURCE_FILTER}
   {extra_where}
@@ -110,62 +111,95 @@ def search_list(
     meta_params = meta_params or []
     order = _BM_ARM_ORDER.get(sort_key, _BM_ARM_ORDER["default"])
     if meta_where.strip():
-        total_col = "count(*) OVER () AS __total" if with_total else ""
-        outer_extra = ", r.__total" if with_total else ""
-        enrich = (
-            f"""
-SELECT {RESOURCE_SELECT}{outer_extra}
-FROM filtered r
-{LIST_META_JOIN}
-"""
-            if with_total
-            else _list_enrich_sql("filtered")
-        )
-        sql = f"""
+        if with_total:
+            # 同一 hash 可能跨帖重复：先按 hash 去重，再过滤/分页/计数
+            sql = f"""
 WITH cand AS MATERIALIZED (
-  SELECT {FILTERED_CORE_COLS}
-  FROM ed2k_resources r
+  SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
+  FROM {ED2K_RESOURCES} r
   WHERE ({where_sql})
   {PUBLIC_RESOURCE_FILTER}
   {extra_where}
+  ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
+),
+matched AS MATERIALIZED (
+  SELECT {FILTERED_CORE_COLS}
+  FROM cand r
+  {FILTER_META_JOIN}
+  WHERE ({meta_where})
 ),
 filtered AS (
-  SELECT {FILTERED_CORE_COLS}{', ' + total_col if total_col else ''}
+  SELECT {FILTERED_CORE_COLS}
+  FROM matched r
+  ORDER BY {order}
+  LIMIT %s OFFSET %s
+)
+SELECT {RESOURCE_SELECT}, (SELECT count(*)::int FROM matched) AS __total
+FROM filtered r
+{LIST_META_JOIN}
+"""
+        else:
+            sql = f"""
+WITH cand AS MATERIALIZED (
+  SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
+  FROM {ED2K_RESOURCES} r
+  WHERE ({where_sql})
+  {PUBLIC_RESOURCE_FILTER}
+  {extra_where}
+  ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
+),
+filtered AS (
+  SELECT {FILTERED_CORE_COLS}
   FROM cand r
   {FILTER_META_JOIN}
   WHERE ({meta_where})
   ORDER BY {order}
   LIMIT %s OFFSET %s
 )
-{enrich}
+{_list_enrich_sql("filtered")}
 """
         args = [*params, *meta_params, fetch_limit, offset]
         # 候选阶段没有 LIMIT，强制索引序只会白扫一遍
         planner = None
     else:
-        # 单表也有窗口计数：排序本就要物化全部命中，count(*) OVER () 免费，
-        # 避免 total 落到封顶 1000 的 search_count 上（麻豆传媒 3065 会报成 1000）
-        total_col = "count(*) OVER () AS __total" if with_total else ""
-        enrich = (
-            f"""
-SELECT {RESOURCE_SELECT}, r.__total
-FROM filtered r
-{LIST_META_JOIN}
-"""
-            if with_total
-            else _list_enrich_sql("filtered")
-        )
-        sql = f"""
-WITH filtered AS (
-  SELECT {FILTERED_CORE_COLS}{', ' + total_col if total_col else ''}
-  FROM ed2k_resources r
+        if with_total:
+            sql = f"""
+WITH matched AS MATERIALIZED (
+  SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
+  FROM {ED2K_RESOURCES} r
   WHERE ({where_sql})
   {PUBLIC_RESOURCE_FILTER}
   {extra_where}
+  ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
+),
+filtered AS (
+  SELECT {FILTERED_CORE_COLS}
+  FROM matched r
   ORDER BY {order}
   LIMIT %s OFFSET %s
 )
-{enrich}
+SELECT {RESOURCE_SELECT},
+       (SELECT count(*)::int FROM matched) AS __total
+FROM filtered r
+{LIST_META_JOIN}
+"""
+        else:
+            sql = f"""
+WITH deduped AS (
+  SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
+  FROM {ED2K_RESOURCES} r
+  WHERE ({where_sql})
+  {PUBLIC_RESOURCE_FILTER}
+  {extra_where}
+  ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
+),
+filtered AS (
+  SELECT {FILTERED_CORE_COLS}
+  FROM deduped r
+  ORDER BY {order}
+  LIMIT %s OFFSET %s
+)
+{_list_enrich_sql("filtered")}
 """
         args = [*params, fetch_limit, offset]
         planner = (

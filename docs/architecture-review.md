@@ -94,7 +94,7 @@ RexHub 是「一套自托管后端 + 两个客户端」的媒体/资源聚合系
 | 聚合搜索 | 影视/片商两套 scope，多源并行 + 预算控制 | [scope_routes.py](file:///Volumes/vol1T/project/RexHub/server/api/app/search/scope_routes.py#L469-L523) |
 | 影视 | TMDB 类货架/详情/影人、MoviePilot、MorePlay 多线路解析 | [moviepilot_routes.py](file:///Volumes/vol1T/project/RexHub/server/api/app/core/moviepilot_routes.py)、[moreplay_routes.py](file:///Volumes/vol1T/project/RexHub/server/api/app/core/moreplay_routes.py#L433-L562) |
 | 片商 | AVDB 榜单/演员/实体/评论/种子 | [makers/router.py](file:///Volumes/vol1T/project/RexHub/server/api/app/makers/router.py) |
-| 短剧 | 站点/目录/榜单/搜索/播放、流代理（站点来源待短剧服务接入） | [shortdrama.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/routers/shortdrama.py#L773-L899) |
+| 短剧 | 站点/目录/榜单/筛选/搜索/播放、流代理（drama-hub 适配，按常规 / 私密分区） | [shortdrama.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/routers/shortdrama.py)、[drama_hub.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/routers/drama_hub.py) |
 | 115 | 目录、上传、转存、删除/移动/复制、播放直链、云端与本地解压、观看进度 | [pan.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/routers/pan.py#L219-L726) |
 | AI | OpenAI 兼容对话、SSE、AI 搜索、预设、向量编码 | [assistant_routes.py](file:///Volumes/vol1T/project/RexHub/server/api/app/ai/assistant_routes.py#L573-L621) |
 | 服务管理 | NAS 服务卡片、连通性探测（NAS 走 socket） | [services_store.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/services_store.py)、[admin.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/routers/admin.py) |
@@ -117,8 +117,9 @@ RexHub 是「一套自托管后端 + 两个客户端」的媒体/资源聚合系
 
 - 插件框架已删除。服务管理（`services.json`）当前只承载 NAS 服务卡片：`host/port` + `section`（general / movie / girl）。
 - PWA 服务管理提供固定面板：Bitmagnet、CloudSaver、色花堂、AVDB、MoviePilot、MorePlay；**不再提供「短剧源」录入**。
-- 后端仍保留 `source_kind` / `api_base` / `endpoints{}` / `ui{}` 字段与 `list_sources("shortdrama")` 读取链路，供短剧服务后续直接接入；当前无条目时短剧站点为空。
-- 短剧路由按 `source_kind` 读取记录，端点缺省时用 `DEFAULT_ENDPOINTS` + `CAPABILITY_ALIASES`（如 `shortdrama.ranks` 回退 `video.ranks`/`ranks`）兜底。
+- 后端保留 `source_kind` / `api_base` / `protocol` / `endpoints{}` / `ui{}` 字段与 `list_sources("shortdrama")` 读取链路。
+- 短剧已接入独立 drama-hub 聚合服务：`services.json` 中 `source_kind=shortdrama`、`protocol=drama-hub`、`api_base=http://127.0.0.1:8787`。适配层 [drama_hub.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/routers/drama_hub.py) 把 `/api/sources` 的每个源展开为站点并按 `tier` 分常规（serious）/ 私密（private），榜单 / 分类 / 筛选 / 搜索 / 详情 / 播放逐项映射到 drama-hub 协议；播放走 RexHub 流代理，m3u8 清单里的分片地址重写为 RexHub 自身代理地址。
+- 其他短剧路由仍按 `source_kind` 读取记录，端点缺省时用 `DEFAULT_ENDPOINTS` + `CAPABILITY_ALIASES`（如 `shortdrama.ranks` 回退 `video.ranks`/`ranks`）兜底。
 - 探测按有无 `host+port` 分流：NAS 服务走 socket，内容源走 HTTP HEAD。
 - 出站调度统一管理全局/每 host 并发、请求间距、429/503 退避、取消令牌。
 - 拉页阶梯：`curl_cffi` → `httpx` → FlareSolverr；流代理逐跳解析 DNS 并拒绝内网/回环地址。
@@ -157,7 +158,7 @@ RexHub 是「一套自托管后端 + 两个客户端」的媒体/资源聚合系
 | 搜索 | 影视（Bitmagnet/CloudSaver）与片商（AVDB/Bitmagnet/色花堂）双范围、筛选、无限分页、详情、115 转存、AI 对话、板块 |
 | 影视 | 货架/榜单/探索、MoviePilot 搜索与下载、影人、PT 搜索、MorePlay 流式片源 |
 | 片商 | AVDB 榜单、标签、演员、实体、片单、评论、种子与播放源 |
-| 短剧 | 短剧站点、目录、榜单、搜索、详情、选集、播放（服务未接入时为空态） |
+| 短剧 | 站点按常规 / 私密分区、目录（榜单货架 + 分类筛选）、搜索、详情、选集、播放 |
 | 更多 | 用户/管理员、外观、115、Bitmagnet、CloudSaver、色花堂、AVDB、MoviePilot、MorePlay、网络、AI |
 
 普通用户隐藏 AI 管理入口，管理项按 `isAdmin` 显示。

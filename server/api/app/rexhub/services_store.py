@@ -174,6 +174,7 @@ def save_service(payload: dict[str, Any]) -> dict[str, Any]:
             "url": _text(payload, "url", 300),
             "api_base": api_base,
             "source_kind": _text(payload, "source_kind", 32),
+            "protocol": _text(payload, "protocol", 32),
             "notes": _text(payload, "notes", 300),
             "updated_at": int(time.time()),
         }

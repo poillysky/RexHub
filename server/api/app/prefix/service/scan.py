@@ -11,6 +11,7 @@ from typing import Any
 
 from app.search.av import is_western_studio_prefix
 from app.search.constants import escape_ilike
+from app.search.resource_schema import ED2K_RESOURCES, RESOURCE_SOURCES
 from app.search.resource_format import PUBLIC_RESOURCE_FILTER
 
 from .db import _PREFIX_META_LATERAL, _PREFIX_ROW_SELECT, _query_prefix_scan
@@ -55,7 +56,7 @@ def _scan_likes_via_hash_cte(
             f"""
   (
     SELECT r.hash
-    FROM ed2k_resources r
+    FROM {ED2K_RESOURCES} r
     WHERE TRUE
     {PUBLIC_RESOURCE_FILTER}
       AND r.filename ILIKE %s ESCAPE '\\'
@@ -67,7 +68,7 @@ def _scan_likes_via_hash_cte(
             f"""
   (
     SELECT rs.hash
-    FROM resource_sources rs
+    FROM {RESOURCE_SOURCES} rs
     WHERE rs.title ILIKE %s ESCAPE '\\'
     LIMIT %s
   )"""
@@ -88,7 +89,7 @@ WITH hashes AS (
 SELECT
 {_PREFIX_ROW_SELECT}
 FROM hashes h
-JOIN ed2k_resources r ON r.hash = h.hash
+JOIN {ED2K_RESOURCES} r ON r.hash = h.hash
 {_PREFIX_META_LATERAL}
 WHERE TRUE
 {PUBLIC_RESOURCE_FILTER}
@@ -141,7 +142,7 @@ def _scan_prefix_code_index(
 WITH hashes AS (
   (
     SELECT r.hash
-    FROM ed2k_resources r
+    FROM {ED2K_RESOURCES} r
     WHERE TRUE
     {PUBLIC_RESOURCE_FILTER}
       AND r.filename ILIKE %s ESCAPE '\\'
@@ -150,7 +151,7 @@ WITH hashes AS (
   UNION
   (
     SELECT r.hash
-    FROM ed2k_resources r
+    FROM {ED2K_RESOURCES} r
     WHERE TRUE
     {PUBLIC_RESOURCE_FILTER}
       AND r.filename ILIKE %s ESCAPE '\\'
@@ -160,7 +161,7 @@ WITH hashes AS (
   UNION
   (
     SELECT rs.hash
-    FROM resource_sources rs
+    FROM {RESOURCE_SOURCES} rs
     WHERE rs.title ILIKE %s ESCAPE '\\'
     LIMIT %s
   )
@@ -168,7 +169,7 @@ WITH hashes AS (
 SELECT
 {_PREFIX_ROW_SELECT}
 FROM hashes h
-JOIN ed2k_resources r ON r.hash = h.hash
+JOIN {ED2K_RESOURCES} r ON r.hash = h.hash
 {_PREFIX_META_LATERAL}
 WHERE TRUE
 {PUBLIC_RESOURCE_FILTER}

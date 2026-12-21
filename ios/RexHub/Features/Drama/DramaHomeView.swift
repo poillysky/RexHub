@@ -44,11 +44,8 @@ struct DramaHomeView: View {
                                     tone: .neutral
                                 )
                             } else {
-                                ForEach(Array(sites.enumerated()), id: \.element.id) { index, site in
-                                    DramaSiteCard(site: site, isHot: index == 0) {
-                                        path.append(.site(site))
-                                    }
-                                }
+                                siteSection(title: "常规", items: seriousSites)
+                                siteSection(title: "私密", items: privateSites)
                             }
                         }
                         .id("dramaHomeTop")
@@ -90,6 +87,37 @@ struct DramaHomeView: View {
             }
         }
         .task { await loadSites() }
+    }
+
+    private var seriousSites: [DramaSite] {
+        sites.filter { ($0.tier ?? "serious") != "private" }
+    }
+
+    private var privateSites: [DramaSite] {
+        sites.filter { $0.tier == "private" }
+    }
+
+    @ViewBuilder
+    private func siteSection(title: String, items: [DramaSite]) -> some View {
+        if !items.isEmpty {
+            VStack(alignment: .leading, spacing: RexSpacing.sm) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(title)
+                        .font(.system(.footnote, weight: .semibold))
+                        .foregroundStyle(RexColor.primaryText)
+                    Text("\(items.count)")
+                        .font(.system(.caption))
+                        .foregroundStyle(RexColor.secondaryText)
+                }
+                .padding(.horizontal, 2)
+
+                ForEach(Array(items.enumerated()), id: \.element.id) { index, site in
+                    DramaSiteCard(site: site, isHot: index == 0) {
+                        path.append(.site(site))
+                    }
+                }
+            }
+        }
     }
 
     private func loadSites() async {

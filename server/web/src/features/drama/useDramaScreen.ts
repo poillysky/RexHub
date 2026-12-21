@@ -3,19 +3,23 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
 } from 'react';
 import {
+  fetchDramaCatalog,
+  fetchDramaLists,
   fetchDramaRank,
-  fetchDramaRankGroups,
   fetchDramaSearch,
   fetchDramaSeries,
   fetchDramaSites,
   type DramaCard,
+  type DramaCatalogFilter,
   type DramaEpisode,
-  type DramaRankGroup,
+  type DramaFilterItem,
+  type DramaLists,
   type DramaSeries,
   type DramaSite,
 } from '@/lib/api';
@@ -30,7 +34,16 @@ export type RankSection = {
   error: string;
 };
 
+export type CatalogMode = 'shelf' | 'filter';
+
 export const SHELF_LIMIT = 15;
+const SHELF_MIN_ROWS = 3;
+const EMPTY_LISTS: DramaLists = {
+  groups: [],
+  classes: [],
+  rankings: [],
+  filters: [],
+};
 
 export function useDramaSites() {
   // 所有 Tab 都会挂载：远离的短剧页不发请求，避免冷启动时串行拉起插件
@@ -71,36 +84,93 @@ export function useDramaSites() {
 
 export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
   const [keyword, setKeyword] = useState('');
-  const [groups, setGroups] = useState<DramaRankGroup[]>([]);
-  const [group, setGroup] = useState('');
-  const [groupsLoading, setGroupsLoading] = useState(true);
-  const [groupsError, setGroupsError] = useState('');
+  const [lists, setLists] = useState<DramaLists>(EMPTY_LISTS);
+  const [listsLoading, setListsLoading] = useState(true);
+  const [listsError, setListsError] = useState('');
+  const [mode, setMode] = useState<CatalogMode>('shelf');
+  const [activeTid, setActiveTid] = useState('');
+  const [activeRankTitle, setActiveRankTitle] = useState('');
+  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
   const [sections, setSections] = useState<RankSection[]>([]);
-  const [filterOpen, setFilterOpen] = useState(false);
-  const [filterIdx, setFilterIdx] = useState(0);
-  const [filterId, setFilterId] = useState('');
+  const [items, setItems] = useState<DramaCard[]>([]);
+  const [page, setPage] = useState(1);
+  const [hasMore, setHasMore] = useState(false);
+  const [gridLoading, setGridLoading] = useState(false);
+  const [gridLoadingMore, setGridLoadingMore] = useState(false);
+  const [gridError, setGridError] = useState('');
+  const queryRef = useRef('');
 
-  const activeGroup = groups.find((item) => item.id === group);
-  const filterGroups = activeGroup?.ranks[0]?.filters ?? [];
-  const filterItems = filterGroups[filterIdx]?.items ?? [];
+  const rankRows = useMemo<DramaFilterItem[]>(() => {
+    if (lists.rankings.length > 0) return lists.rankings;
+    return (lists.groups[0]?.ranks ?? []).map((rank) => ({
+      id: rank.id,
+      title: rank.title,
+    }));
+  }, [lists]);
+  const shelfGroup = lists.groups[0]?.id ?? 'shelf';
+  const canFilter = lists.classes.length > 0 || lists.filters.length > 0;
+
+  const visibleFilters = useMemo(
+    () =>
+      lists.filters
+        .map((group, index) => ({ group, index }))
+        .filter(
+          ({ group }) =>
+            !group.types ||
+            group.types.length === 0 ||
+            group.types.includes(activeTid),
+        ),
+    [lists.filters, activeTid],
+  );
+
+  const filterParams = useMemo<DramaCatalogFilter[]>(
+    () =>
+      visibleFilters
+        .map(({ group, index }) => ({
+          key: group.key || '',
+          slot: index,
+          value: filterValues[String(index)] || '',
+        }))
+        .filter((item) => item.key && item.value),
+    [visibleFilters, filterValues],
+  );
+
+  const filterKey = filterParams
+    .map((item) => `${item.key}@${item.slot}=${item.value}`)
+    .join('&');
+  queryRef.current = `${site}|${activeTid}|${filterKey}`;
 
   useEffect(() => {
     const ctrl = new AbortController();
+    setListsLoading(true);
+    setListsError('');
+    setLists(EMPTY_LISTS);
+    setMode('shelf');
+    setActiveTid('');
+    setActiveRankTitle('');
+    setFilterValues({});
+    setSections([]);
+    setItems([]);
+    setPage(1);
+    setHasMore(false);
+    setGridError('');
+
     const load = async () => {
-      setGroupsLoading(true);
-      setGroupsError('');
       try {
-        const list = await fetchDramaRankGroups(site, ctrl.signal);
+        const data = await fetchDramaLists(site, ctrl.signal);
         if (ctrl.signal.aborted) return;
-        setGroups(list);
-        setGroup(list[0]?.id ?? '');
+        setLists(data);
+        setActiveTid(data.classes[0]?.id ?? data.rankings[0]?.id ?? '');
+        setMode(
+          data.rankings.length > 0 || data.classes.length === 0
+            ? 'shelf'
+            : 'filter',
+        );
       } catch (e: unknown) {
         if (ctrl.signal.aborted) return;
-        setGroups([]);
-        setGroup('');
-        setGroupsError(e instanceof Error ? e.message : '榜单加载失败');
+        setListsError(e instanceof Error ? e.message : '榜单加载失败');
       } finally {
-        if (!ctrl.signal.aborted) setGroupsLoading(false);
+        if (!ctrl.signal.aborted) setListsLoading(false);
       }
     };
     void load();
@@ -108,59 +178,164 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
   }, [site]);
 
   useEffect(() => {
-    const active = groups.find((item) => item.id === group);
-    if (!active) return;
+    if (mode !== 'shelf' || listsLoading || listsError) return;
     const ctrl = new AbortController();
-
-    // 首页只取第 1 页，每个横滑架最多 15 部；更多内容走「全部」页
-    const load = async () => {
-      setSections(
-        active.ranks.map((rank) => ({
-          id: rank.id,
-          group: active.id,
-          title: rank.title,
-          items: [],
-          loading: true,
-          error: '',
-        })),
-      );
-      await Promise.all(
-        active.ranks.map(async (rank) => {
-          try {
-            const data = await fetchDramaRank(
-              site,
-              active.id,
-              rank.id,
-              1,
-              ctrl.signal,
-              filterId,
-              SHELF_LIMIT,
-            );
-            if (ctrl.signal.aborted) return;
-            setSections((prev) =>
-              prev.map((item) =>
-                item.id === rank.id
-                  ? { ...item, items: data.items, loading: false }
-                  : item,
-              ),
-            );
-          } catch (e: unknown) {
-            if (ctrl.signal.aborted) return;
-            const message = e instanceof Error ? e.message : '榜单加载失败';
-            setSections((prev) =>
-              prev.map((item) =>
-                item.id === rank.id
-                  ? { ...item, loading: false, error: message }
-                  : item,
-              ),
-            );
-          }
-        }),
-      );
-    };
-    void load();
+    const rows = rankRows.slice();
+    // 榜单不足 3 行时用分类补货架（对齐参考项目）
+    if (rows.length < SHELF_MIN_ROWS) {
+      for (const cls of lists.classes) {
+        if (rows.length >= SHELF_MIN_ROWS) break;
+        if (!rows.some((row) => row.id === cls.id)) rows.push(cls);
+      }
+    }
+    if (rows.length === 0) {
+      setSections([]);
+      return;
+    }
+    setSections(
+      rows.map((row) => ({
+        id: row.id,
+        group: shelfGroup,
+        title: row.title,
+        items: [],
+        loading: true,
+        error: '',
+      })),
+    );
+    void Promise.all(
+      rows.map(async (row) => {
+        try {
+          const data = await fetchDramaRank(
+            site,
+            shelfGroup,
+            row.id,
+            1,
+            ctrl.signal,
+            '',
+            SHELF_LIMIT,
+          );
+          if (ctrl.signal.aborted) return;
+          setSections((prev) =>
+            prev.map((item) =>
+              item.id === row.id
+                ? { ...item, items: data.items, loading: false }
+                : item,
+            ),
+          );
+        } catch (e: unknown) {
+          if (ctrl.signal.aborted) return;
+          const message = e instanceof Error ? e.message : '榜单加载失败';
+          setSections((prev) =>
+            prev.map((item) =>
+              item.id === row.id
+                ? { ...item, loading: false, error: message }
+                : item,
+            ),
+          );
+        }
+      }),
+    );
     return () => ctrl.abort();
-  }, [site, group, groups, filterId]);
+  }, [
+    site,
+    mode,
+    rankRows,
+    lists.classes,
+    listsLoading,
+    listsError,
+    shelfGroup,
+  ]);
+
+  useEffect(() => {
+    if (mode !== 'filter' || listsLoading || listsError) return;
+    const ctrl = new AbortController();
+    setGridLoading(true);
+    setGridLoadingMore(false);
+    setGridError('');
+    setItems([]);
+    setPage(1);
+    setHasMore(false);
+    fetchDramaCatalog(
+      site,
+      { page: 1, tid: activeTid, filters: filterParams },
+      ctrl.signal,
+    )
+      .then((data) => {
+        if (ctrl.signal.aborted) return;
+        setItems(data.items);
+        setHasMore(Boolean(data.hasMore));
+        setPage(1);
+      })
+      .catch((e: unknown) => {
+        if (ctrl.signal.aborted) return;
+        setGridError(e instanceof Error ? e.message : '片单加载失败');
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setGridLoading(false);
+      });
+    return () => ctrl.abort();
+  }, [site, mode, activeTid, filterParams, listsLoading, listsError]);
+
+  const loadMore = useCallback(() => {
+    if (gridLoading || gridLoadingMore || !hasMore) return;
+    const key = queryRef.current;
+    const next = page + 1;
+    setGridLoadingMore(true);
+    fetchDramaCatalog(site, { page: next, tid: activeTid, filters: filterParams })
+      .then((data) => {
+        if (queryRef.current !== key) return;
+        setItems((prev) => mergeCards(prev, data.items));
+        setPage(next);
+        setHasMore(Boolean(data.hasMore));
+      })
+      .catch((e: unknown) => {
+        if (queryRef.current !== key) return;
+        setGridError(e instanceof Error ? e.message : '加载更多失败');
+      })
+      .finally(() => {
+        // 查询切换后也要复位，否则新查询下「加载更多」会永久停在加载中
+        setGridLoadingMore(false);
+      });
+  }, [
+    site,
+    activeTid,
+    filterParams,
+    page,
+    hasMore,
+    gridLoading,
+    gridLoadingMore,
+  ]);
+
+  const navRows = useMemo<DramaFilterItem[]>(() => {
+    const rows = lists.classes.slice();
+    if (activeTid && !rows.some((row) => row.id === activeTid)) {
+      rows.unshift({ id: activeTid, title: activeRankTitle || '榜单' });
+    }
+    return rows;
+  }, [lists.classes, activeTid, activeRankTitle]);
+
+  const switchMode = (next: CatalogMode) => {
+    if (!canFilter || next === mode) return;
+    setMode(next);
+  };
+
+  const selectClass = (id: string) => {
+    if (!id || id === activeTid) return;
+    setActiveRankTitle('');
+    setActiveTid(id);
+  };
+
+  const setFilterValue = (slot: number, value: string) => {
+    setFilterValues((prev) => ({ ...prev, [String(slot)]: value }));
+  };
+
+  const openRankAll = (row: DramaFilterItem) => {
+    if (!canFilter) return;
+    setActiveRankTitle(row.title);
+    setActiveTid(row.id);
+    setFilterValues({});
+    setMode('filter');
+  };
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
@@ -171,20 +346,26 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
   return {
     keyword,
     setKeyword,
-    groups,
-    group,
-    setGroup,
-    groupsLoading,
-    groupsError,
+    lists,
+    listsLoading,
+    listsError,
+    mode,
+    switchMode,
+    canFilter,
+    navRows,
+    activeTid,
+    selectClass,
+    visibleFilters,
+    filterValues,
+    setFilterValue,
     sections,
-    filterOpen,
-    setFilterOpen,
-    filterIdx,
-    setFilterIdx,
-    filterId,
-    setFilterId,
-    filterGroups,
-    filterItems,
+    items,
+    gridLoading,
+    gridLoadingMore,
+    gridError,
+    hasMore,
+    loadMore,
+    openRankAll,
     submit,
   };
 }

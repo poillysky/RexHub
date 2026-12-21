@@ -7,10 +7,12 @@ struct DramaSite: Decodable, Identifiable, Hashable, Sendable {
     let name: String
     let enabled: Bool
     let capabilities: [String]
+    /// 内容分区：serious（常规）/ private（私密）
+    let tier: String?
     let ui: DramaSiteUI?
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, enabled, capabilities, ui
+        case id, name, enabled, capabilities, tier, ui
     }
 
     init(from decoder: Decoder) throws {
@@ -19,6 +21,7 @@ struct DramaSite: Decodable, Identifiable, Hashable, Sendable {
         name = container.rexString(.name) ?? ""
         enabled = container.rexBool(.enabled) ?? true
         capabilities = (try? container.decode([String].self, forKey: .capabilities)) ?? []
+        tier = container.rexString(.tier)
         ui = try? container.decode(DramaSiteUI.self, forKey: .ui)
     }
 }

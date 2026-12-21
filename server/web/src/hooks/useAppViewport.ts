@@ -73,15 +73,18 @@ export function useAppViewport() {
       // 键盘打开时禁止改矮壳高
       if (root.dataset.keyboard === '1') return;
 
-      const alone = isStandalone();
       layoutH = window.innerHeight || layoutH;
 
-      if (alone) {
-        root.style.setProperty('--app-height', '100vh');
-        return;
-      }
-      // 浏览器（含桌面宽屏）直接铺满视口，不再有 iPhone 模拟框
-      root.style.setProperty('--app-height', `${Math.round(layoutH)}px`);
+      /**
+       * 一律用实测高度，standalone 也不再写 100vh。
+       *
+       * iOS 26 的 PWA 里 100vh 比可视区高（底部工具条 / Home 条区域被算进去），
+       * 壳按 100vh 撑开就会把底部导航栏 / 登录按钮推出屏幕下边缘。
+       * visualViewport.height 是当前真正可见的高度；取不到时退回 innerHeight。
+       */
+      const vv = window.visualViewport;
+      const h = Math.round(vv?.height || layoutH);
+      root.style.setProperty('--app-height', `${h}px`);
     };
 
     const applyVisualHeight = () => {
@@ -117,11 +120,6 @@ export function useAppViewport() {
       const skipViewportFight = shouldSkipViewportFight();
 
       if (gap <= KEYBOARD_THRESHOLD) {
-        if (pinnedFormTyping) {
-          applyChatKeyboardInset(gap);
-          ensureFormFieldAboveKeyboard(gap);
-          return;
-        }
         if (stabilityTimer) {
           window.clearTimeout(stabilityTimer);
           stabilityTimer = null;
@@ -135,6 +133,8 @@ export function useAppViewport() {
         );
         if (!stillPinned) unlockPinnedPage();
         if (!isStandalone()) applyLayoutHeight();
+        // 键盘已收起但输入框仍聚焦（iOS 点 Done 不 blur）：也要把键盘态 / 锁页收干净
+        if (pinnedFormTyping) ensureFormFieldAboveKeyboard(gap);
         return;
       }
 
@@ -173,13 +173,14 @@ export function useAppViewport() {
       if (!isStandalone()) return;
       const el = document.querySelector('.app-shell') as HTMLElement | null;
       if (!el) return;
-      root.style.setProperty('--app-height', '100vh');
+      // 只做强制 reflow 触发重排，壳高仍走实测值：写 100vh 会把底栏推出屏幕
       const prev = el.style.display;
       el.style.display = 'none';
       void el.offsetHeight;
       el.style.display = prev || '';
       layoutH = window.innerHeight || layoutH;
       applyVisualHeight();
+      applyLayoutHeight();
     };
 
     const isEditableFocused = () => {
@@ -198,12 +199,27 @@ export function useAppViewport() {
     applyVisualHeight();
     commitKeyboard(false, 0);
 
-    const boot = [100, 500, 1000].map((ms) =>
+    const boot = [100, 500, 1000, 2000].map((ms) =>
       window.setTimeout(() => {
         applyLayoutHeight();
         applyVisualHeight();
       }, ms),
     );
+
+    /**
+     * 回前台 / bfcache 恢复：iOS PWA 从后台回来时 visualViewport 可能回到
+     * 未扣状态栏的旧值，壳高会瞬间变大把底栏推出屏幕，必须重测。
+     */
+    const resyncHeight = () => {
+      if (root.dataset.keyboard === '1') return;
+      layoutH = window.innerHeight || layoutH;
+      applyLayoutHeight();
+      applyVisualHeight();
+    };
+    const onPageShow = () => resyncHeight();
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') resyncHeight();
+    };
 
     const onWinResize = () => {
       applyLayoutHeight();
@@ -230,41 +246,51 @@ export function useAppViewport() {
       pinUnderlyingScrollers();
       pinMainLayout();
     };
+    const transientTimers: number[] = [];
     const onOrientationChange = () => {
       if (stabilityTimer) window.clearTimeout(stabilityTimer);
       commitKeyboard(false, 0);
-      window.setTimeout(() => {
-        layoutH = window.innerHeight;
-        applyLayoutHeight();
-        applyVisualHeight();
-        healViewport();
-      }, 200);
+      transientTimers.push(
+        window.setTimeout(() => {
+          layoutH = window.innerHeight;
+          applyLayoutHeight();
+          applyVisualHeight();
+          healViewport();
+        }, 200),
+      );
     };
     const onFocusOut = () => {
-      window.setTimeout(() => {
-        if (isEditableFocused()) return;
-        commitKeyboard(false, 0);
-        pinDocumentScroll();
-        applyLayoutHeight();
-        applyVisualHeight();
-        healViewport();
-      }, 120);
-      window.setTimeout(healViewport, 400);
+      transientTimers.push(
+        window.setTimeout(() => {
+          if (isEditableFocused()) return;
+          commitKeyboard(false, 0);
+          pinDocumentScroll();
+          applyLayoutHeight();
+          applyVisualHeight();
+          healViewport();
+        }, 120),
+      );
+      transientTimers.push(window.setTimeout(healViewport, 400));
     };
 
     window.addEventListener('resize', onWinResize);
     window.visualViewport?.addEventListener('resize', onViewportSignal);
     window.visualViewport?.addEventListener('scroll', onViewportScroll);
     window.addEventListener('orientationchange', onOrientationChange);
+    window.addEventListener('pageshow', onPageShow);
+    document.addEventListener('visibilitychange', onVisibility);
     document.addEventListener('focusout', onFocusOut);
 
     return () => {
       boot.forEach((id) => window.clearTimeout(id));
+      transientTimers.forEach((id) => window.clearTimeout(id));
       if (stabilityTimer) window.clearTimeout(stabilityTimer);
       window.removeEventListener('resize', onWinResize);
       window.visualViewport?.removeEventListener('resize', onViewportSignal);
       window.visualViewport?.removeEventListener('scroll', onViewportScroll);
       window.removeEventListener('orientationchange', onOrientationChange);
+      window.removeEventListener('pageshow', onPageShow);
+      document.removeEventListener('visibilitychange', onVisibility);
       document.removeEventListener('focusout', onFocusOut);
     };
   }, []);

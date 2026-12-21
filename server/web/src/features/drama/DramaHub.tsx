@@ -3,93 +3,181 @@
 import { ChevronRight, Clapperboard } from 'lucide-react';
 import { SoftImg } from '@/components/SoftImg';
 import type { DramaSite } from '@/lib/api';
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useDramaSites } from './useDramaScreen';
+
+type TierId = 'serious' | 'private';
+
+function SiteCard({
+  site,
+  index,
+  onOpen,
+}: {
+  site: DramaSite;
+  index: number;
+  onOpen: (site: DramaSite) => void;
+}) {
+  const ui = site.ui?.shortdrama;
+  const accent = ui?.accent;
+  const cardStyle = accent
+    ? ({ '--site-accent': accent } as CSSProperties)
+    : undefined;
+  return (
+    <button
+      type="button"
+      className="drama-site-card"
+      style={cardStyle}
+      onClick={() => onOpen(site)}
+    >
+      <span
+        className={`drama-site-card__logo${
+          ui?.logo
+            ? ' is-logo-image'
+            : site.id === 'rexhub.hongguo.video' || index === 0
+              ? ' is-hot'
+              : ''
+        }`}
+        style={
+          accent && !ui?.logo
+            ? {
+                background: `linear-gradient(135deg, ${accent}, color-mix(in srgb, ${accent} 55%, #fff))`,
+                boxShadow: `0 6px 16px color-mix(in srgb, ${accent} 30%, transparent)`,
+              }
+            : undefined
+        }
+        aria-hidden
+      >
+        {ui?.logo ? (
+          <SoftImg
+            className="drama-site-card__logo-img"
+            src={ui.logo}
+            loading="lazy"
+          />
+        ) : ui?.icon ? (
+          <span
+            className="drama-site-card__glyph"
+            dangerouslySetInnerHTML={{ __html: ui.icon }}
+          />
+        ) : (
+          <Clapperboard size={22} strokeWidth={1.9} aria-hidden />
+        )}
+      </span>
+      <span className="drama-site-card__main">
+        <span className="drama-site-card__name">
+          {ui?.title || site.name}
+          {ui?.badge ? (
+            <span className="drama-site-card__badge">{ui.badge}</span>
+          ) : null}
+        </span>
+        <span className="drama-site-card__desc">
+          {ui?.subtitle || '短剧片单 · 可直接播放'}
+        </span>
+      </span>
+      <ChevronRight
+        size={18}
+        className="drama-site-card__arrow"
+        aria-hidden
+      />
+    </button>
+  );
+}
 
 export function DramaHub({ onOpen }: { onOpen: (site: DramaSite) => void }) {
   const { sites, loading, error } = useDramaSites();
+  const [tier, setTier] = useState<TierId>('serious');
+
+  const tabs = [
+    {
+      id: 'serious' as TierId,
+      title: '常规',
+      items: sites.filter((site) => (site.tier ?? 'serious') !== 'private'),
+    },
+    {
+      id: 'private' as TierId,
+      title: '私密',
+      items: sites.filter((site) => site.tier === 'private'),
+    },
+  ];
+  const activeIndex = Math.max(
+    0,
+    tabs.findIndex((tab) => tab.id === tier),
+  );
+  const active = tabs[activeIndex];
+
+  // 常规区没有片源而私密区有时，自动落到私密页，避免首屏空白
+  useEffect(() => {
+    if (sites.length === 0) return;
+    const hasSerious = sites.some((site) => (site.tier ?? 'serious') !== 'private');
+    const hasPrivate = sites.some((site) => site.tier === 'private');
+    if (tier === 'serious' && !hasSerious && hasPrivate) setTier('private');
+  }, [sites, tier]);
 
   return (
     <section className="drama-hub__section">
-      <div className="drama-sites">
-        {loading && sites.length === 0
-          ? Array.from({ length: 4 }).map((_, i) => (
-              <span key={i} className="drama-site-skel" />
-            ))
-          : null}
-        {!loading && error && sites.length === 0 ? (
-          <p className="drama-empty allow-select">{error}</p>
-        ) : null}
-        {!loading && !error && sites.length === 0 ? (
-          <p className="drama-empty">暂无可用的短剧片源</p>
-        ) : null}
-        {sites.map((site, index) => {
-          const ui = site.ui?.shortdrama;
-          const accent = ui?.accent;
-          const cardStyle = accent
-            ? ({ '--site-accent': accent } as CSSProperties)
-            : undefined;
-          return (
-            <button
-              key={site.id}
-              type="button"
-              className="drama-site-card"
-              style={cardStyle}
-              onClick={() => onOpen(site)}
-            >
-              <span
-                className={`drama-site-card__logo${
-                  ui?.logo
-                    ? ' is-logo-image'
-                    : site.id === 'rexhub.hongguo.video' || index === 0
-                      ? ' is-hot'
-                      : ''
-                }`}
-                style={
-                  accent && !ui?.logo
-                    ? {
-                        background: `linear-gradient(135deg, ${accent}, color-mix(in srgb, ${accent} 55%, #fff))`,
-                        boxShadow: `0 6px 16px color-mix(in srgb, ${accent} 30%, transparent)`,
-                      }
-                    : undefined
+      {loading && sites.length === 0 ? (
+        <div className="drama-sites">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <span key={i} className="drama-site-skel" />
+          ))}
+        </div>
+      ) : null}
+      {!loading && error && sites.length === 0 ? (
+        <p className="drama-empty allow-select">{error}</p>
+      ) : null}
+      {!loading && !error && sites.length === 0 ? (
+        <p className="drama-empty">暂无可用的短剧片源</p>
+      ) : null}
+      {sites.length > 0 ? (
+        <>
+          <div className="drama-tier-tabs" role="tablist" aria-label="短剧分区">
+            <span
+              className="drama-tier-tabs__thumb"
+              style={{ transform: `translateX(${activeIndex * 100}%)` }}
+              aria-hidden
+            />
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={tab.id === tier}
+                className={
+                  tab.id === tier
+                    ? 'drama-tier-tabs__btn is-active'
+                    : 'drama-tier-tabs__btn'
                 }
-                aria-hidden
+                onClick={() => setTier(tab.id)}
               >
-                {ui?.logo ? (
-                  <SoftImg
-                    className="drama-site-card__logo-img"
-                    src={ui.logo}
-                    loading="lazy"
+                {tab.title}
+                <span className="drama-tier-tabs__count">{tab.items.length}</span>
+              </button>
+            ))}
+          </div>
+          <div
+            key={active.id}
+            className="drama-tier-page"
+            role="tabpanel"
+            aria-label={active.title}
+          >
+            {active.items.length > 0 ? (
+              <div className="drama-sites">
+                {active.items.map((site, index) => (
+                  <SiteCard
+                    key={site.id}
+                    site={site}
+                    index={index}
+                    onOpen={onOpen}
                   />
-                ) : ui?.icon ? (
-                  <span
-                    className="drama-site-card__glyph"
-                    dangerouslySetInnerHTML={{ __html: ui.icon }}
-                  />
-                ) : (
-                  <Clapperboard size={22} strokeWidth={1.9} aria-hidden />
-                )}
-              </span>
-              <span className="drama-site-card__main">
-                <span className="drama-site-card__name">
-                  {ui?.title || site.name}
-                  {ui?.badge ? (
-                    <span className="drama-site-card__badge">{ui.badge}</span>
-                  ) : null}
-                </span>
-                <span className="drama-site-card__desc">
-                  {ui?.subtitle || '短剧片单 · 可直接播放'}
-                </span>
-              </span>
-              <ChevronRight
-                size={18}
-                className="drama-site-card__arrow"
-                aria-hidden
-              />
-            </button>
-          );
-        })}
-      </div>
+                ))}
+              </div>
+            ) : (
+              <p className="drama-empty">
+                {active.id === 'private' ? '暂无私密片源' : '暂无常规片源'}
+              </p>
+            )}
+          </div>
+        </>
+      ) : null}
     </section>
   );
 }

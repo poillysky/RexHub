@@ -5,8 +5,8 @@
 ## 镜像
 
 - 名称：`poillysky/rexhub`
-- 当前版本：`1.0.0`
-- 架构：`linux/amd64` + `linux/arm64` 多架构
+- 当前版本：`1.0.1`
+- 架构：`linux/amd64`（quickjs 暂缺 arm64 wheel）
 - 构建上下文：`server/`（`server/Dockerfile`，单镜像含 web 3020 + api 8020，supervisord 托管）
 
 ## 一次性配置：GitHub repo secrets
@@ -26,12 +26,12 @@
 1. **推 main**：`git push origin main` 自动构建。
 2. **打 tag（推荐按版本）**：
    ```bash
-   git tag v1.0.0 && git push origin v1.0.0
+   git tag v1.0.1 && git push origin v1.0.1
    ```
-   生成的镜像 tag：`1.0.0` / `v1.0.0` / `latest` / `main`。
+   生成的镜像 tag：`1.0.1` / `v1.0.1` / `latest` / `main`。
 3. **手动**：Actions → Build & Push Image → Run workflow，可填额外 tag。
 
-> 发版时记得同时把 `server/docker-compose.yml` 里的 `image: …:1.0.0` 版本号与 `DEFAULT_VERSION`（workflow 里）一起改。
+> 发版时记得同时把 `server/docker-compose.yml` 里的 `image: …:1.0.1` 版本号与 `DEFAULT_VERSION`（workflow 里）一起改。
 
 ## NAS 部署
 
@@ -57,13 +57,7 @@ docker compose up -d
 
 ## 首次登录
 
-新库没有管理员，API 启动日志打印一次管理员邀请码：
-
-```bash
-docker logs rexhub | grep 管理员邀请码
-```
-
-登录页「注册账号」填入该码即注册为管理员。
+新库（`users` 表为空）打开登录页会直接进入「创建管理员账号」流程，填账号和密码即可；库里已有账号后只能走账号登录。
 
 ## 版本升级流程
 

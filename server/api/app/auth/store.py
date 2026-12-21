@@ -5,83 +5,23 @@ import hashlib
 import re
 import secrets
 import sqlite3
-import threading
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import bcrypt
 
-import app.core.settings_store as settings_store
 from app.core.db import connect
 
 SESSION_DAYS = 30
 COOKIE_NAME = "sns_session"
 USERNAME_RE = re.compile(r"^[a-zA-Z0-9_]{3,32}$")
 
-# 注册码 → 角色：存元库 settings_store（key: auth.invite.admin / auth.invite.user）。
-# 首次访问时按需生成，管理员可在 PWA 设置页查看与轮换。
-INVITE_ADMIN_KEY = "auth.invite.admin"
-INVITE_USER_KEY = "auth.invite.user"
 
-# 首次并发访问时避免两个请求各自生成邀请码、后写覆盖前写
-_invite_lock = threading.Lock()
-
-
-def _new_invite_code() -> str:
-    return secrets.token_hex(8)
-
-
-def _read_invite(key: str) -> str:
-    value = settings_store.get_setting(key)
-    return value.strip() if isinstance(value, str) else ""
-
-
-def invite_codes() -> dict[str, str]:
-    """返回当前两个邀请码；缺失或异常时生成并写库。"""
-    with _invite_lock:
-        admin = _read_invite(INVITE_ADMIN_KEY)
-        if not admin:
-            admin = _new_invite_code()
-            settings_store.put_setting(INVITE_ADMIN_KEY, admin)
-
-        user = _read_invite(INVITE_USER_KEY)
-        if not user or user == admin:
-            user = _new_invite_code()
-            while user == admin:
-                user = _new_invite_code()
-            settings_store.put_setting(INVITE_USER_KEY, user)
-
-        return {"admin": admin, "user": user}
-
-
-def ensure_invite_codes() -> dict[str, str]:
-    """启动时调用：确保邀请码已落库。"""
-    return invite_codes()
-
-
-def rotate_invites() -> dict[str, str]:
-    """轮换两个邀请码，旧码立即失效。"""
-    with _invite_lock:
-        admin = _new_invite_code()
-        user = _new_invite_code()
-        while user == admin:
-            user = _new_invite_code()
-        settings_store.put_setting(INVITE_ADMIN_KEY, admin)
-        settings_store.put_setting(INVITE_USER_KEY, user)
-        return {"admin": admin, "user": user}
-
-
-def resolve_invite(code: str) -> bool | None:
-    """校验注册码，返回该注册码对应的管理员身份；无效返回 None。"""
-    text = (code or "").strip()
-    if not text:
-        return None
-    codes = invite_codes()
-    if secrets.compare_digest(text, codes["admin"]):
-        return True
-    if secrets.compare_digest(text, codes["user"]):
-        return False
-    return None
+def user_count() -> int:
+    """元库中已有账号数：0 = 首次部署，需要走创建管理员流程。"""
+    with connect() as conn:
+        row = conn.execute("SELECT COUNT(*) AS c FROM users").fetchone()
+    return int(row["c"] or 0) if row else 0
 
 
 def admin_count() -> int:
@@ -175,6 +115,43 @@ def create_user(
             (cur.lastrowid,),
         ).fetchone()
     return dict(row)
+
+
+def create_first_admin(username: str, password: str) -> dict[str, Any] | None:
+    """首次部署创建管理员：已有账号返回 None。
+
+    user_count 检查与插入放在同一个写事务里，避免并发首次注册各自创建一个管理员。
+    """
+    err = validate_username(username) or validate_password(password)
+    if err:
+        raise ValueError(err)
+    uname = username.strip()
+    with connect() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            row = conn.execute("SELECT COUNT(*) AS c FROM users").fetchone()
+            if row and int(row["c"] or 0) > 0:
+                conn.rollback()
+                return None
+            cur = conn.execute(
+                """
+                INSERT INTO users (username, password_hash, is_admin)
+                VALUES (?, ?, 1)
+                """,
+                (uname, hash_password(password)),
+            )
+            conn.commit()
+            created = conn.execute(
+                "SELECT id, username, is_admin, created_at FROM users WHERE id = ?",
+                (cur.lastrowid,),
+            ).fetchone()
+        except sqlite3.IntegrityError as e:
+            conn.rollback()
+            raise ValueError("用户名已被占用") from e
+        except Exception:
+            conn.rollback()
+            raise
+    return dict(created) if created else None
 
 
 def get_user_by_username(username: str) -> dict[str, Any] | None:

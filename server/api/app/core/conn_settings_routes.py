@@ -34,31 +34,6 @@ def _normalize_proxy_url(raw: str | None) -> str:
 
 
 
-_FORUM_REGIONS = frozenset({"japan", "china", "western", "mixed", "other"})
-
-
-class ForumSehuatangConfig(BaseModel):
-    """色花堂子板地区覆盖：key = fid:typeid（整板 typeid 为空）。
-    地区：japan|china|western|mixed|other"""
-
-    region_by_key: dict[str, str] = Field(default_factory=dict, alias="regionByKey")
-
-    model_config = {"populate_by_name": True}
-
-
-def _forum_sehuatang_public(raw: Any) -> dict[str, Any]:
-    region_by_key: dict[str, str] = {}
-    if isinstance(raw, dict):
-        src = raw.get("regionByKey") or raw.get("region_by_key") or {}
-        if isinstance(src, dict):
-            for k, v in src.items():
-                key = str(k or "").strip()
-                region = str(v or "").strip().lower()
-                if key and region in _FORUM_REGIONS:
-                    region_by_key[key] = region
-    return {"regionByKey": region_by_key}
-
-
 class P115TargetFolder(BaseModel):
     folder_cid: str = Field(default="0", alias="folderCid")
     folder_name: str = Field(default="", alias="folderName")
@@ -183,42 +158,6 @@ def _tmdb_public(raw: dict[str, Any] | None, *, include_key: bool = False) -> di
     if include_key and stored:
         data["apiKey"] = stored
     return data
-
-
-@router.get("/forum/sehuatang", response_model=Envelope)
-def get_forum_sehuatang(
-    _user: dict[str, Any] | None = Depends(get_optional_user),
-) -> Envelope:
-    data = _forum_sehuatang_public(
-        settings_store.get_setting(settings_store.FORUM_SEHUATANG_KEY)
-    )
-    return Envelope(data=data, message="ok")
-
-
-@router.put("/forum/sehuatang", response_model=Envelope)
-def put_forum_sehuatang(
-    body: ForumSehuatangConfig,
-    _user: dict[str, Any] = Depends(require_admin),
-) -> Envelope:
-    cleaned: dict[str, str] = {}
-    for k, v in (body.region_by_key or {}).items():
-        key = str(k or "").strip()
-        region = str(v or "").strip().lower()
-        if key and region in _FORUM_REGIONS:
-            cleaned[key] = region
-    saved = settings_store.put_setting(
-        settings_store.FORUM_SEHUATANG_KEY,
-        {"regionByKey": cleaned},
-    )
-    try:
-        from app.search.forum_region_tags import invalidate_forum_region_cache
-
-        invalidate_forum_region_cache()
-    except Exception:
-        pass
-    data = _forum_sehuatang_public(saved["value"])
-    data["updated_at"] = saved["updated_at"]
-    return Envelope(data=data, message="saved")
 
 
 class TmdbConfig(BaseModel):

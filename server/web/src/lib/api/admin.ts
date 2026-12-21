@@ -59,6 +59,7 @@ export type ServiceItem = {
   url: string;
   api_base?: string;
   source_kind?: string;
+  protocol?: string;
   enabled?: boolean;
   endpoints?: Record<string, unknown>;
   ui?: Record<string, unknown>;
@@ -84,6 +85,7 @@ export type ServiceSaveBody = {
   url?: string;
   api_base?: string;
   source_kind?: string;
+  protocol?: string;
   enabled?: boolean;
   notes?: string;
   username?: string;

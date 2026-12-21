@@ -43,14 +43,13 @@ const DOC_TEXT: Record<DocKind, string[]> = {
  * 色花登录：门闸 → Push 登录/注册（Cookie 会话认证）
  */
 export function AuthScreen() {
-  const { login, register } = useAuth();
+  const { login, register, needsSetup, refresh } = useAuth();
   const [phase, setPhase] = useState<Phase>('gate');
   const [prevPhase, setPrevPhase] = useState<Phase | null>(null);
   const [navDir, setNavDir] = useState<NavDir | null>(null);
   const [account, setAccount] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [inviteCode, setInviteCode] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -105,10 +104,7 @@ export function AuthScreen() {
     if (!requireAgree()) return;
     setShowPassword(false);
     setShowConfirmPassword(false);
-    if (next === 'register') {
-      setConfirmPassword('');
-      setInviteCode('');
-    }
+    if (next === 'register') setConfirmPassword('');
     navigate(next, 'push');
   }
 
@@ -136,10 +132,19 @@ export function AuthScreen() {
     setSubmitting(true);
     setError('');
     try {
-      if (phase === 'register') await register(account.trim(), password, inviteCode.trim());
+      if (phase === 'register') await register(account.trim(), password);
       else await login(account.trim(), password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : '操作失败，请稍后重试');
+      const message = err instanceof Error ? err.message : '操作失败，请稍后重试';
+      setError(message);
+      if (phase === 'register' && message.includes('已初始化')) {
+        // 期间已被别人初始化：刷新状态并切到登录表单
+        await refresh();
+        setConfirmPassword('');
+        setShowConfirmPassword(false);
+        navigate('login', 'push');
+        setError('系统已初始化，请使用账号登录');
+      }
     } finally {
       setSubmitting(false);
     }
@@ -175,17 +180,9 @@ export function AuthScreen() {
             type="button"
             className="login-btn-primary"
             disabled={submitting}
-            onClick={() => openForm('login')}
+            onClick={() => openForm(needsSetup ? 'register' : 'login')}
           >
-            账号登录
-          </button>
-          <button
-            type="button"
-            className="login-btn-secondary"
-            disabled={submitting}
-            onClick={() => openForm('register')}
-          >
-            注册账号
+            {needsSetup ? '创建管理员账号' : '账号登录'}
           </button>
           <label className="login-terms">
             <input
@@ -222,7 +219,7 @@ export function AuthScreen() {
       <>
         <div className="login-form-head">
           <h2 className="login-title">
-            {formPhase === 'login' ? '账号登录' : '注册账号'}
+            {formPhase === 'login' ? '账号登录' : '创建管理员账号'}
           </h2>
         </div>
         <div className="login-scroll">
@@ -306,24 +303,6 @@ export function AuthScreen() {
                 </div>
               </label>
             ) : null}
-            {formPhase === 'register' ? (
-              <label className="login-field">
-                <span className="login-label">注册码</span>
-                <input
-                  type="text"
-                  name="inviteCode"
-                  autoComplete="off"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  placeholder="请输入注册码"
-                  value={inviteCode}
-                  onChange={(e) => setInviteCode(e.target.value)}
-                  required
-                  maxLength={32}
-                />
-              </label>
-            ) : null}
             {error ? <p className="login-error">{error}</p> : null}
             <button
               type="submit"
@@ -334,37 +313,9 @@ export function AuthScreen() {
                 ? '请稍候…'
                 : formPhase === 'login'
                   ? '登录'
-                  : '注册并登录'}
+                  : '创建并登录'}
             </button>
           </form>
-          <p className="login-switch">
-            {formPhase === 'login' ? (
-              <>
-                还没有账号？
-                <button
-                  type="button"
-                  onClick={() => {
-                    setConfirmPassword('');
-                    setInviteCode('');
-                    setShowConfirmPassword(false);
-                    navigate('register', 'push');
-                  }}
-                >
-                  立即注册
-                </button>
-              </>
-            ) : (
-              <>
-                已有账号？
-                <button
-                  type="button"
-                  onClick={() => navigate('login', 'pop')}
-                >
-                  去登录
-                </button>
-              </>
-            )}
-          </p>
         </div>
       </>
     );

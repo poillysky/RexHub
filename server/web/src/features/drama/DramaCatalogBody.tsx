@@ -1,6 +1,6 @@
 'use client';
 
-import { ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
+import { ChevronRight, Search } from 'lucide-react';
 import { LazyImg } from '@/components/SoftImg';
 import type { DramaCard } from '@/lib/api';
 import { SHELF_LIMIT, useDramaCatalog } from './useDramaScreen';
@@ -19,22 +19,33 @@ export function DramaCatalogBody({
   const {
     keyword,
     setKeyword,
-    groups,
-    group,
-    setGroup,
-    groupsLoading,
-    groupsError,
+    listsLoading,
+    listsError,
+    mode,
+    switchMode,
+    canFilter,
+    navRows,
+    activeTid,
+    selectClass,
+    visibleFilters,
+    filterValues,
+    setFilterValue,
     sections,
-    filterOpen,
-    setFilterOpen,
-    filterIdx,
-    setFilterIdx,
-    filterId,
-    setFilterId,
-    filterGroups,
-    filterItems,
+    items,
+    gridLoading,
+    gridLoadingMore,
+    gridError,
+    hasMore,
+    loadMore,
+    openRankAll,
     submit,
   } = useDramaCatalog(site, onSearch);
+
+  const visibleSections = sections.filter(
+    (section) => section.loading || section.error || section.items.length > 0,
+  );
+  const showShelf = !canFilter || mode === 'shelf';
+  const showFilter = canFilter && mode === 'filter';
 
   return (
     <div className="drama-catalog">
@@ -58,108 +69,35 @@ export function DramaCatalogBody({
         </button>
       </form>
 
-      <div className="drama-stage-bar">
-        {groups.length > 1 ? (
-          <div
-            className="media-source-switch"
-            role="tablist"
-            aria-label="短剧类型"
-          >
-            {groups.map((item) => (
+      {canFilter ? (
+        <div className="drama-stage-bar">
+          <div className="media-source-switch" role="tablist" aria-label="浏览方式">
+            {(
+              [
+                ['shelf', '榜单'],
+                ['filter', '筛选'],
+              ] as const
+            ).map(([key, label]) => (
               <button
-                key={item.id}
+                key={key}
                 type="button"
                 role="tab"
-                id={`drama-tab-${item.id}`}
-                aria-controls="drama-panel"
-                aria-selected={item.id === group}
+                aria-selected={mode === key}
                 className={
-                  item.id === group
+                  mode === key
                     ? 'media-source-switch__btn is-active'
                     : 'media-source-switch__btn'
                 }
-                onClick={() => {
-                  setGroup(item.id);
-                  setFilterIdx(0);
-                  setFilterId('');
-                  setFilterOpen(false);
-                }}
+                onClick={() => switchMode(key)}
               >
-                {item.title}
-              </button>
-            ))}
-          </div>
-        ) : null}
-        {filterGroups.length > 0 ? (
-          <button
-            type="button"
-            aria-expanded={filterOpen}
-            aria-controls="drama-filter-panel"
-            className={
-              filterOpen || filterId
-                ? 'drama-filter-trigger is-active'
-                : 'drama-filter-trigger'
-            }
-            onClick={() => setFilterOpen((open) => !open)}
-          >
-            <SlidersHorizontal size={14} strokeWidth={2} aria-hidden />
-            筛选
-          </button>
-        ) : null}
-      </div>
-
-      {filterOpen && filterGroups.length > 0 ? (
-        <div className="drama-filter-panel" id="drama-filter-panel">
-          {filterGroups.length > 1 ? (
-            <div
-              className="media-source-switch"
-              role="tablist"
-              aria-label="筛选维度"
-            >
-              {filterGroups.map((filterGroup, index) => (
-                <button
-                  key={filterGroup.title}
-                  type="button"
-                  role="tab"
-                  id={`drama-filter-tab-${index}`}
-                  aria-controls="drama-filter-options"
-                  aria-selected={index === filterIdx}
-                  className={
-                    index === filterIdx
-                      ? 'media-source-switch__btn is-active'
-                      : 'media-source-switch__btn'
-                  }
-                  onClick={() => {
-                    setFilterIdx(index);
-                    setFilterId('');
-                  }}
-                >
-                  {filterGroup.title}
-                </button>
-              ))}
-            </div>
-          ) : null}
-          <div className="drama-filter-row" id="drama-filter-options">
-            {filterItems.map((option) => (
-              <button
-                key={option.id || 'all'}
-                type="button"
-                aria-pressed={option.id === filterId}
-                className={
-                  option.id === filterId
-                    ? 'drama-filter-chip is-active'
-                    : 'drama-filter-chip'
-                }
-                onClick={() => setFilterId(option.id)}
-              >
-                {option.title}
+                {label}
               </button>
             ))}
           </div>
         </div>
       ) : null}
 
-      {groupsLoading ? (
+      {listsLoading ? (
         <div className="drama-shelves">
           {Array.from({ length: 3 }).map((_, i) => (
             <section key={i} className="media-shelf">
@@ -174,77 +112,198 @@ export function DramaCatalogBody({
         </div>
       ) : null}
 
-      {!groupsLoading && groupsError ? (
-        <p className="drama-empty allow-select">{groupsError}</p>
+      {!listsLoading && listsError ? (
+        <p className="drama-empty allow-select">{listsError}</p>
       ) : null}
 
-      {!groupsLoading && !groupsError && groups.length === 0 ? (
-        <p className="drama-empty">暂无榜单</p>
-      ) : null}
-
-      {sections.length > 0 ? (
-        <div
-          className="drama-shelves"
-          id="drama-panel"
-          role="tabpanel"
-          aria-labelledby={group ? `drama-tab-${group}` : undefined}
-        >
-          {sections.map((section) => (
-            <section key={section.id} className="media-shelf">
-              <button
-                type="button"
-                className="media-shelf__head"
-                onClick={() =>
-                  onOpenRank(section.group, section.id, section.title)
-                }
-              >
-                <span className="media-shelf__title">{section.title}</span>
-                <span className="media-shelf__more">
-                  全部
-                  <ChevronRight size={15} strokeWidth={2.25} aria-hidden />
-                </span>
-              </button>
-              {section.loading ? (
-                <div
-                  className="media-shelf__rail media-shelf__rail--skel"
-                  aria-hidden
+      {!listsLoading && !listsError && showShelf ? (
+        visibleSections.length > 0 ? (
+          <div className="drama-shelves" id="drama-panel" role="tabpanel">
+            {visibleSections.map((section) => (
+              <section key={section.id} className="media-shelf">
+                <button
+                  type="button"
+                  className="media-shelf__head"
+                  onClick={() => {
+                    if (canFilter) {
+                      openRankAll({ id: section.id, title: section.title });
+                    } else {
+                      onOpenRank(section.group, section.id, section.title);
+                    }
+                  }}
                 >
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <span key={i} className="drama-card-skel drama-card-skel--rail" />
-                  ))}
+                  <span className="media-shelf__title">{section.title}</span>
+                  <span className="media-shelf__more">
+                    全部
+                    <ChevronRight size={15} strokeWidth={2.25} aria-hidden />
+                  </span>
+                </button>
+                {section.loading ? (
+                  <div
+                    className="media-shelf__rail media-shelf__rail--skel"
+                    aria-hidden
+                  >
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <span key={i} className="drama-card-skel drama-card-skel--rail" />
+                    ))}
+                  </div>
+                ) : null}
+                {!section.loading && section.error ? (
+                  <p className="media-shelf__err allow-select">{section.error}</p>
+                ) : null}
+                {!section.loading && !section.error && section.items.length > 0 ? (
+                  <div className="media-shelf__rail">
+                    {section.items.slice(0, SHELF_LIMIT).map((card) => (
+                      <button
+                        key={card.id}
+                        type="button"
+                        className="drama-card drama-card--rail"
+                        onClick={() => onOpen(card)}
+                      >
+                        <span className="drama-card__cover">
+                          <LazyImg src={card.cover} alt="" loading="lazy" />
+                          {card.episodeCount > 0 ? (
+                            <span className="drama-card__badge">
+                              {card.episodeCount}集
+                            </span>
+                          ) : null}
+                        </span>
+                        <span className="drama-card__title">{card.title}</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </section>
+            ))}
+          </div>
+        ) : (
+          <p className="drama-empty">这个源暂时没有榜单数据</p>
+        )
+      ) : null}
+
+      {!listsLoading && !listsError && showFilter ? (
+        <>
+          {navRows.length > 0 || visibleFilters.length > 0 ? (
+            <div className="drama-filter-panel" id="drama-filter-panel">
+              {navRows.length > 0 ? (
+                <div className="drama-filter-dim">
+                  <span className="drama-filter-dim__name">类型</span>
+                  <div className="drama-filter-row">
+                    {navRows.map((row) => (
+                      <button
+                        key={row.id}
+                        type="button"
+                        aria-pressed={row.id === activeTid}
+                        className={
+                          row.id === activeTid
+                            ? 'drama-filter-chip is-active'
+                            : 'drama-filter-chip'
+                        }
+                        onClick={() => selectClass(row.id)}
+                      >
+                        {row.title}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               ) : null}
-              {!section.loading && section.error ? (
-                <p className="media-shelf__err allow-select">{section.error}</p>
-              ) : null}
-              {!section.loading && !section.error && section.items.length === 0 ? (
-                <p className="media-shelf__err">暂无内容</p>
-              ) : null}
-              {!section.loading && !section.error && section.items.length > 0 ? (
-                <div className="media-shelf__rail">
-                  {section.items.slice(0, SHELF_LIMIT).map((card) => (
-                    <button
-                      key={card.id}
-                      type="button"
-                      className="drama-card drama-card--rail"
-                      onClick={() => onOpen(card)}
-                    >
-                      <span className="drama-card__cover">
-                        <LazyImg src={card.cover} alt="" loading="lazy" />
-                        {card.episodeCount > 0 ? (
-                          <span className="drama-card__badge">
-                            {card.episodeCount}集
-                          </span>
-                        ) : null}
+              {visibleFilters.map(({ group, index }) => {
+                const current = filterValues[String(index)] || '';
+                return (
+                  <div key={`${group.key}-${index}`} className="drama-filter-dim">
+                    <span className="drama-filter-dim__name">{group.title}</span>
+                    <div className="drama-filter-row">
+                      <button
+                        type="button"
+                        aria-pressed={!current}
+                        className={
+                          current
+                            ? 'drama-filter-chip'
+                            : 'drama-filter-chip is-active'
+                        }
+                        onClick={() => setFilterValue(index, '')}
+                      >
+                        全部
+                      </button>
+                      {group.items.map((option) => {
+                        const active = option.id === current;
+                        return (
+                          <button
+                            key={option.id}
+                            type="button"
+                            aria-pressed={active}
+                            className={
+                              active
+                                ? 'drama-filter-chip is-active'
+                                : 'drama-filter-chip'
+                            }
+                            onClick={() => setFilterValue(index, active ? '' : option.id)}
+                          >
+                            {option.title}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : null}
+
+          {gridLoading ? (
+            <div className="drama-grid">
+              {Array.from({ length: 9 }).map((_, i) => (
+                <span key={i} className="drama-card-skel" />
+              ))}
+            </div>
+          ) : null}
+
+          {!gridLoading && gridError && items.length === 0 ? (
+            <p className="drama-empty allow-select">{gridError}</p>
+          ) : null}
+
+          {!gridLoading && !gridError && items.length === 0 ? (
+            <p className="drama-empty">这个分类暂时没有内容</p>
+          ) : null}
+
+          {!gridLoading && items.length > 0 ? (
+            <div className="drama-grid">
+              {items.map((card) => (
+                <button
+                  key={card.id}
+                  type="button"
+                  className="drama-card"
+                  onClick={() => onOpen(card)}
+                >
+                  <span className="drama-card__cover">
+                    <LazyImg src={card.cover} alt="" loading="lazy" />
+                    {card.episodeCount > 0 ? (
+                      <span className="drama-card__badge">
+                        {card.episodeCount}集
                       </span>
-                      <span className="drama-card__title">{card.title}</span>
-                    </button>
-                  ))}
-                </div>
-              ) : null}
-            </section>
-          ))}
-        </div>
+                    ) : null}
+                  </span>
+                  <span className="drama-card__title">{card.title}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
+
+          {!gridLoading && items.length > 0 && gridError ? (
+            <p className="drama-empty allow-select">{gridError}</p>
+          ) : null}
+
+          {!gridLoading && items.length > 0 && hasMore ? (
+            <button
+              type="button"
+              className="drama-more"
+              onClick={loadMore}
+              disabled={gridLoadingMore}
+            >
+              {gridLoadingMore ? '加载中…' : '加载更多'}
+            </button>
+          ) : null}
+        </>
       ) : null}
     </div>
   );

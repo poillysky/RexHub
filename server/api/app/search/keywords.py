@@ -139,15 +139,72 @@ def extract_keywords(
     return keywords
 
 
+def search_hash_clause(
+    like: str,
+    grams: list[str] | None = None,
+    *,
+    include_description: bool = True,
+) -> tuple[str, list[Any]]:
+    """文件名 / 标题 / 正文三列分别命中后按 hash 合并。
+
+    不能写成跨列的 ``(filename ILIKE … OR title ILIKE … OR description ILIKE …)``：
+    跨表 OR 用不上 GIN 索引，会退化成逐行计算 ``cjk_bigrams(description)``（实测 100s+）。
+    拆成三个分支各自走列上的 GIN 索引，再按 hash 取并集。
+    """
+    parts: list[str] = []
+    params: list[Any] = []
+    if grams:
+        parts.append(
+            "SELECT al.hash FROM article_links al "
+            f"WHERE cjk_bigrams(al.filename) @> %s::text[] AND al.filename ILIKE %s {_ILIKE_ESC} "
+        )
+        params.extend([grams, like])
+        parts.append(
+            "SELECT al.hash FROM article a JOIN article_links al ON al.tid = a.tid "
+            f"WHERE a.rejected = false AND cjk_bigrams(a.title) @> %s::text[] AND a.title ILIKE %s {_ILIKE_ESC} "
+        )
+        params.extend([grams, like])
+        if include_description:
+            parts.append(
+                "SELECT al.hash FROM article a JOIN article_links al ON al.tid = a.tid "
+                f"WHERE a.rejected = false AND cjk_bigrams(a.description) @> %s::text[] AND a.description ILIKE %s {_ILIKE_ESC}"
+            )
+            params.extend([grams, like])
+    else:
+        parts.append(
+            "SELECT al.hash FROM article_links al "
+            f"WHERE al.filename ILIKE %s {_ILIKE_ESC} "
+        )
+        params.append(like)
+        parts.append(
+            "SELECT al.hash FROM article a JOIN article_links al ON al.tid = a.tid "
+            f"WHERE a.rejected = false AND a.title ILIKE %s {_ILIKE_ESC} "
+        )
+        params.append(like)
+        if include_description:
+            parts.append(
+                "SELECT al.hash FROM article a JOIN article_links al ON al.tid = a.tid "
+                f"WHERE a.rejected = false AND a.description ILIKE %s {_ILIKE_ESC}"
+            )
+            params.append(like)
+    return "r.hash IN (" + " UNION ".join(parts) + ")", params
+
+
+def _search_hash_clause(
+    like: str, grams: list[str] | None = None
+) -> tuple[str, list[Any]]:
+    return search_hash_clause(like, grams)
+
+
 def _token_match_clause(field: MatchField = "both") -> str:
     """Bitmagnet: single-column ILIKE；勿 COALESCE(title)，否则吃不到 gin_trgm。"""
     if field == "filename":
         return f"(r.filename ILIKE %s {_ILIKE_ESC})"
     if field == "title":
         return f"(rs.title ILIKE %s {_ILIKE_ESC})"
-    # search_string 已含文件名+帖子标题+正文，单表即可覆盖两字段（免 JOIN 74 万行）
+    # search：文件名 + 帖子标题 + 正文三列分别走索引，再按 hash 合并
     if field == "search":
-        return f"(r.search_string ILIKE %s {_ILIKE_ESC})"
+        return _search_hash_clause("%s")[0]
     return (
         f"(r.filename ILIKE %s {_ILIKE_ESC} "
         f"OR rs.title ILIKE %s {_ILIKE_ESC})"
@@ -155,6 +212,8 @@ def _token_match_clause(field: MatchField = "both") -> str:
 
 
 def _params_for_like(like: str, field: MatchField) -> list[str]:
+    if field == "search":
+        return [like, like, like]
     return [like, like] if field == "both" else [like]
 
 
@@ -314,8 +373,9 @@ def build_candidate_clause(
     parts: list[str] = []
     params: list[Any] = []
     for kw in dict.fromkeys(x for x in raw if x.strip()):
-        parts.append(f"(r.search_string ILIKE %s {_ILIKE_ESC})")
-        params.append(_like_contains(kw))
+        clause, clause_params = _search_hash_clause(_like_contains(kw))
+        parts.append(clause)
+        params.extend(clause_params)
     if not parts:
         return "TRUE", []
     return "(" + " OR ".join(parts) + ")", params
@@ -350,15 +410,12 @@ def build_cjk_bigram_clause(
         grams = list(dict.fromkeys(_cjk_run_bigrams(kw)))
         if grams:
             # 二元组 @> 只是子串的超集（「中文字幕」也会放行「字幕中文」），
-            # 补一次 ILIKE 才能把候选压到命中量级（实测 1.2s → 5.8s 的差别）。
-            parts.append(
-                f"(r.search_string ILIKE %s {_ILIKE_ESC}"
-                " AND cjk_bigrams(r.search_string) @> %s::text[])"
-            )
-            params.extend([like, grams])
+            # 补一次 ILIKE 才能把候选压到命中量级；三列各自走 cjk_bigrams GIN 索引。
+            clause, clause_params = _search_hash_clause(like, grams)
         else:
-            parts.append(f"(r.search_string ILIKE %s {_ILIKE_ESC})")
-            params.append(like)
+            clause, clause_params = _search_hash_clause(like)
+        parts.append(clause)
+        params.extend(clause_params)
     if not parts:
         return "TRUE", []
     return "(" + (" OR " if alias_mode else " AND ").join(parts) + ")", params

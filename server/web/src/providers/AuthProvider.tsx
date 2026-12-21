@@ -14,6 +14,7 @@ import {
   authLogout,
   authMe,
   authRegister,
+  authStatus,
 } from '@/lib/api';
 import type { AuthUser } from '@/types/resource';
 
@@ -22,10 +23,12 @@ type Status = 'loading' | 'anonymous' | 'authenticated' | 'offline';
 type AuthContextValue = {
   status: Status;
   user: AuthUser | null;
-  /** 管理员：通过管理员注册码注册的账号 */
+  /** 管理员：创建首个账号自动成为管理员，之后由管理员在用户管理里指定 */
   isAdmin: boolean;
+  /** 元库还没有任何账号：只能走创建管理员流程，有账号后只能登录 */
+  needsSetup: boolean;
   login: (u: string, p: string) => Promise<void>;
-  register: (u: string, p: string, inviteCode: string) => Promise<void>;
+  register: (u: string, p: string) => Promise<void>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
 };
@@ -35,10 +38,12 @@ const AuthCtx = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('loading');
   const [user, setUser] = useState<AuthUser | null>(null);
+  const [needsSetup, setNeedsSetup] = useState(false);
 
   const refresh = useCallback(async () => {
     try {
-      const me = await authMe();
+      const [s, me] = await Promise.all([authStatus(), authMe()]);
+      setNeedsSetup(!s.has_users);
       setUser(me);
       setStatus(me ? 'authenticated' : 'anonymous');
     } catch {
@@ -49,15 +54,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let alive = true;
-    const apply = (me: AuthUser | null) => {
+    const apply = (s: { has_users: boolean }, me: AuthUser | null) => {
       if (!alive) return;
+      setNeedsSetup(!s.has_users);
       setUser(me);
       setStatus(me ? 'authenticated' : 'anonymous');
     };
-    // 挂载后异步拉一次会话；setState 在回调里，避免同步渲染级联
-    authMe().then(apply, () => {
-      if (alive) setStatus((prev) => (prev === 'authenticated' ? prev : 'offline'));
-    });
+    // 挂载后异步拉一次账号状态 + 会话；setState 在回调里，避免同步渲染级联
+    Promise.all([authStatus(), authMe()]).then(
+      ([s, me]) => apply(s, me),
+      () => {
+        if (alive) setStatus((prev) => (prev === 'authenticated' ? prev : 'offline'));
+      },
+    );
     return () => {
       alive = false;
     };
@@ -82,16 +91,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       status,
       user,
       isAdmin,
+      needsSetup,
       refresh,
       async login(u, p) {
         const me = await authLogin(u, p);
         setUser(me);
+        setNeedsSetup(false);
         setStatus('authenticated');
       },
-      async register(u, p, inviteCode) {
-        // 邀请码存元库，由后端决定注册角色（管理员 / 普通用户）
-        const me = await authRegister(u, p, inviteCode);
+      async register(u, p) {
+        // 仅首次部署可用：创建管理员账号，后端在已有账号时会拒绝
+        const me = await authRegister(u, p);
         setUser(me);
+        setNeedsSetup(false);
         setStatus('authenticated');
       },
       async logout() {
@@ -100,7 +112,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setStatus('anonymous');
       },
     }),
-    [status, user, isAdmin, refresh],
+    [status, user, isAdmin, needsSetup, refresh],
   );
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;

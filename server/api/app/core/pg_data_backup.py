@@ -32,19 +32,15 @@ KIND_BITMAGNET = "bitmagnet-db"
 # 上传备份 zip 的大小上限：防止超大文件写满磁盘（导入前即中断）
 _MAX_UPLOAD_BYTES = 2 * 1024 * 1024 * 1024
 
-# 色花资源库：只导资源数据，不含 auth_* 等
+# 色花资源库（SHTDB）：只导资源数据，不含 auth_* / 爬虫队列等
 RESOURCE_TABLES = (
-    "ed2k_resources",
-    "resource_sources",
+    "article",
+    "article_links",
+    "article_resources",
+    "article_sources",
     "sources",
-    "tags",
-    "resource_tags",
-    "av_metadata",
-    "av_scrape_queue",
-    "sehua_search_prefix_code_index",
-    "import_jobs",
     "collector_settings",
-    "schema_migrations",
+    "_sqlx_migrations",
 )
 
 # Bitmagnet：磁力索引与内容元数据（不含 queue_jobs / goose）

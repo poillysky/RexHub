@@ -34,6 +34,7 @@ class ServiceCard(BaseModel):
     url: str
     api_base: str = ""
     source_kind: str = ""
+    protocol: str = ""
     enabled: bool = True
     ui: dict = Field(default_factory=dict)
     notes: str
@@ -72,6 +73,7 @@ async def list_services(
                 url=str(item.get("url") or ""),
                 api_base=str(item.get("api_base") or ""),
                 source_kind=str(item.get("source_kind") or ""),
+                protocol=str(item.get("protocol") or ""),
                 enabled=bool(item.get("enabled", True)),
                 ui=item.get("ui") if isinstance(item.get("ui"), dict) else {},
                 notes=str(item.get("notes") or ""),
@@ -99,9 +101,13 @@ async def service_media(
     if not path.startswith("/") or path.startswith("//"):
         raise HTTPException(status_code=400, detail="非法资源路径")
     target = base + path
+    host = urllib.parse.urlparse(base).hostname or ""
 
     def open_upstream():
         req = urllib.request.Request(target, method="GET", headers={"Accept": "*/*"})
+        # 内容源多半在 NAS / 本机：内网地址直连，不能送进全局代理
+        if network_store.is_local_host(host):
+            return network_store.open_direct(req, MEDIA_TIMEOUT)
         return network_store.open_url(req, MEDIA_TIMEOUT, "shortdrama")
 
     try:

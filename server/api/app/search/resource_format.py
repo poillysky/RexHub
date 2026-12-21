@@ -8,6 +8,7 @@ from typing import Any
 from urllib.parse import unquote
 
 import app.core.pg as pg
+from app.search.resource_schema import ED2K_RESOURCES
 from app.search.pack_bleed import (
     gallery_preview_images,
     is_pack_bleed_item,
@@ -33,44 +34,58 @@ PUBLIC_RESOURCE_FILTER = """
   )
 """
 
-SOURCE_META_JOIN = """
-LEFT JOIN LATERAL (
-  SELECT title, description, source_url, board_fid, board_name, forum_id,
-         preview_images, ed2k_links, extract_password
-  FROM resource_sources
-  WHERE hash = r.hash
-  ORDER BY
-    CASE WHEN coalesce(array_length(ed2k_links, 1), 0) <= 1 THEN 0 ELSE 1 END,
-    coalesce(array_length(preview_images, 1), 0) DESC,
-    length(coalesce(description, '')) DESC,
-    created_at DESC
+_META_LATERAL_BASE = """
+  SELECT a.title, a.description, COALESCE(a.detail_url, '') AS source_url,
+         COALESCE(a.board_fid, '') AS board_fid,
+         COALESCE(NULLIF(a.section, ''), a.category, '') AS board_name,
+         COALESCE(a.website, '') AS forum_id,
+         ARRAY(
+           SELECT btrim(x)
+           FROM unnest(string_to_array(COALESCE(a.preview_images, ''), ',')) AS x
+           WHERE btrim(x) <> ''
+         ) AS preview_images,
+         ARRAY(
+           SELECT l2.link
+           FROM article_links l2
+           WHERE l2.tid = a.tid
+             AND l2.row_index = al.row_index
+             AND COALESCE(l2.link, '') <> ''
+           ORDER BY l2.is_primary DESC, l2.ordinal ASC, l2.id ASC
+         ) AS ed2k_links,
+         COALESCE(a.extract_password, '') AS extract_password
+  FROM article_links al
+  JOIN article a ON a.tid = al.tid
+  WHERE al.hash = r.hash AND a.rejected = false AND COALESCE(al.link, '') <> ''
+  ORDER BY al.is_primary DESC, a.update_time DESC NULLS LAST, al.id DESC
   LIMIT 1
+"""
+
+SOURCE_META_JOIN = f"""
+LEFT JOIN LATERAL (
+{_META_LATERAL_BASE}
 ) rs ON true
 """
 
-LIST_META_JOIN = """
+LIST_META_JOIN = f"""
 LEFT JOIN LATERAL (
-  SELECT title, description, source_url, board_fid, board_name, forum_id,
-         preview_images, ed2k_links, extract_password
-  FROM resource_sources
-  WHERE hash = r.hash
-  ORDER BY
-    CASE WHEN coalesce(array_length(ed2k_links, 1), 0) <= 1 THEN 0 ELSE 1 END,
-    created_at DESC
-  LIMIT 1
+{_META_LATERAL_BASE}
 ) rs ON true
 """
 
-# Bitmagnet：筛选 / COUNT 只用轻量 meta（title + 板块 + links_count），不含预览大字段
+# 筛选 / COUNT 只用轻量 meta（title + 板块 + links_count），不计算预览图 / 链接数组
 FILTER_META_JOIN = """
 LEFT JOIN LATERAL (
-  SELECT title, board_fid, board_name,
-         coalesce(array_length(ed2k_links, 1), 1) AS links_count
-  FROM resource_sources
-  WHERE hash = r.hash
-  ORDER BY
-    CASE WHEN coalesce(array_length(ed2k_links, 1), 0) <= 1 THEN 0 ELSE 1 END,
-    created_at DESC
+  SELECT a.title,
+         COALESCE(a.board_fid, '') AS board_fid,
+         COALESCE(NULLIF(a.section, ''), a.category, '') AS board_name,
+         (
+           SELECT count(*)::int FROM article_links l2
+           WHERE l2.tid = al.tid AND l2.row_index = al.row_index
+         ) AS links_count
+  FROM article_links al
+  JOIN article a ON a.tid = al.tid
+  WHERE al.hash = r.hash AND a.rejected = false AND COALESCE(al.link, '') <> ''
+  ORDER BY al.is_primary DESC, a.update_time DESC NULLS LAST, al.id DESC
   LIMIT 1
 ) rs ON true
 """
@@ -283,7 +298,8 @@ def pack_unsplit_hashes(rows: list[dict[str, Any]]) -> set[str]:
         found = {
             str(r.get("hash") or "").upper()
             for r in pg.query(
-                "SELECT hash FROM ed2k_resources WHERE hash = ANY(%s)", (all_hashes,)
+                f"SELECT hash FROM {ED2K_RESOURCES} r WHERE hash = ANY(%s)",
+                (all_hashes,),
             )
         }
     except Exception as exc:
@@ -321,14 +337,23 @@ def format_resources(
                 log.debug("torrent prefetch skip: %s", e)
     # 与详情同口径：库内确认未拆分的合集行，链接全量返回
     unsplit_hashes = pack_unsplit_hashes(rows)
-    return [
-        format_resource(
-            r,
-            enrich_magnets=prefetch_torrents,
-            keep_all_links=str(r.get("hash") or "").upper() in unsplit_hashes,
+    # 同一 hash 可能在多个帖子出现（跨帖转贴），列表按 hash 只保留第一条
+    seen_hashes: set[str] = set()
+    out: list[dict[str, Any]] = []
+    for r in rows:
+        h = str(r.get("hash") or "").upper()
+        if h and h in seen_hashes:
+            continue
+        if h:
+            seen_hashes.add(h)
+        out.append(
+            format_resource(
+                r,
+                enrich_magnets=prefetch_torrents,
+                keep_all_links=h in unsplit_hashes,
+            )
         )
-        for r in rows
-    ]
+    return out
 
 
 def format_resource(

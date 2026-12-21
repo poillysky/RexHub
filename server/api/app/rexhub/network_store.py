@@ -210,6 +210,21 @@ def proxy_url() -> str:
     return _app_proxy_url()
 
 
+def is_local_host(host: str) -> bool:
+    """本机或内网地址：出站代理必须直连，避免容器里把 127.0.0.1 / NAS 请求送进代理。"""
+    host = (host or "").lower().strip("[]")
+    if host in {"localhost", "127.0.0.1", "::1"}:
+        return True
+    if host.startswith(("10.", "127.", "192.168.", "169.254.")):
+        return True
+    if host.startswith("172."):
+        try:
+            return 16 <= int(host.split(".")[1]) <= 31
+        except (IndexError, ValueError):
+            return False
+    return False
+
+
 def open_direct(request: Request, timeout: float):
     """不走代理直连，用于代理握手失败时的回退。"""
     return urlopen(request, timeout=timeout)

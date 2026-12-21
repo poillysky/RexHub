@@ -58,11 +58,9 @@ log = logging.getLogger(__name__)
 async def lifespan(_app: FastAPI):
     init_db()
     seed_settings_from_config()
-    invites = auth_store.ensure_invite_codes()
     auth_store.prune_sessions()
-    if auth_store.admin_count() == 0:
-        # 仅出现在启动日志，不通过任何匿名接口暴露；注册首个管理员后不再打印。
-        log.warning("尚无管理员账号，管理员邀请码：%s", invites["admin"])
+    if auth_store.user_count() == 0:
+        log.warning("尚无账号，请在登录页创建管理员账号")
     from app.core.outbound_http import start_flare_monitor, stop_flare_monitor
 
     start_flare_monitor()

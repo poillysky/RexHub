@@ -260,9 +260,9 @@
   }
 }
 
-.login-btn-primary,
-.login-btn-secondary {
+.login-btn-primary {
   width: 100%;
+  border: 0;
   border-radius: 999px;
   padding: 14px 16px;
   font-size: 17px;
@@ -270,10 +270,6 @@
   letter-spacing: 0.02em;
   font-family: inherit;
   min-height: 48px;
-}
-
-.login-btn-primary {
-  border: 0;
   color: #fff;
   background: linear-gradient(180deg, #1a86ff 0%, var(--login-blue-deep) 100%);
   box-shadow: 0 6px 18px rgba(0, 122, 255, 0.3);
@@ -284,19 +280,7 @@
   transform: scale(0.99);
 }
 
-.login-btn-secondary {
-  border: 0.5px solid var(--border);
-  color: var(--login-blue);
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
-}
-
-.login-btn-secondary:active {
-  background: var(--bg-soft);
-}
-
-.login-btn-primary:disabled,
-.login-btn-secondary:disabled {
+.login-btn-primary:disabled {
   opacity: 0.55;
 }
 
@@ -453,23 +437,6 @@
   margin-top: 28px;
 }
 
-.login-switch {
-  margin: 22px 0 0;
-  text-align: center;
-  font-size: 14px;
-  color: #999;
-}
-
-.login-switch button {
-  border: 0;
-  background: transparent;
-  color: var(--login-blue);
-  font-size: 14px;
-  font-weight: 500;
-  padding: 0 4px;
-  font-family: inherit;
-}
-
 /* theme-dark（手动深色 / 跟随系统深色都适用） */
 html.theme-dark .login-screen {
     --login-bg: var(--app-bg);
@@ -486,12 +453,6 @@ html.theme-dark .login-screen .login-field input {
 html.theme-dark .login-back.app-back,
 html.theme-dark .login-top .app-back {
     color: var(--brand);
-  }
-
-html.theme-dark .login-btn-secondary {
-    background: rgba(40, 40, 44, 0.92);
-    color: #64b5ff;
-    border-color: rgba(255, 255, 255, 0.12);
   }
 
 html.theme-dark .login-app-icon {

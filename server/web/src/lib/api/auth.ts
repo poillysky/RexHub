@@ -7,6 +7,17 @@ import { apiFetch, parseError } from './client';
 import type { Envelope } from './client';
 import type { AuthUser } from '@/types/resource';
 
+export interface AuthStatus {
+  /** 元库是否已有账号：false = 首次部署，走创建管理员流程 */
+  has_users: boolean;
+}
+
+export async function authStatus(): Promise<AuthStatus> {
+  const res = await apiFetch('/auth/status');
+  if (!res.ok) throw new Error(await parseError(res));
+  return ((await res.json()) as Envelope<AuthStatus>).data;
+}
+
 export async function authMe(): Promise<AuthUser | null> {
   const res = await apiFetch('/auth/me');
   if (res.status === 401) return null;
@@ -23,14 +34,14 @@ export async function authLogin(username: string, password: string): Promise<Aut
   return ((await res.json()) as Envelope<AuthUser>).data;
 }
 
+/** 首次创建管理员账号（库里已有账号时后端会拒绝） */
 export async function authRegister(
   username: string,
   password: string,
-  inviteCode: string,
 ): Promise<AuthUser> {
   const res = await apiFetch('/auth/register', {
     method: 'POST',
-    body: JSON.stringify({ username, password, invite_code: inviteCode }),
+    body: JSON.stringify({ username, password }),
   });
   if (!res.ok) throw new Error(await parseError(res));
   return ((await res.json()) as Envelope<AuthUser>).data;
@@ -113,22 +124,5 @@ export async function adminResetUserPassword(
     body: JSON.stringify({ new_password: newPassword }),
   });
   if (!res.ok) throw new Error(await parseError(res));
-}
-
-export interface InviteCodes {
-  admin: string;
-  user: string;
-}
-
-export async function fetchInviteCodes(): Promise<InviteCodes> {
-  const res = await apiFetch('/auth/invites');
-  if (!res.ok) throw new Error(await parseError(res));
-  return ((await res.json()) as Envelope<InviteCodes>).data;
-}
-
-export async function rotateInviteCodes(): Promise<InviteCodes> {
-  const res = await apiFetch('/auth/invites/rotate', { method: 'POST' });
-  if (!res.ok) throw new Error(await parseError(res));
-  return ((await res.json()) as Envelope<InviteCodes>).data;
 }
 

@@ -219,14 +219,15 @@ def ensure_loaded() -> dict[str, Any]:
 def scan_db_maxima(known: set[str]) -> dict[str, int]:
     """扫库得到各前缀稳健流水上限（忽略大空洞后的离群高号）。"""
     import app.core.pg as pg
+    from app.search.resource_schema import ED2K_RESOURCES, RESOURCE_SOURCES
 
     rows = pg.query(
-        """
+        f"""
         SELECT COALESCE(r.filename,'') AS filename,
                COALESCE(rs.title,'') AS title
-        FROM ed2k_resources r
+        FROM {ED2K_RESOURCES} r
         LEFT JOIN LATERAL (
-          SELECT title FROM resource_sources
+          SELECT title FROM {RESOURCE_SOURCES} rs_src
           WHERE hash = r.hash ORDER BY created_at DESC LIMIT 1
         ) rs ON TRUE
         """

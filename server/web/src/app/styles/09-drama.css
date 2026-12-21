@@ -84,6 +84,80 @@
   gap: 12px;
 }
 
+/* 分区切换：两段式滑块 tab */
+.drama-tier-tabs {
+  position: relative;
+  display: flex;
+  margin-bottom: 14px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--media-fill);
+  isolation: isolate;
+}
+
+.drama-tier-tabs__thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  z-index: 0;
+  width: calc((100% - 6px) / 2);
+  border-radius: 9px;
+  background: var(--media-elevated);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 3px 8px rgba(var(--shadow-color), 0.06);
+  transition: transform 260ms var(--media-ease);
+  will-change: transform;
+}
+
+.drama-tier-tabs__btn {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-muted, #8e8e93);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 200ms var(--media-ease);
+}
+
+.drama-tier-tabs__btn.is-active {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.drama-tier-tabs__count {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--muted-foreground);
+}
+
+.drama-tier-page {
+  animation: drama-tier-page-in 240ms var(--media-ease);
+}
+
+@keyframes drama-tier-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .drama-site-card {
   position: relative;
   isolation: isolate;
@@ -213,7 +287,7 @@
 .drama-site-card__logo.is-logo-image .drama-site-card__logo-img {
   width: 40px;
   height: 40px;
-  border-radius: 0;
+  border-radius: 10px;
 }
 
 .drama-site-card__desc {
@@ -485,6 +559,26 @@ html.theme-dark .drama-site-card__arrow {
   flex-direction: column;
   gap: 8px;
   margin: -2px 0 14px;
+}
+
+.drama-filter-dim {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.drama-filter-dim__name {
+  flex: 0 0 42px;
+  padding-top: 7px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--muted-foreground);
+}
+
+.drama-filter-dim .drama-filter-row {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .drama-filter-panel .media-source-switch {
