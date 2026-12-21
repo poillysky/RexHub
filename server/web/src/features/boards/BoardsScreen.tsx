@@ -446,7 +446,7 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
           onBack={onLayerBack}
           skipEnterAnimation={embedded}
         >
-          <ResourceDetailBody hash={detailHash} />
+          <ResourceDetailBody hash={detailHash} source="maker" />
         </AppPush>
       ) : null}
     </>

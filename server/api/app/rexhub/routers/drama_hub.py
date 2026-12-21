@@ -87,6 +87,12 @@ def _open(url: str, timeout: float, headers: dict | None = None, method: str = "
     return network_store.open_url(request, timeout, "shortdrama")
 
 
+def clear_cache() -> None:
+    """短剧服务配置变更后清空源列表/首页缓存。"""
+    with _cache_lock:
+        _cache.clear()
+
+
 def _cached(key: str, ttl: float, loader):
     now = time.time()
     with _cache_lock:

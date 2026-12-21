@@ -36,6 +36,7 @@ import type {
   SortType,
 } from '@/types/resource';
 import type { FeedSource } from '@/lib/mixedSearch';
+import type { P115SaveSource } from '@/lib/api';
 import { useTabNavigation } from '@/shell';
 import { useStackCover } from '@/hooks/useStackCover';
 import { clearSaveSource } from '@/lib/p115Source';
@@ -380,6 +381,20 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
 
   const isKeywordSearch = !browsing && keyword.length >= SEARCH_KEYWORD_LENGTH_MIN;
 
+  /**
+   * 搜索页进入详情的 115 转存目录：
+   * - 关键词搜索按当前搜索范围：影视 → media，片商 → maker
+   * - 最新浏览 / 深链详情按内容来源：色花堂（片商）→ maker，磁力（影视）→ media
+   * 显式传入，避免 session 残留导致影视 / 片商窜台。
+   */
+  const detailSaveSource: P115SaveSource = isKeywordSearch
+    ? searchScope === 'maker'
+      ? 'maker'
+      : 'media'
+    : detailSource === 'sehua'
+      ? 'maker'
+      : 'media';
+
   // 色花堂：仅「最新」浏览使用无限流；关键词搜索统一走范围聚合接口
   const sehuaActive = mode === 'results' && browsing;
 
@@ -625,6 +640,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     openBoards,
     detailHash,
     detailSource,
+    detailSaveSource,
     scopeItem,
     closeScopeDetail,
     searchRegion,

@@ -84,7 +84,11 @@ export function useAppViewport() {
        */
       const vv = window.visualViewport;
       const h = Math.round(vv?.height || layoutH);
-      root.style.setProperty('--app-height', `${h}px`);
+      // 用 CSS 100dvh 兜底：回前台瞬间 visualViewport 可能给出偏大的旧值，
+      // min() 让浏览器按实时动态视口高度钳住壳高，底栏不会被推到屏幕外。
+      if (h > 0) {
+        root.style.setProperty('--app-height', `min(${h}px, 100dvh)`);
+      }
     };
 
     const applyVisualHeight = () => {
@@ -206,19 +210,58 @@ export function useAppViewport() {
       }, ms),
     );
 
+    const clearStaleKeyboardState = () => {
+      commitKeyboard(false, 0);
+      clearChatKeyboardInset();
+      clearFormKeyboardInset();
+      unlockPinnedPage();
+      pinDocumentScroll();
+    };
+
     /**
      * 回前台 / bfcache 恢复：iOS PWA 从后台回来时 visualViewport 可能回到
      * 未扣状态栏的旧值，壳高会瞬间变大把底栏推出屏幕，必须重测。
+     * 长时间挂后台后系统也可能悄悄收起键盘、却不派发 resize/focusout，
+     * 残留的 data-form-keyboard 会把底栏 translate 到屏幕下方，需要一并清掉。
      */
     const resyncHeight = () => {
+      const gap = measureGap();
+      if (
+        root.dataset.keyboard === '1' &&
+        (!isEditableFocused() || gap <= KEYBOARD_THRESHOLD)
+      ) {
+        clearStaleKeyboardState();
+      }
       if (root.dataset.keyboard === '1') return;
       layoutH = window.innerHeight || layoutH;
       applyLayoutHeight();
       applyVisualHeight();
     };
-    const onPageShow = () => resyncHeight();
+
+    const resumeTimers: number[] = [];
+    const scheduleResumeResync = () => {
+      resumeTimers.forEach((id) => window.clearTimeout(id));
+      resumeTimers.length = 0;
+      resyncHeight();
+      // 回前台时视口指标往往要等系统动画 / 状态栏稳定后才更新，连续补测几次
+      [80, 200, 450, 900, 1600].forEach((ms) => {
+        resumeTimers.push(window.setTimeout(resyncHeight, ms));
+      });
+    };
+    const onPageShow = () => scheduleResumeResync();
     const onVisibility = () => {
-      if (document.visibilityState === 'visible') resyncHeight();
+      if (document.visibilityState === 'visible') {
+        scheduleResumeResync();
+        return;
+      }
+      // 退后台时系统会收起键盘，先清掉键盘锁与位移，避免回来时底栏停在屏幕外
+      if (
+        root.dataset.keyboard === '1' ||
+        root.dataset.formKeyboard === '1' ||
+        root.dataset.chatKeyboard === '1'
+      ) {
+        clearStaleKeyboardState();
+      }
     };
 
     const onWinResize = () => {
@@ -284,6 +327,7 @@ export function useAppViewport() {
     return () => {
       boot.forEach((id) => window.clearTimeout(id));
       transientTimers.forEach((id) => window.clearTimeout(id));
+      resumeTimers.forEach((id) => window.clearTimeout(id));
       if (stabilityTimer) window.clearTimeout(stabilityTimer);
       window.removeEventListener('resize', onWinResize);
       window.visualViewport?.removeEventListener('resize', onViewportSignal);

@@ -3,6 +3,8 @@
   "short_name": "RexHub",
   "description": "资源检索 · 磁力收藏",
   "start_url": "/",
+  "scope": "/",
+  "id": "/",
   "display": "standalone",
   "background_color": "#f2f2f7",
   "theme_color": "#f2f2f7",

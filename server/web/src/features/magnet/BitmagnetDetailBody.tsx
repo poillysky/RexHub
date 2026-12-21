@@ -3,7 +3,13 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Copy } from 'lucide-react';
-import { fetchMagnetDetail, fetchMagnetPreview, proxiedCoverUrl, type MagnetHit } from '@/lib/api';
+import {
+  fetchMagnetDetail,
+  fetchMagnetPreview,
+  proxiedCoverUrl,
+  type MagnetHit,
+  type P115SaveSource,
+} from '@/lib/api';
 import { SoftImg } from '@/components/SoftImg';
 import { copyText } from '@/lib/clipboard';
 import { formatByteSize, formatDate } from '@/lib/format';
@@ -53,7 +59,14 @@ function PreviewGrid({ images }: { images: string[] }) {
 }
 
 /** 对齐 Bitmagnet-Next-Web DetailContent：标题 / 详情 / 磁力 / 预览 / 文件列表 */
-export function BitmagnetDetailBody({ hash }: { hash: string }) {
+export function BitmagnetDetailBody({
+  hash,
+  source,
+}: {
+  hash: string;
+  /** 转存目录：影视 → media，片商 → maker，搜索/AI → search */
+  source?: P115SaveSource;
+}) {
   const [msg, setMsg] = useState('');
   const detailQuery = useQuery({
     queryKey: ['magnet', 'detail', hash],
@@ -159,6 +172,7 @@ export function BitmagnetDetailBody({ hash }: { hash: string }) {
                   ed2k_links: magnet ? [magnet] : [],
                   link_kind: 'magnet',
                 }}
+                source={source}
                 compact
                 onToast={setMsg}
               />

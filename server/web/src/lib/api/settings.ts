@@ -285,3 +285,62 @@ export async function testMorePlay(body: {
     siteCount: json.data?.siteCount,
   };
 }
+
+export type ShortDramaSettings = {
+  enabled: boolean;
+  baseUrl: string;
+  configured?: boolean;
+};
+
+export type ShortDramaTestResult = {
+  ok: boolean;
+  message: string;
+  serviceName?: string;
+  version?: string;
+  siteCount?: number;
+  seriousCount?: number;
+  privateCount?: number;
+};
+
+/** 短剧聚合服务（drama-hub）配置 */
+export async function getShortDramaSettings(): Promise<ShortDramaSettings> {
+  const res = await apiFetch('/shortdrama/settings');
+  if (!res.ok) throw new Error(await parseError(res));
+  return ((await res.json()) as Envelope<ShortDramaSettings>).data;
+}
+
+export async function putShortDramaSettings(body: {
+  enabled: boolean;
+  baseUrl: string;
+}): Promise<ShortDramaSettings> {
+  const res = await apiFetch('/shortdrama/settings', {
+    method: 'PUT',
+    body: JSON.stringify({
+      enabled: body.enabled,
+      baseUrl: body.baseUrl,
+    }),
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  return ((await res.json()) as Envelope<ShortDramaSettings>).data;
+}
+
+/** 用未保存的草稿测试连接；地址留空时后端复用已保存的地址。 */
+export async function testShortDrama(body: {
+  baseUrl?: string;
+}): Promise<ShortDramaTestResult> {
+  const res = await apiFetch('/shortdrama/test', {
+    method: 'POST',
+    body: JSON.stringify({ baseUrl: body.baseUrl || '' }),
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  const json = (await res.json()) as Envelope<ShortDramaTestResult>;
+  return {
+    ok: Boolean(json.data?.ok),
+    message: json.data?.message || json.message || '',
+    serviceName: json.data?.serviceName,
+    version: json.data?.version,
+    siteCount: json.data?.siteCount,
+    seriousCount: json.data?.seriousCount,
+    privateCount: json.data?.privateCount,
+  };
+}

@@ -428,12 +428,12 @@ export function AiSearchChatPanel({ onBack }: { onBack: () => void }) {
 
       {detail?.kind === 'sehua' ? (
         <AppPush title="详情" scrollMode="top" onBack={() => setDetail(null)}>
-          <ResourceDetailBody hash={detail.hash} />
+          <ResourceDetailBody hash={detail.hash} source="search" />
         </AppPush>
       ) : null}
       {detail?.kind === 'magnet' ? (
         <AppPush title="磁力" scrollMode="top" onBack={() => setDetail(null)}>
-          <BitmagnetDetailBody hash={detail.hash} />
+          <BitmagnetDetailBody hash={detail.hash} source="search" />
         </AppPush>
       ) : null}
       {detail?.kind === 'media' ? (

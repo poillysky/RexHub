@@ -27,7 +27,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.rexhub import config, network_store, services_store
-from app.rexhub.auth_guard import require_session, session_token
+from app.rexhub.auth_guard import require_admin, require_session, session_token
 from app.rexhub.routers import drama_hub
 
 router = APIRouter(prefix="/api/shortdrama", tags=["shortdrama"])
@@ -152,6 +152,19 @@ class PlayInfo(BaseModel):
     url: str
     headers: dict[str, str] = Field(default_factory=dict)
     kind: str = "mp4"
+
+
+class ShortDramaSettingsBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    enabled: bool = True
+    base_url: str = Field(default="", alias="baseUrl")
+
+
+class ShortDramaTestBody(BaseModel):
+    model_config = ConfigDict(populate_by_name=True)
+
+    base_url: str = Field(default="", alias="baseUrl")
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -566,6 +579,158 @@ async def list_sites(request: Request) -> SiteListResponse:
     if not items and hub_error is not None:
         raise hub_error
     return SiteListResponse(items=items)
+
+
+SHORTDRAMA_SERVICE_ID = "drama-hub"
+
+
+def _hub_service_row() -> dict | None:
+    """取当前管理的短剧聚合服务行（优先 drama-hub 协议）。"""
+    rows = services_store.list_services()
+    for row in rows:
+        if str(row.get("source_kind") or "") != SOURCE_KIND:
+            continue
+        if (
+            str(row.get("protocol") or "") == "drama-hub"
+            or str(row.get("id") or "") == SHORTDRAMA_SERVICE_ID
+        ):
+            return row
+    for row in rows:
+        if str(row.get("source_kind") or "") == SOURCE_KIND:
+            return row
+    return None
+
+
+def _normalize_base(value: object) -> str:
+    base = str(value or "").strip().rstrip("/")
+    if not base:
+        return ""
+    parsed = urllib.parse.urlparse(base)
+    if parsed.scheme not in {"http", "https"} or not parsed.hostname:
+        raise HTTPException(status_code=400, detail="地址需为 http(s):// 开头的有效地址")
+    return base
+
+
+def _probe_hub(base: str) -> dict:
+    def fetch(path: str, timeout: float) -> dict:
+        request = urllib.request.Request(
+            base + path,
+            headers={"Accept": "application/json"},
+            method="GET",
+        )
+        host = urllib.parse.urlparse(base).hostname or ""
+        if network_store.is_local_host(host):
+            with network_store.open_direct(request, timeout) as response:
+                return json.loads(response.read().decode("utf-8"))
+        with network_store.open_url(request, timeout, "shortdrama") as response:
+            return json.loads(response.read().decode("utf-8"))
+
+    try:
+        health = fetch("/api/health", 8)
+        payload = fetch("/api/sources", 12)
+    except urllib.error.HTTPError as error:
+        code = error.code
+        error.close()
+        return {"ok": False, "message": f"连接失败：HTTP {code}"}
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
+        return {"ok": False, "message": f"连接失败：{error}"}
+    if not isinstance(health, dict) or health.get("ok") is False:
+        return {"ok": False, "message": "健康检查未通过"}
+    raw_sources = payload.get("sources") if isinstance(payload, dict) else None
+    sources = (
+        [item for item in raw_sources if isinstance(item, dict)]
+        if isinstance(raw_sources, list)
+        else []
+    )
+    serious = sum(
+        1 for item in sources if str(item.get("tier") or "serious") != "private"
+    )
+    private = sum(
+        1 for item in sources if str(item.get("tier") or "") == "private"
+    )
+    result: dict = {
+        "ok": True,
+        "message": "连接成功",
+        "serviceName": str(health.get("name") or "聚合短剧"),
+        "siteCount": len(sources),
+        "seriousCount": serious,
+        "privateCount": private,
+    }
+    version = str(health.get("version") or "").strip()
+    if version:
+        result["version"] = version
+    return result
+
+
+@router.get("/settings")
+async def get_shortdrama_settings(request: Request) -> dict:
+    require_session(request)
+    row = await asyncio.to_thread(_hub_service_row)
+    base = str((row or {}).get("api_base") or "").strip().rstrip("/")
+    enabled = True if row is None else bool(row.get("enabled", True))
+    return {
+        "data": {"enabled": enabled, "baseUrl": base, "configured": bool(base)},
+        "message": "ok",
+        "status": 200,
+    }
+
+
+@router.put("/settings")
+async def put_shortdrama_settings(
+    request: Request, body: ShortDramaSettingsBody
+) -> dict:
+    require_admin(request)
+    base = _normalize_base(body.base_url)
+    if not base:
+        raise HTTPException(status_code=400, detail="请填写服务地址")
+    row = await asyncio.to_thread(_hub_service_row) or {}
+    payload: dict = {
+        "id": str(row.get("id") or SHORTDRAMA_SERVICE_ID),
+        "name": str(row.get("name") or "聚合短剧"),
+        "category": str(row.get("category") or "source"),
+        "section": str(row.get("section") or "general"),
+        "host": "",
+        "port": 0,
+        "url": str(row.get("url") or ""),
+        "api_base": base,
+        "source_kind": SOURCE_KIND,
+        "protocol": "drama-hub",
+        "notes": str(row.get("notes") or "drama-hub 短剧聚合服务（按源分常规 / 私密）"),
+        "enabled": body.enabled,
+    }
+    if isinstance(row.get("ui"), dict) and row["ui"]:
+        payload["ui"] = row["ui"]
+    try:
+        await asyncio.to_thread(services_store.save_service, payload)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
+    with _lock:
+        _cache.clear()
+    drama_hub.clear_cache()
+    return {
+        "data": {"enabled": body.enabled, "baseUrl": base, "configured": True},
+        "message": "saved",
+        "status": 200,
+    }
+
+
+@router.post("/test")
+async def test_shortdrama_settings(
+    request: Request, body: ShortDramaTestBody
+) -> dict:
+    require_admin(request)
+    raw = body.base_url.strip()
+    if raw:
+        base = _normalize_base(raw)
+    else:
+        row = await asyncio.to_thread(_hub_service_row)
+        base = str((row or {}).get("api_base") or "").strip().rstrip("/")
+        if base:
+            _normalize_base(base)
+    if not base:
+        raise HTTPException(status_code=400, detail="请填写服务地址")
+    result = await asyncio.to_thread(_probe_hub, base)
+    return {"data": result, "message": "ok", "status": 200}
 
 
 @router.get("/brand/{filename}")

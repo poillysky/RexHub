@@ -40,9 +40,9 @@ export function HomeScreen() {
           onBack={h.closeDetail}
         >
           {h.detailSource === 'bitmagnet' ? (
-            <BitmagnetDetailBody hash={h.detailHash} />
+            <BitmagnetDetailBody hash={h.detailHash} source={h.detailSaveSource} />
           ) : (
-            <ResourceDetailBody hash={h.detailHash} />
+            <ResourceDetailBody hash={h.detailHash} source={h.detailSaveSource} />
           )}
         </AppPush>
       ) : null}
@@ -55,10 +55,7 @@ export function HomeScreen() {
           scrollMode="top"
           onBack={h.closeScopeDetail}
         >
-          <ScopeDetailBody
-            item={h.scopeItem}
-            source={h.searchScope === 'maker' ? 'maker' : 'media'}
-          />
+          <ScopeDetailBody item={h.scopeItem} source={h.detailSaveSource} />
         </AppPush>
       ) : null}
 

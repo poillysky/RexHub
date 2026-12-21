@@ -8,6 +8,9 @@ const apiProxy =
 
 const nextConfig: NextConfig = {
   output: 'standalone',
+  // 开发模式关闭 StrictMode 双挂载：否则 React Query / AbortController 的首轮请求
+  // 会被立刻取消并在控制台报 net::ERR_ABORTED，随后再重复发一轮请求。
+  reactStrictMode: false,
   // 热更新用默认 Turbopack。root 锁在 server/web，避免监听上层的 data/library。
   // 共享 maps：由 scripts/sync-maps.mjs 复制进 web/maps（实体文件，非联接）。
   // resolveAlias：root 收窄后 CSS 解析上下文会落到上级目录，必须指向本包 node_modules。

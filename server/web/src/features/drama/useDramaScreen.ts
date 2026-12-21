@@ -45,22 +45,159 @@ const EMPTY_LISTS: DramaLists = {
   filters: [],
 };
 
+type PagedCache = {
+  items: DramaCard[];
+  page: number;
+  hasMore: boolean;
+  at: number;
+};
+
+type TimedValue<T> = { value: T; at: number };
+
+const PAGE_CACHE_TTL = 5 * 60 * 1000;
+const LISTS_CACHE_TTL = 10 * 60 * 1000;
+const DETAIL_CACHE_TTL = 10 * 60 * 1000;
+
+const sitesCache = new Map<string, TimedValue<DramaSite[]>>();
+const listsCache = new Map<string, TimedValue<DramaLists>>();
+const shelfCache = new Map<string, TimedValue<DramaCard[]>>();
+const detailCache = new Map<string, TimedValue<DramaSeries>>();
+const lastEpisodeCache = new Map<string, string>();
+const rankPageCache = new Map<string, PagedCache>();
+const searchPageCache = new Map<string, PagedCache>();
+const catalogPageCache = new Map<string, PagedCache>();
+
+type CatalogUiState = {
+  mode: CatalogMode;
+  activeTid: string;
+  activeRankTitle: string;
+  filterValues: Record<string, string>;
+};
+const catalogUiCache = new Map<string, CatalogUiState>();
+
+function readTimed<T>(
+  map: Map<string, TimedValue<T>>,
+  key: string,
+  ttl: number,
+): T | null {
+  const hit = map.get(key);
+  if (!hit) return null;
+  if (Date.now() - hit.at > ttl) {
+    map.delete(key);
+    return null;
+  }
+  return hit.value;
+}
+
+function writeTimed<T>(
+  map: Map<string, TimedValue<T>>,
+  key: string,
+  value: T,
+) {
+  map.set(key, { value, at: Date.now() });
+}
+
+function defaultCatalogMode(lists: DramaLists): CatalogMode {
+  return lists.rankings.length > 0 || lists.classes.length === 0
+    ? 'shelf'
+    : 'filter';
+}
+
+function computeShelfRows(lists: DramaLists): DramaFilterItem[] {
+  const base =
+    lists.rankings.length > 0
+      ? lists.rankings
+      : (lists.groups[0]?.ranks ?? []).map((rank) => ({
+          id: rank.id,
+          title: rank.title,
+        }));
+  const rows = base.slice();
+  if (rows.length < SHELF_MIN_ROWS) {
+    for (const cls of lists.classes) {
+      if (rows.length >= SHELF_MIN_ROWS) break;
+      if (!rows.some((row) => row.id === cls.id)) rows.push(cls);
+    }
+  }
+  return rows;
+}
+
+function computeFilterParams(
+  lists: DramaLists,
+  activeTid: string,
+  filterValues: Record<string, string>,
+): DramaCatalogFilter[] {
+  return lists.filters
+    .map((group, index) => ({ group, index }))
+    .filter(
+      ({ group }) =>
+        !group.types ||
+        group.types.length === 0 ||
+        group.types.includes(activeTid),
+    )
+    .map(({ group, index }) => ({
+      key: group.key || '',
+      slot: index,
+      value: filterValues[String(index)] || '',
+    }))
+    .filter((item) => item.key && item.value);
+}
+
+function filterKeyOf(params: DramaCatalogFilter[]): string {
+  return params
+    .map((item) => `${item.key}@${item.slot}=${item.value}`)
+    .join('&');
+}
+
+function buildCachedSections(
+  site: string,
+  group: string,
+  rows: DramaFilterItem[],
+): RankSection[] {
+  return rows.map((row) => {
+    const hit = readTimed(shelfCache, `${site}|${group}|${row.id}`, PAGE_CACHE_TTL);
+    return {
+      id: row.id,
+      group,
+      title: row.title,
+      items: hit ?? [],
+      loading: !hit,
+      error: '',
+    };
+  });
+}
+
 export function useDramaSites() {
   // 所有 Tab 都会挂载：远离的短剧页不发请求，避免冷启动时串行拉起插件
   const visible = useTabPaneVisible();
-  const [sites, setSites] = useState<DramaSite[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [sites, setSites] = useState<DramaSite[]>(
+    () => readTimed(sitesCache, 'sites', PAGE_CACHE_TTL) ?? [],
+  );
+  const [loading, setLoading] = useState(
+    () => !readTimed(sitesCache, 'sites', PAGE_CACHE_TTL),
+  );
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!visible) return;
     const ctrl = new AbortController();
-    const load = async (silent = false) => {
+    const load = async (force = false, silent = false) => {
+      if (!force) {
+        const cached = readTimed(sitesCache, 'sites', PAGE_CACHE_TTL);
+        if (cached) {
+          setSites(cached);
+          setLoading(false);
+          setError('');
+          return;
+        }
+      }
       if (!silent) setLoading(true);
       setError('');
       try {
         const items = await fetchDramaSites(ctrl.signal);
-        if (!ctrl.signal.aborted) setSites(items.filter((item) => item.enabled));
+        if (ctrl.signal.aborted) return;
+        const enabled = items.filter((item) => item.enabled);
+        writeTimed(sitesCache, 'sites', enabled);
+        setSites(enabled);
       } catch (e: unknown) {
         if (ctrl.signal.aborted) return;
         setError(e instanceof Error ? e.message : '短剧站点加载失败');
@@ -69,13 +206,14 @@ export function useDramaSites() {
       }
     };
     void load();
-    const refresh = () => void load(true);
+    const refresh = () => {
+      sitesCache.delete('sites');
+      void load(true, true);
+    };
     window.addEventListener('rexhub:shortdrama-sites', refresh);
-    window.addEventListener('focus', refresh);
     return () => {
       ctrl.abort();
       window.removeEventListener('rexhub:shortdrama-sites', refresh);
-      window.removeEventListener('focus', refresh);
     };
   }, [visible]);
 
@@ -83,30 +221,58 @@ export function useDramaSites() {
 }
 
 export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
+  const cachedLists = readTimed(listsCache, site, LISTS_CACHE_TTL);
+  const savedUi = cachedLists ? catalogUiCache.get(site) : undefined;
+  const bootMode =
+    savedUi?.mode ?? (cachedLists ? defaultCatalogMode(cachedLists) : 'shelf');
+  const bootTid =
+    savedUi?.activeTid ??
+    cachedLists?.classes[0]?.id ??
+    cachedLists?.rankings[0]?.id ??
+    '';
+  const bootFilterValues = savedUi?.filterValues ?? {};
+  const bootRankRows = cachedLists ? computeShelfRows(cachedLists) : [];
+  const bootShelfGroup = cachedLists?.groups[0]?.id ?? 'shelf';
+  const bootSections =
+    cachedLists && bootMode === 'shelf'
+      ? buildCachedSections(site, bootShelfGroup, bootRankRows)
+      : [];
+  const bootFilterKey =
+    cachedLists && bootMode === 'filter'
+      ? filterKeyOf(computeFilterParams(cachedLists, bootTid, bootFilterValues))
+      : '';
+  const bootCatalog =
+    cachedLists && bootMode === 'filter'
+      ? readPageCache(catalogPageCache, `${site}|${bootTid}|${bootFilterKey}`)
+      : null;
+
   const [keyword, setKeyword] = useState('');
-  const [lists, setLists] = useState<DramaLists>(EMPTY_LISTS);
-  const [listsLoading, setListsLoading] = useState(true);
+  const [lists, setLists] = useState<DramaLists>(cachedLists ?? EMPTY_LISTS);
+  const [listsLoading, setListsLoading] = useState(!cachedLists);
   const [listsError, setListsError] = useState('');
-  const [mode, setMode] = useState<CatalogMode>('shelf');
-  const [activeTid, setActiveTid] = useState('');
-  const [activeRankTitle, setActiveRankTitle] = useState('');
-  const [filterValues, setFilterValues] = useState<Record<string, string>>({});
-  const [sections, setSections] = useState<RankSection[]>([]);
-  const [items, setItems] = useState<DramaCard[]>([]);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [gridLoading, setGridLoading] = useState(false);
+  const [mode, setMode] = useState<CatalogMode>(bootMode);
+  const [activeTid, setActiveTid] = useState(bootTid);
+  const [activeRankTitle, setActiveRankTitle] = useState(
+    savedUi?.activeRankTitle ?? '',
+  );
+  const [filterValues, setFilterValues] =
+    useState<Record<string, string>>(bootFilterValues);
+  const [sections, setSections] = useState<RankSection[]>(bootSections);
+  const [items, setItems] = useState<DramaCard[]>(bootCatalog?.items ?? []);
+  const [page, setPage] = useState(bootCatalog?.page ?? 1);
+  const [hasMore, setHasMore] = useState(bootCatalog?.hasMore ?? false);
+  const [gridLoading, setGridLoading] = useState(
+    bootMode === 'filter' && !bootCatalog,
+  );
   const [gridLoadingMore, setGridLoadingMore] = useState(false);
   const [gridError, setGridError] = useState('');
   const queryRef = useRef('');
+  const prevSiteRef = useRef(site);
 
-  const rankRows = useMemo<DramaFilterItem[]>(() => {
-    if (lists.rankings.length > 0) return lists.rankings;
-    return (lists.groups[0]?.ranks ?? []).map((rank) => ({
-      id: rank.id,
-      title: rank.title,
-    }));
-  }, [lists]);
+  const rankRows = useMemo<DramaFilterItem[]>(
+    () => computeShelfRows(lists),
+    [lists],
+  );
   const shelfGroup = lists.groups[0]?.id ?? 'shelf';
   const canFilter = lists.classes.length > 0 || lists.filters.length > 0;
 
@@ -124,24 +290,44 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
   );
 
   const filterParams = useMemo<DramaCatalogFilter[]>(
-    () =>
-      visibleFilters
-        .map(({ group, index }) => ({
-          key: group.key || '',
-          slot: index,
-          value: filterValues[String(index)] || '',
-        }))
-        .filter((item) => item.key && item.value),
-    [visibleFilters, filterValues],
+    () => computeFilterParams(lists, activeTid, filterValues),
+    [lists, activeTid, filterValues],
   );
 
-  const filterKey = filterParams
-    .map((item) => `${item.key}@${item.slot}=${item.value}`)
-    .join('&');
+  const filterKey = filterKeyOf(filterParams);
   queryRef.current = `${site}|${activeTid}|${filterKey}`;
 
   useEffect(() => {
+    const siteChanged = prevSiteRef.current !== site;
+    prevSiteRef.current = site;
+    if (siteChanged) {
+      setKeyword('');
+      setSections([]);
+      setItems([]);
+      setPage(1);
+      setHasMore(false);
+      setGridError('');
+      setGridLoading(false);
+      setGridLoadingMore(false);
+    }
     const ctrl = new AbortController();
+    const applyUi = (data: DramaLists) => {
+      const saved = catalogUiCache.get(site);
+      setActiveTid(
+        saved?.activeTid ?? data.classes[0]?.id ?? data.rankings[0]?.id ?? '',
+      );
+      setActiveRankTitle(saved?.activeRankTitle ?? '');
+      setFilterValues(saved?.filterValues ?? {});
+      setMode(saved?.mode ?? defaultCatalogMode(data));
+    };
+    const cached = readTimed(listsCache, site, LISTS_CACHE_TTL);
+    if (cached) {
+      setLists(cached);
+      setListsError('');
+      setListsLoading(false);
+      applyUi(cached);
+      return () => ctrl.abort();
+    }
     setListsLoading(true);
     setListsError('');
     setLists(EMPTY_LISTS);
@@ -149,23 +335,14 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
     setActiveTid('');
     setActiveRankTitle('');
     setFilterValues({});
-    setSections([]);
-    setItems([]);
-    setPage(1);
-    setHasMore(false);
-    setGridError('');
 
     const load = async () => {
       try {
         const data = await fetchDramaLists(site, ctrl.signal);
         if (ctrl.signal.aborted) return;
+        writeTimed(listsCache, site, data);
         setLists(data);
-        setActiveTid(data.classes[0]?.id ?? data.rankings[0]?.id ?? '');
-        setMode(
-          data.rankings.length > 0 || data.classes.length === 0
-            ? 'shelf'
-            : 'filter',
-        );
+        applyUi(data);
       } catch (e: unknown) {
         if (ctrl.signal.aborted) return;
         setListsError(e instanceof Error ? e.message : '榜单加载失败');
@@ -177,33 +354,45 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
     return () => ctrl.abort();
   }, [site]);
 
+  // 记住当前浏览状态（榜单 / 筛选 / 分类 / 条件），从详情返回时原样恢复
+  useEffect(() => {
+    if (listsLoading || listsError) return;
+    catalogUiCache.set(site, {
+      mode,
+      activeTid,
+      activeRankTitle,
+      filterValues,
+    });
+  }, [
+    site,
+    mode,
+    activeTid,
+    activeRankTitle,
+    filterValues,
+    listsLoading,
+    listsError,
+  ]);
+
   useEffect(() => {
     if (mode !== 'shelf' || listsLoading || listsError) return;
     const ctrl = new AbortController();
-    const rows = rankRows.slice();
-    // 榜单不足 3 行时用分类补货架（对齐参考项目）
-    if (rows.length < SHELF_MIN_ROWS) {
-      for (const cls of lists.classes) {
-        if (rows.length >= SHELF_MIN_ROWS) break;
-        if (!rows.some((row) => row.id === cls.id)) rows.push(cls);
-      }
-    }
+    const rows = rankRows;
     if (rows.length === 0) {
       setSections([]);
       return;
     }
-    setSections(
-      rows.map((row) => ({
-        id: row.id,
-        group: shelfGroup,
-        title: row.title,
-        items: [],
-        loading: true,
-        error: '',
-      })),
+    setSections(buildCachedSections(site, shelfGroup, rows));
+    const missing = rows.filter(
+      (row) =>
+        !readTimed(
+          shelfCache,
+          `${site}|${shelfGroup}|${row.id}`,
+          PAGE_CACHE_TTL,
+        ),
     );
+    if (missing.length === 0) return () => ctrl.abort();
     void Promise.all(
-      rows.map(async (row) => {
+      missing.map(async (row) => {
         try {
           const data = await fetchDramaRank(
             site,
@@ -215,6 +404,7 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
             SHELF_LIMIT,
           );
           if (ctrl.signal.aborted) return;
+          writeTimed(shelfCache, `${site}|${shelfGroup}|${row.id}`, data.items);
           setSections((prev) =>
             prev.map((item) =>
               item.id === row.id
@@ -236,18 +426,21 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
       }),
     );
     return () => ctrl.abort();
-  }, [
-    site,
-    mode,
-    rankRows,
-    lists.classes,
-    listsLoading,
-    listsError,
-    shelfGroup,
-  ]);
+  }, [site, mode, rankRows, listsLoading, listsError, shelfGroup]);
 
   useEffect(() => {
     if (mode !== 'filter' || listsLoading || listsError) return;
+    const key = `${site}|${activeTid}|${filterKey}`;
+    const cached = readPageCache(catalogPageCache, key);
+    if (cached) {
+      setItems(cached.items);
+      setPage(cached.page);
+      setHasMore(cached.hasMore);
+      setGridLoading(false);
+      setGridLoadingMore(false);
+      setGridError('');
+      return;
+    }
     const ctrl = new AbortController();
     setGridLoading(true);
     setGridLoadingMore(false);
@@ -262,9 +455,15 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
     )
       .then((data) => {
         if (ctrl.signal.aborted) return;
+        const hasMore = Boolean(data.hasMore);
         setItems(data.items);
-        setHasMore(Boolean(data.hasMore));
+        setHasMore(hasMore);
         setPage(1);
+        writePageCache(catalogPageCache, key, {
+          items: data.items,
+          page: 1,
+          hasMore,
+        });
       })
       .catch((e: unknown) => {
         if (ctrl.signal.aborted) return;
@@ -274,7 +473,15 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
         if (!ctrl.signal.aborted) setGridLoading(false);
       });
     return () => ctrl.abort();
-  }, [site, mode, activeTid, filterParams, listsLoading, listsError]);
+  }, [
+    site,
+    mode,
+    activeTid,
+    filterParams,
+    filterKey,
+    listsLoading,
+    listsError,
+  ]);
 
   const loadMore = useCallback(() => {
     if (gridLoading || gridLoadingMore || !hasMore) return;
@@ -284,9 +491,16 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
     fetchDramaCatalog(site, { page: next, tid: activeTid, filters: filterParams })
       .then((data) => {
         if (queryRef.current !== key) return;
-        setItems((prev) => mergeCards(prev, data.items));
+        const merged = mergeCards(items, data.items);
+        const nextHasMore = Boolean(data.hasMore);
+        setItems(merged);
         setPage(next);
-        setHasMore(Boolean(data.hasMore));
+        setHasMore(nextHasMore);
+        writePageCache(catalogPageCache, key, {
+          items: merged,
+          page: next,
+          hasMore: nextHasMore,
+        });
       })
       .catch((e: unknown) => {
         if (queryRef.current !== key) return;
@@ -300,6 +514,7 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
     site,
     activeTid,
     filterParams,
+    items,
     page,
     hasMore,
     gridLoading,
@@ -369,17 +584,6 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
     submit,
   };
 }
-
-type PagedCache = {
-  items: DramaCard[];
-  page: number;
-  hasMore: boolean;
-  at: number;
-};
-
-const PAGE_CACHE_TTL = 5 * 60 * 1000;
-const rankPageCache = new Map<string, PagedCache>();
-const searchPageCache = new Map<string, PagedCache>();
 
 function readPageCache(cache: Map<string, PagedCache>, key: string): PagedCache | null {
   const hit = cache.get(key);
@@ -623,20 +827,52 @@ export function useDramaSearch(site: string, initialQuery: string) {
 }
 
 export function useDramaDetail(site: string, card: DramaCard) {
-  const [detail, setDetail] = useState<DramaSeries | null>(null);
-  const [current, setCurrent] = useState<DramaEpisode | null>(null);
-  const [loading, setLoading] = useState(true);
+  const cacheKey = `${site}|${card.id}`;
+  const cached = readTimed(detailCache, cacheKey, DETAIL_CACHE_TTL);
+  const initialCurrent = (() => {
+    if (!cached) return null;
+    const lastId = lastEpisodeCache.get(cacheKey);
+    if (!lastId) return null;
+    return (
+      cached.episodes.find((ep) => ep.id === lastId && !ep.disabled) ?? null
+    );
+  })();
+  const [detail, setDetail] = useState<DramaSeries | null>(cached ?? null);
+  const [current, setCurrent] = useState<DramaEpisode | null>(initialCurrent);
+  const [loading, setLoading] = useState(!cached);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    const hit = readTimed(detailCache, cacheKey, DETAIL_CACHE_TTL);
+    if (hit) {
+      setDetail(hit);
+      setLoading(false);
+      setError('');
+      const lastId = lastEpisodeCache.get(cacheKey);
+      if (lastId) {
+        const ep = hit.episodes.find(
+          (item) => item.id === lastId && !item.disabled,
+        );
+        if (ep) setCurrent(ep);
+      }
+      return;
+    }
     const ctrl = new AbortController();
     const load = async () => {
       setLoading(true);
       setError('');
-      setCurrent(null);
       try {
         const data = await fetchDramaSeries(site, card.id, ctrl.signal);
-        if (!ctrl.signal.aborted) setDetail(data);
+        if (ctrl.signal.aborted) return;
+        writeTimed(detailCache, cacheKey, data);
+        setDetail(data);
+        const lastId = lastEpisodeCache.get(cacheKey);
+        if (lastId) {
+          const ep = data.episodes.find(
+            (item) => item.id === lastId && !item.disabled,
+          );
+          if (ep) setCurrent(ep);
+        }
       } catch (e: unknown) {
         if (ctrl.signal.aborted) return;
         setError(e instanceof Error ? e.message : '详情加载失败');
@@ -646,9 +882,12 @@ export function useDramaDetail(site: string, card: DramaCard) {
     };
     void load();
     return () => ctrl.abort();
-  }, [site, card.id]);
+  }, [site, card.id, cacheKey]);
 
-  const play = (episode: DramaEpisode) => setCurrent(episode);
+  const play = (episode: DramaEpisode) => {
+    lastEpisodeCache.set(cacheKey, episode.id);
+    setCurrent(episode);
+  };
 
   return { detail, current, loading, error, play };
 }

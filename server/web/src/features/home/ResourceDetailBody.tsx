@@ -3,7 +3,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Copy } from 'lucide-react';
-import { fetchResource, proxiedCoverUrl } from '@/lib/api';
+import { fetchResource, proxiedCoverUrl, type P115SaveSource } from '@/lib/api';
 import { SoftImg } from '@/components/SoftImg';
 import { copyText } from '@/lib/clipboard';
 import { formatByteSize, formatDate } from '@/lib/format';
@@ -165,7 +165,14 @@ function PreviewGrid({ images }: { images: string[] }) {
 }
 
 /** 色花详情：对齐 Bitmagnet bm-detail 分区 + 共用文件图标 */
-export function ResourceDetailBody({ hash }: { hash: string }) {
+export function ResourceDetailBody({
+  hash,
+  source,
+}: {
+  hash: string;
+  /** 转存目录：影视 → media，片商 → maker，搜索/AI → search */
+  source?: P115SaveSource;
+}) {
   const [msg, setMsg] = useState('');
   const query = useQuery({
     queryKey: ['resource', 'detail', hash],
@@ -290,7 +297,12 @@ export function ResourceDetailBody({ hash }: { hash: string }) {
           <header className="bm-card__head bm-card__head--static bm-card__head--actions">
             <span>{linkSectionTitle(view.link_kind)}</span>
             <div className="bm-card__actions">
-              <P115SaveButton item={view} compact onToast={setMsg} />
+              <P115SaveButton
+                item={view}
+                source={source}
+                compact
+                onToast={setMsg}
+              />
               {allCopy ? (
                 <button
                   type="button"
