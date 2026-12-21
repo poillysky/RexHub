@@ -48,8 +48,10 @@ services:
       - 223.5.5.5
       - 8.8.8.8
 
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    # 旧版 NAS Docker 不支持 host-gateway 特殊值，这里不写 extra_hosts。
+    # 若容器内需要访问宿主机服务，请按实际 NAS IP 显式添加，例如：
+    # extra_hosts:
+    #   - "host.docker.internal:192.168.2.38"
 
     ulimits:
       nofile:

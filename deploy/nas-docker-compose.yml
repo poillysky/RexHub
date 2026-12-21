@@ -91,8 +91,9 @@ services:
     dns:
       - 223.5.5.5
       - 8.8.8.8
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    # 旧版 NAS Docker 不支持 host-gateway 特殊值；需要访问宿主机时按 NAS IP 显式添加
+    # extra_hosts:
+    #   - "host.docker.internal:192.168.2.38"
     ulimits:
       nofile:
         soft: 65535
@@ -125,8 +126,9 @@ services:
     dns:
       - 223.5.5.5
       - 8.8.8.8
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+    # 旧版 NAS Docker 不支持 host-gateway 特殊值；需要访问宿主机时按 NAS IP 显式添加
+    # extra_hosts:
+    #   - "host.docker.internal:192.168.2.38"
     ulimits:
       nofile:
         soft: 65535
