@@ -68,7 +68,7 @@ cd ios
 ## 部署
 
 `docker-compose.yml` 为 NAS 部署（Web 3020 + API 8020 + 刮削 Worker + Postgres），
-细节见 `docs/backend/`。
+细节见 `docs/backend/`。后端内置只读资源检索 MCP 端点（`/api/mcp`），接入方式见 `docs/mcp-server.md`。
 
 ## 迁移现状
 

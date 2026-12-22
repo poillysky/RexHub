@@ -48,6 +48,8 @@ import app.core.pg_data_backup as pg_data_backup
 import app.core.settings_store as settings_store
 import app.auth.store as auth_store
 import app.rexhub as rexhub_pkg
+from app.mcp_api.server import mcp as rexhub_mcp
+from app.mcp_api.server import mcp_http_app
 from app.rexhub.routes import include_rexhub
 
 logging.basicConfig(level=logging.INFO)
@@ -64,11 +66,14 @@ async def lifespan(_app: FastAPI):
     from app.core.outbound_http import start_flare_monitor, stop_flare_monitor
 
     start_flare_monitor()
-    yield
-    stop_flare_monitor()
-    close_pool()
-    close_bitmagnet_pool()
-    close_meta_db()
+    try:
+        async with rexhub_mcp.session_manager.run():
+            yield
+    finally:
+        stop_flare_monitor()
+        close_pool()
+        close_bitmagnet_pool()
+        close_meta_db()
 
 
 def _cors_origins() -> list[str]:
@@ -222,6 +227,9 @@ app.include_router(_bitmagnet_db_router, prefix="/api")
 
 # RexHub 原生能力（原 RexHub/server 迁入）：/api/*、/plugins
 include_rexhub(app)
+
+# 原生 MCP 服务：/api/mcp（Streamable HTTP，Bearer 鉴权；只读资源检索）
+app.mount("/api", mcp_http_app)
 
 
 @app.get("/health")

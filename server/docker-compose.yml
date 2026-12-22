@@ -17,7 +17,7 @@ name: rexhub
 
 services:
   app:
-    image: poillysky/rexhub:1.0.4
+    image: poillysky/rexhub:1.0.5
     container_name: rexhub
     restart: always
     ports:
@@ -33,6 +33,8 @@ services:
       WEB_PORT: "3020"
       # Cookie Secure 按请求协议自动判断；反代没传 X-Forwarded-Proto 时可手动 0/1
       # SNS_COOKIE_SECURE=1
+      # 原生 MCP 端点 /api/mcp 的 Bearer token（DSH 接入用；留空则只认登录会话 token）
+      # REXHUB_MCP_TOKEN: "change-me"
     volumes:
       # 运行时数据（meta.db 等）持久化
       - ./data:/app/data

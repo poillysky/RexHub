@@ -466,21 +466,22 @@ def _error_text(exc: Exception) -> str:
     return str(detail or exc or "搜索失败")
 
 
-@router.get("/search/scope")
-def search_scope(
-    scope: str = Query("movie"),
-    keyword: str = Query(..., min_length=1),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
-    sort_type: str = Query("relevance"),
-    filter_time: str = Query("all"),
-    filter_size: str = Query("all"),
-    source: str = Query("all"),
-    _user: dict[str, Any] = Depends(require_user),
+def run_scope_search(
+    *,
+    scope: str = "movie",
+    keyword: str = "",
+    page: int = 1,
+    page_size: int = 20,
+    sort_type: str = "relevance",
+    filter_time: str = "all",
+    filter_size: str = "all",
+    source: str = "all",
 ) -> dict[str, Any]:
-    """按范围聚合多源搜索；返回裸 JSON（不包 Envelope）。"""
+    """按范围聚合多源搜索（HTTP 路由与 MCP 工具共用实现）。"""
     scope_key = scope if scope in SCOPE_SOURCES else "movie"
-    kw = keyword.strip()
+    kw = (keyword or "").strip()
+    if not kw:
+        raise ValueError("关键词不能为空")
     # 多取 1 条才能判断「还有下一页」（各源取到 want，合并后 > start+page_size 即 hasMore）
     want = page * page_size + 1
     budget_s = min(_SCOPE_BUDGET_MAX_S, _SCOPE_BUDGET_S + (page - 1) * 2.0)
@@ -582,3 +583,28 @@ def search_scope(
         "items": page_items,
         "hasMore": len(deduped) > offset + len(page_items) or raw_more,
     }
+
+
+@router.get("/search/scope")
+def search_scope(
+    scope: str = Query("movie"),
+    keyword: str = Query(..., min_length=1),
+    page: int = Query(1, ge=1),
+    page_size: int = Query(20, ge=1),
+    sort_type: str = Query("relevance"),
+    filter_time: str = Query("all"),
+    filter_size: str = Query("all"),
+    source: str = Query("all"),
+    _user: dict[str, Any] = Depends(require_user),
+) -> dict[str, Any]:
+    """按范围聚合多源搜索；返回裸 JSON（不包 Envelope）。"""
+    return run_scope_search(
+        scope=scope,
+        keyword=keyword,
+        page=page,
+        page_size=page_size,
+        sort_type=sort_type,
+        filter_time=filter_time,
+        filter_size=filter_size,
+        source=source,
+    )
