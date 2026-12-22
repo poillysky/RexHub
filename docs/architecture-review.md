@@ -47,7 +47,7 @@ RexHub 是「一套自托管后端 + 两个客户端」的媒体/资源聚合系
 | `ios` | 原生客户端 | SwiftUI 单 target，KSPlayer |
 | `server/maps`、`server/config` | 映射与配置 | 构建时同步进 web |
 | `refs/ios-modular` | 模块化参考工程 | 非当前实现 |
-| `plugins`、`services` | 历史示例插件与中继 | **插件已删除**；服务管理只保留 NAS 服务卡片 |
+| `plugins`、`services` | 历史示例插件与中继 | **已删除**；短剧只按服务接入，仓库不再保留源实现 |
 
 ---
 

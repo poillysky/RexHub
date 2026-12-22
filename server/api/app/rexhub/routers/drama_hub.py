@@ -47,6 +47,8 @@ _URI_ATTR_RE = re.compile(r'(URI=")([^"]+)(")')
 
 # 品牌图标放在 RexHub 本地（web/public/brand/drama/<id>.png），由短剧路由统一鉴权输出
 BRAND_ICONS = {"baidu", "hema", "hongguo", "weiguan", "huangdou", "huangguoai", "yeguo"}
+# 首页片源卡片置顶顺序（未列出的源按 drama-hub 返回顺序排在后面）
+SITE_PIN_ORDER = ("hongguo", "huangguoai")
 
 _cache: dict[str, tuple[float, object]] = {}
 _cache_lock = threading.Lock()
@@ -202,6 +204,8 @@ def site_cards(row: dict) -> list[dict]:
                 "ui": {"shortdrama": shortdrama_ui},
             }
         )
+    rank = {site: index for index, site in enumerate(SITE_PIN_ORDER)}
+    cards.sort(key=lambda card: rank.get(card["id"], len(rank)))
     return cards
 
 

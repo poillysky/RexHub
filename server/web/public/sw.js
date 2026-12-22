@@ -72,15 +72,23 @@ self.addEventListener('fetch', (event) => {
   if (!event.request.url.startsWith(self.location.origin)) return;
   if (shouldBypassCache(event.request.url)) return;
 
-  // Navigation: network-first, fall back to cache
+  // Navigation: network-first, fall back to cache（包括服务端 5xx）
   if (event.request.mode === 'navigate') {
     event.respondWith(
       fetch(event.request)
         .then((response) => {
-          void cachePut(event.request, response);
-          return response;
+          if (response && response.ok) {
+            void cachePut(event.request, response);
+            return response;
+          }
+          return caches
+            .match(event.request)
+            .then((cached) => cached || caches.match('/'))
+            .then((fallback) => fallback || response);
         })
-        .catch(() => caches.match(event.request).then((c) => c || caches.match('/')))
+        .catch(() =>
+          caches.match(event.request).then((c) => c || caches.match('/'))
+        )
     );
     return;
   }

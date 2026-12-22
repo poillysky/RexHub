@@ -373,7 +373,7 @@ export function MediaScreen() {
       detailBack?: DetailBack;
     },
   ) => {
-    const cover = proxiedCoverUrl(item.posterUrl);
+    const cover = proxiedCoverUrl(item.posterUrl, { w: 342 });
     if (cover && typeof window !== 'undefined') {
       const warm = new window.Image();
       warm.decoding = 'async';

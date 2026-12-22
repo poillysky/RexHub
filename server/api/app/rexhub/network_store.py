@@ -155,6 +155,7 @@ def github_settings() -> dict[str, Any]:
     }
 
 
+@config.locked(NETWORK_PATH)
 def save_github(
     *,
     api_url: str | None = None,

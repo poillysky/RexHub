@@ -3,7 +3,7 @@
 import { ChevronRight, Clapperboard } from 'lucide-react';
 import { SoftImg } from '@/components/SoftImg';
 import type { DramaSite } from '@/lib/api';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useDramaSites } from './useDramaScreen';
 
 type TierId = 'serious' | 'private';
@@ -31,11 +31,7 @@ function SiteCard({
     >
       <span
         className={`drama-site-card__logo${
-          ui?.logo
-            ? ' is-logo-image'
-            : site.id === 'rexhub.hongguo.video' || index === 0
-              ? ' is-hot'
-              : ''
+          ui?.logo ? ' is-logo-image' : index === 0 ? ' is-hot' : ''
         }`}
         style={
           accent && !ui?.logo
@@ -98,19 +94,16 @@ export function DramaHub({ onOpen }: { onOpen: (site: DramaSite) => void }) {
       items: sites.filter((site) => site.tier === 'private'),
     },
   ];
+  // 常规区没有片源而私密区有时，直接落到私密页，避免首屏空白
+  const effectiveTier: TierId =
+    tier === 'serious' && tabs[0].items.length === 0 && tabs[1].items.length > 0
+      ? 'private'
+      : tier;
   const activeIndex = Math.max(
     0,
-    tabs.findIndex((tab) => tab.id === tier),
+    tabs.findIndex((tab) => tab.id === effectiveTier),
   );
   const active = tabs[activeIndex];
-
-  // 常规区没有片源而私密区有时，自动落到私密页，避免首屏空白
-  useEffect(() => {
-    if (sites.length === 0) return;
-    const hasSerious = sites.some((site) => (site.tier ?? 'serious') !== 'private');
-    const hasPrivate = sites.some((site) => site.tier === 'private');
-    if (tier === 'serious' && !hasSerious && hasPrivate) setTier('private');
-  }, [sites, tier]);
 
   return (
     <section className="drama-hub__section">
@@ -140,9 +133,9 @@ export function DramaHub({ onOpen }: { onOpen: (site: DramaSite) => void }) {
                 key={tab.id}
                 type="button"
                 role="tab"
-                aria-selected={tab.id === tier}
+                aria-selected={tab.id === effectiveTier}
                 className={
-                  tab.id === tier
+                  tab.id === effectiveTier
                     ? 'drama-tier-tabs__btn is-active'
                     : 'drama-tier-tabs__btn'
                 }

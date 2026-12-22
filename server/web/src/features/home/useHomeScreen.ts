@@ -48,6 +48,23 @@ import type { SearchScope } from './SourceSwitch';
 import { syncDetailUrl, syncSearchUrl, type HomeMode } from './urlSync';
 import { navDepth, navPush, rememberTabUrl } from '@/shell/nav/urlNav';
 
+const MOVIE_SOURCE_IDS = new Set<ScopeSearchSource>(['bitmagnet', 'cloudsaver']);
+const MAKER_SOURCE_IDS = new Set<ScopeSearchSource>([
+  'avdb',
+  'bitmagnet',
+  'sehuatang',
+]);
+
+/** URL 里的来源筛选参数归一：非法值或与当前范围不匹配时回退「全部」。 */
+function normalizeSearchSource(
+  raw: string | null,
+  scope: SearchScope,
+): ScopeSearchSource | 'all' {
+  const value = (raw || '').trim() as ScopeSearchSource;
+  const allowed = scope === 'maker' ? MAKER_SOURCE_IDS : MOVIE_SOURCE_IDS;
+  return allowed.has(value) ? value : 'all';
+}
+
 /** 详情页地址（保留当前搜索条件，只替换 detail/ds） */
 function detailHref(hash: string, source: FeedSource): string {
   const url = new URL(window.location.href);
@@ -100,6 +117,8 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   );
   const hydrated = useRef(false);
   const skipUrlWrite = useRef(false);
+  // 回落地页时 closeDetail 会触发 history.back()，这一次 popstate 不再从旧 URL 恢复搜索态
+  const skipPopSearch = useRef(false);
 
   // iOS 下拉刷新：仅列表态（results）启用，刷新时换 key 重拉第一页
   usePullToRefresh({
@@ -195,6 +214,10 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
       setSearchScope('movie');
       setSearchSource('all');
     });
+    const hasDetail = Boolean(
+      new URLSearchParams(window.location.search).get('detail'),
+    );
+    if (hasDetail && navDepth() > 0) skipPopSearch.current = true;
     closeDetail();
     try {
       clearSaveSource();
@@ -230,12 +253,14 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         setFilterSize(normalizeFilterSize(sp.get('filterSize')));
         setSearchRegion(sp.get('region')?.trim() || null);
         setSearchScope(scope);
+        setSearchSource(normalizeSearchSource(sp.get('ss'), scope));
         setMode('results');
       } else if (browse) {
         setDraft('');
         setKeyword('');
         setBrowsing(true);
         setSearchScope('movie');
+        setSearchSource('all');
         setMode('results');
       }
       if (detail) {
@@ -265,7 +290,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   }, []);
 
   useEffect(() => {
-    // 板块与详情都跟地址栏同步：前进/返回时浮层状态一致
+    // 板块、详情与搜索条件都跟地址栏同步：前进/返回时状态一致
     const onPop = () => {
       setBoardsOpen(window.location.hash === '#boards');
       const sp = new URLSearchParams(window.location.search);
@@ -276,6 +301,45 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         setScopeItem(null);
       } else {
         setDetailHash(null);
+      }
+      const skipSearchRestore = skipPopSearch.current;
+      skipPopSearch.current = false;
+      if (skipSearchRestore) return;
+
+      const kw = (sp.get('keyword') || '').trim();
+      const browse = sp.get('browse') === '1';
+      const scope: SearchScope =
+        sp.get('scope') === 'maker' || sp.get('src') === 'sehua'
+          ? 'maker'
+          : 'movie';
+      if (kw.length >= SEARCH_KEYWORD_LENGTH_MIN) {
+        setDraft(kw);
+        setKeyword(kw);
+        setBrowsing(false);
+        setSortType(normalizeSortType(sp.get('sortType')));
+        setMatchMode(normalizeMatchMode(sp.get('matchMode')));
+        setFilterTime(normalizeFilterTime(sp.get('filterTime')));
+        setFilterSize(normalizeFilterSize(sp.get('filterSize')));
+        setSearchRegion(sp.get('region')?.trim() || null);
+        setSearchScope(scope);
+        setSearchSource(normalizeSearchSource(sp.get('ss'), scope));
+        setMode('results');
+      } else if (browse) {
+        setDraft('');
+        setKeyword('');
+        setBrowsing(true);
+        setSearchScope('movie');
+        setSearchSource('all');
+        setMode('results');
+      } else if (!detail) {
+        // 返回到没有搜索参数的落地页
+        setDraft('');
+        setKeyword('');
+        setBrowsing(false);
+        setSearchRegion(null);
+        setSearchScope('movie');
+        setSearchSource('all');
+        setMode('landing');
       }
     };
     window.addEventListener('popstate', onPop);
@@ -295,6 +359,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
       filterSize,
       region: searchRegion,
       searchScope,
+      searchSource,
     });
   }, [
     activeTab,
@@ -307,6 +372,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     filterSize,
     searchRegion,
     searchScope,
+    searchSource,
   ]);
 
   // 切 Tab 再回来时，恢复首页当前所在的地址（含详情 / 板块）

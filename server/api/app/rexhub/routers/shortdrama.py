@@ -13,8 +13,11 @@
 
 
 import asyncio
+import hashlib
+import hmac
 import json
 import re
+import secrets
 import threading
 import time
 import urllib.error
@@ -27,7 +30,7 @@ from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 
 from app.rexhub import config, network_store, services_store
-from app.rexhub.auth_guard import require_admin, require_session, session_token
+from app.rexhub.auth_guard import require_admin, require_session
 from app.rexhub.routers import drama_hub
 
 router = APIRouter(prefix="/api/shortdrama", tags=["shortdrama"])
@@ -51,8 +54,6 @@ CAPABILITY_ALIASES = {
     "shortdrama.detail": ("video.detail", "studio.detail", "detail"),
     "shortdrama.stream": ("video.stream", "studio.stream", "playback.stream", "stream"),
 }
-# 旧的短剧路径使用 hongguo，保留别名映射到服务 ID。
-SITE_ALIASES = {"hongguo": "rexhub.hongguo.video"}
 # 服务源自带的分类维度接口：未声明 shortdrama.categories 时按约定路径探测。
 CATEGORY_PATH = "/v1/categories"
 SOURCE_KIND = "shortdrama"
@@ -70,6 +71,71 @@ _cache: OrderedDict[str, tuple[float, dict]] = OrderedDict()
 _lock = threading.Lock()
 BRAND_DIR = config.BASE_DIR / "web" / "public" / "brand" / "drama"
 BRAND_FILE_RE = re.compile(r"^[a-z0-9_-]{1,40}\.png$")
+# 播放流地址用短期签名 token，避免把原始会话 token 暴露在 URL / 日志 / 清单分片里
+_STREAM_TOKEN_TTL = 6 * 3600
+_STREAM_KEY_PATH = config.DATA_DIR / "stream.key"
+_stream_key_lock = threading.Lock()
+_stream_key: bytes = b""
+
+
+def _get_stream_key() -> bytes:
+    global _stream_key
+    if _stream_key:
+        return _stream_key
+    with _stream_key_lock:
+        if _stream_key:
+            return _stream_key
+        # 两个 API 实例共享同一个数据卷，密钥文件创建与读取必须跨进程串行
+        with config.advisory_lock(_STREAM_KEY_PATH):
+            try:
+                raw = _STREAM_KEY_PATH.read_bytes()
+            except OSError:
+                raw = b""
+            if len(raw) < 32:
+                raw = secrets.token_bytes(32)
+                try:
+                    config.ensure_data_dir()
+                    _STREAM_KEY_PATH.write_bytes(raw)
+                    _STREAM_KEY_PATH.chmod(0o600)
+                except OSError:
+                    pass
+        _stream_key = raw
+        return _stream_key
+
+
+def sign_stream_token(user_id: object) -> str:
+    """签发短期播放 token：``<uid>.<exp>.<hmac>``，只用于短剧流地址。"""
+    uid = str(user_id)
+    exp = int(time.time()) + _STREAM_TOKEN_TTL
+    payload = f"{uid}.{exp}"
+    sig = hmac.new(
+        _get_stream_key(), payload.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    return f"{payload}.{sig}"
+
+
+def verify_stream_token(raw: str | None) -> str | None:
+    """校验短期播放 token，成功返回用户 id，失败返回 None。"""
+    text = str(raw or "").strip()
+    if not text:
+        return None
+    parts = text.split(".")
+    if len(parts) != 3:
+        return None
+    uid, exp_text, sig = parts
+    try:
+        exp = int(exp_text)
+    except ValueError:
+        return None
+    if exp < int(time.time()):
+        return None
+    payload = f"{uid}.{exp_text}"
+    expected = hmac.new(
+        _get_stream_key(), payload.encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    if not hmac.compare_digest(sig, expected):
+        return None
+    return uid or None
 
 
 class SiteCard(BaseModel):
@@ -332,14 +398,13 @@ async def _fetch_json(path: str, base: str) -> dict:
 
 
 def _row(site: str) -> dict:
-    site_id = SITE_ALIASES.get(site, site)
-    row = services_store.get_service(site_id)
+    row = services_store.get_service(site)
     if not row or str(row.get("source_kind") or "") != SOURCE_KIND:
         raise HTTPException(status_code=404, detail="短剧站点不存在")
     if not bool(row.get("enabled", True)):
         raise HTTPException(
             status_code=503,
-            detail=f"{row.get('name') or site_id} 已停用，请到 设置 → 服务管理 启用",
+            detail=f"{row.get('name') or site} 已停用，请到 设置 → 服务管理 启用",
         )
     return row
 
@@ -356,9 +421,8 @@ async def _hub_site(site: str) -> drama_hub.HubSite | None:
     try:
         return await asyncio.to_thread(drama_hub.resolve_site, site)
     except HTTPException:
-        # hub 不可达时，若请求的是 legacy 服务（含别名）继续走旧逻辑，不把 hub 错误盖过去
-        legacy_id = SITE_ALIASES.get(site, site)
-        if services_store.get_service(legacy_id):
+        # hub 不可达时，若请求的是 legacy 服务继续走旧逻辑，不把 hub 错误盖过去
+        if services_store.get_service(site):
             return None
         raise
 
@@ -737,10 +801,9 @@ async def test_shortdrama_settings(
 async def brand_logo(
     filename: str,
     request: Request,
-    token: str | None = Query(default=None),
 ):
-    """短剧片源品牌图标：本地静态资源，带会话鉴权（PWA 走 Cookie，iOS 走 query token）。"""
-    require_session(request, token)
+    """短剧片源品牌图标：本地静态资源，带会话鉴权。"""
+    require_session(request)
     if not BRAND_FILE_RE.fullmatch(filename):
         raise HTTPException(status_code=404, detail="图标不存在")
     target = BRAND_DIR / filename
@@ -1042,14 +1105,13 @@ async def play(
     site: str,
     episode_id: str,
     request: Request,
-    token: str | None = Query(default=None),
 ):
     """播放解析：统一返回服务端透传地址，播放流量由服务端通用 pipe 转发。
 
     服务端不感知服务源的出流形态（CDN 直链 / 服务自解密 / 302），
     上游变化只改服务配置，服务端与客户端零改动。
     """
-    require_session(request, token)
+    user = require_session(request)
     ctx = await _hub_site(site)
     if ctx is not None:
         info = await asyncio.to_thread(drama_hub.resolve_play, ctx, episode_id)
@@ -1058,9 +1120,9 @@ async def play(
             + f"/api/shortdrama/{urllib.parse.quote(site, safe='')}"
             + f"/episodes/{urllib.parse.quote(episode_id, safe='')}/stream"
         )
-        session = session_token(request, token)
-        if session:
-            url = f"{url}?{urllib.parse.urlencode({'token': session})}"
+        stream_token = sign_stream_token(user.get("id") or user.get("username") or "")
+        if stream_token:
+            url = f"{url}?{urllib.parse.urlencode({'token': stream_token})}"
         return PlayInfo(url=url, headers={}, kind=info["kind"])
     row = _row(site)
     spec = _endpoint(row, "shortdrama.stream")
@@ -1072,9 +1134,9 @@ async def play(
         + f"/api/shortdrama/{urllib.parse.quote(site, safe='')}"
         + f"/episodes/{urllib.parse.quote(episode_id, safe='')}/stream"
     )
-    session = session_token(request, token)
-    if session:
-        url = f"{url}?{urllib.parse.urlencode({'token': session})}"
+    stream_token = sign_stream_token(user.get("id") or user.get("username") or "")
+    if stream_token:
+        url = f"{url}?{urllib.parse.urlencode({'token': stream_token})}"
     # HLS 声明能让客户端跳过 AVURLAsset 的解码探测（要额外拉清单和首片）。
     base = await _base_async(row)
     kind = await asyncio.to_thread(
@@ -1095,14 +1157,21 @@ async def stream(
     服务端只做通用 pipe：请求服务播放端点，遇到 30x 就跟一次，随后原样分块转发。
     服务内部是 CDN 直链、自解密还是 302，服务端都不感知。
     """
-    require_session(request, token)
+    signed_uid = verify_stream_token(token) if token else None
+    if signed_uid is not None:
+        actor = {"id": signed_uid}
+        token_query = str(token or "")
+    else:
+        actor = require_session(request)
+        # 分片地址统一换成短期签名 token，不把原始会话 token 写进 URL
+        token_query = sign_stream_token(actor.get("id") or actor.get("username") or "")
     ctx = await _hub_site(site)
     if ctx is not None:
         return await drama_hub.stream_response(
             ctx,
             episode_id,
             request,
-            token_query=session_token(request, token),
+            token_query=token_query,
             sub=request.query_params.get("sub") or "",
         )
     row = _row(site)

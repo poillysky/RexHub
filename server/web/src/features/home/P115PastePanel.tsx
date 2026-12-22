@@ -48,6 +48,11 @@ function folderFor(data: P115Config, source: P115SaveSource): FolderHint {
 }
 
 /** 粘贴转存 115 — 全屏 push（首页入口：固定直存搜索目录） */
+const LINK_KIND_LABEL: Record<string, string> = {
+  magnet: '磁力',
+  ed2k: 'ED2K',
+  '115share': '115 分享',
+};
 export function P115PastePanel({ onBack }: { onBack: () => void }) {
   const tabCtx = useTabNavigation();
   const [paste, setPaste] = useState('');
@@ -176,7 +181,7 @@ export function P115PastePanel({ onBack }: { onBack: () => void }) {
             </span>
             <textarea
               className="p115-paste__textarea allow-select"
-              rows={3}
+              rows={6}
               value={paste}
               placeholder={'magnet / ed2k / 115 分享\n可附带：解压密码：xxxx'}
               enterKeyHint="done"
@@ -251,6 +256,30 @@ export function P115PastePanel({ onBack }: { onBack: () => void }) {
           </div>
         ) : paste.trim() ? (
           <p className="p115-paste__meta p115-paste__meta--warn">未识别到可用链接</p>
+        ) : null}
+
+        {links.length > 0 ? (
+          <div className="p115-paste__links" aria-label="已识别链接">
+            {links.map((url, index) => {
+              const kind = linkKindOf(url);
+              return (
+                <div className="p115-paste__link" key={`${index}-${url}`}>
+                  <span className="p115-paste__link-index">{index + 1}</span>
+                  <span
+                    className={`p115-paste__link-kind p115-paste__link-kind--${kind}`}
+                  >
+                    {LINK_KIND_LABEL[kind] || '链接'}
+                  </span>
+                  <span
+                    className="p115-paste__link-url allow-select"
+                    title={url}
+                  >
+                    {url}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         ) : null}
 
         {batchTotal > 1 ? (

@@ -34,9 +34,15 @@ MAX_JSON_BYTES = 2 * 1024 * 1024
 MAX_REDIRECTS = 3
 # 图片字节缓存：预览网格会反复请求同一批缩略图，避免每次都回源
 MEDIA_CACHE_MAX = 256
+# 除条数外再限制总字节，避免高清大图把进程内存撑满
+MEDIA_CACHE_MAX_BYTES = 32 * 1024 * 1024
 _media_cache: "OrderedDict[tuple[str, ...], tuple[bytes, str]]" = OrderedDict()
+_media_cache_bytes = 0
 # 清单与仓库介绍都是慢请求，缓存 10 分钟：面板一次打开会同时取封面和介绍
 META_TTL = 600
+# 缓存条目上限：预览接口可传任意 URL / 仓库，避免长期累积占满内存
+_JSON_DOCS_MAX = 32
+_REPO_DESCS_MAX = 256
 _json_docs: dict[str, tuple[float, dict]] = {}
 _repo_descs: dict[str, tuple[float, str]] = {}
 
@@ -185,10 +191,21 @@ def _cached_media(key: tuple[str, ...]) -> tuple[bytes, str] | None:
 
 
 def _remember_media(key: tuple[str, ...], data: bytes, media_type: str) -> None:
+    global _media_cache_bytes
+    old = _media_cache.pop(key, None)
+    if old:
+        _media_cache_bytes -= len(old[0])
     _media_cache[key] = (data, media_type)
     _media_cache.move_to_end(key)
-    while len(_media_cache) > MEDIA_CACHE_MAX:
-        _media_cache.popitem(last=False)
+    _media_cache_bytes += len(data)
+    while _media_cache and (
+        len(_media_cache) > MEDIA_CACHE_MAX
+        or _media_cache_bytes > MEDIA_CACHE_MAX_BYTES
+    ):
+        _, (evicted, _) = _media_cache.popitem(last=False)
+        _media_cache_bytes -= len(evicted)
+    if _media_cache_bytes < 0:
+        _media_cache_bytes = 0
 
 
 def _image_response(data: bytes, media_type: str) -> Response:
@@ -305,6 +322,8 @@ async def _read_json_library_file(url: str) -> dict:
     except Exception as exc:  # 代理 / DNS 等网络异常
         raise HTTPException(status_code=502, detail=f"无法读取图标库：{exc}") from exc
     _json_docs[url] = (time.monotonic() + META_TTL, data)
+    while len(_json_docs) > _JSON_DOCS_MAX:
+        _json_docs.pop(next(iter(_json_docs)))
     return data
 
 
@@ -427,9 +446,26 @@ async def _asset_bytes(url: str) -> tuple[bytes, str]:
     cached = _cached_media(key)
     if cached:
         return cached
+    current = url.strip()
     try:
-        async with _outbound_client() as client:
-            res = await client.get(url)
+        # 关闭自动跳转并逐跳校验目标，避免被允许域名的 302 带到内网地址
+        async with _outbound_client(follow_redirects=False) as client:
+            for _ in range(MAX_REDIRECTS + 1):
+                await _ensure_public_url(current)
+                res = await client.get(current)
+                if res.status_code in (301, 302, 303, 307, 308):
+                    location = res.headers.get("location")
+                    if not location:
+                        raise HTTPException(
+                            status_code=502, detail="图片地址跳转异常"
+                        )
+                    current = urljoin(current, location)
+                    continue
+                break
+            else:
+                raise HTTPException(status_code=502, detail="图片地址跳转次数过多")
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(status_code=502, detail=f"图片获取失败：{exc}") from exc
     if res.status_code >= 400:
@@ -506,6 +542,8 @@ async def _repo_description(owner: str, name: str) -> str:
         return ""
     desc = str(data.get("description") or "").strip() if isinstance(data, dict) else ""
     _repo_descs[key] = (time.monotonic() + META_TTL, desc)
+    while len(_repo_descs) > _REPO_DESCS_MAX:
+        _repo_descs.pop(next(iter(_repo_descs)))
     return desc
 
 

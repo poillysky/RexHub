@@ -53,6 +53,11 @@ export function patchP115PanelCache(
   cache = { ...cache, ...patch, at: Date.now() };
 }
 
+/** 退出登录 / 切换账号时清空，避免上一账号的 115 配额与任务串台。 */
+export function clearP115PanelCache(): void {
+  cache = null;
+}
+
 /** 从 getP115 结果写一版最小缓存（无配额时） */
 export function cacheFromP115Config(
   data: P115Config,

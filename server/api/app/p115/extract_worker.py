@@ -156,7 +156,8 @@ def candidate_passwords(configured: str, preferred: str = "") -> list[str]:
 
 
 def _pwd_note(password: str) -> str:
-    return f"，密码 {password}" if password else ""
+    # 任务消息会展示并持久化，不能带明文密码
+    return "，已使用密码解压" if password else ""
 
 
 def _pwd_fail_reason(passwords: list[str], idx: int) -> str:
@@ -568,7 +569,7 @@ def _cloud_prepare_step(
                 ]
                 _defer(item_id, delay, "等待云端准备", message, readyTries=tries)
                 return
-            log.info("cloud rejected password %r for %s", passwords[idx], name)
+            log.info("cloud rejected candidate password for %s", name)
             idx += 1
         if idx >= len(passwords):
             _set_item(
@@ -1042,7 +1043,7 @@ def _local_fallback(
                 _extract_archive(archive_path, out_dir, pwd)
             except Exception as exc:  # noqa: BLE001
                 last_err = str(exc) or "解压失败"
-                log.info("local password %r failed for %s: %s", pwd, name, last_err)
+                log.info("local password failed for %s: %s", name, last_err)
                 continue
 
             out_size = _dir_size(out_dir)

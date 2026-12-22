@@ -57,6 +57,8 @@ type TimedValue<T> = { value: T; at: number };
 const PAGE_CACHE_TTL = 5 * 60 * 1000;
 const LISTS_CACHE_TTL = 10 * 60 * 1000;
 const DETAIL_CACHE_TTL = 10 * 60 * 1000;
+// 模块级缓存按会话累积，给每张表加条目上限，避免长期使用无限膨胀
+const CACHE_MAX_ENTRIES = 120;
 
 const sitesCache = new Map<string, TimedValue<DramaSite[]>>();
 const listsCache = new Map<string, TimedValue<DramaLists>>();
@@ -74,6 +76,28 @@ type CatalogUiState = {
   filterValues: Record<string, string>;
 };
 const catalogUiCache = new Map<string, CatalogUiState>();
+
+/** 超过上限时按插入顺序淘汰最早的条目（Map 保持插入顺序）。 */
+function capMap<K, V>(map: Map<K, V>, max = CACHE_MAX_ENTRIES) {
+  while (map.size > max) {
+    const oldest = map.keys().next();
+    if (oldest.done) break;
+    map.delete(oldest.value);
+  }
+}
+
+/** 退出登录 / 切换账号时清空短剧缓存，避免上一账号的数据串到下一账号。 */
+export function clearDramaCaches() {
+  sitesCache.clear();
+  listsCache.clear();
+  shelfCache.clear();
+  detailCache.clear();
+  lastEpisodeCache.clear();
+  rankPageCache.clear();
+  searchPageCache.clear();
+  catalogPageCache.clear();
+  catalogUiCache.clear();
+}
 
 function readTimed<T>(
   map: Map<string, TimedValue<T>>,
@@ -95,6 +119,7 @@ function writeTimed<T>(
   value: T,
 ) {
   map.set(key, { value, at: Date.now() });
+  capMap(map);
 }
 
 function defaultCatalogMode(lists: DramaLists): CatalogMode {
@@ -176,21 +201,30 @@ export function useDramaSites() {
     () => !readTimed(sitesCache, 'sites', PAGE_CACHE_TTL),
   );
   const [error, setError] = useState('');
+  // 配置保存事件在设置页触发时短剧页不可见，也要记下刷新信号，回到短剧页时重新拉取
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  useEffect(() => {
+    const refresh = () => {
+      sitesCache.delete('sites');
+      setRefreshTick((n) => n + 1);
+    };
+    window.addEventListener('rexhub:shortdrama-sites', refresh);
+    return () => window.removeEventListener('rexhub:shortdrama-sites', refresh);
+  }, []);
 
   useEffect(() => {
     if (!visible) return;
     const ctrl = new AbortController();
-    const load = async (force = false, silent = false) => {
-      if (!force) {
-        const cached = readTimed(sitesCache, 'sites', PAGE_CACHE_TTL);
-        if (cached) {
-          setSites(cached);
-          setLoading(false);
-          setError('');
-          return;
-        }
+    const load = async () => {
+      const cached = readTimed(sitesCache, 'sites', PAGE_CACHE_TTL);
+      if (cached) {
+        setSites(cached);
+        setLoading(false);
+        setError('');
+        return;
       }
-      if (!silent) setLoading(true);
+      setLoading(true);
       setError('');
       try {
         const items = await fetchDramaSites(ctrl.signal);
@@ -202,20 +236,12 @@ export function useDramaSites() {
         if (ctrl.signal.aborted) return;
         setError(e instanceof Error ? e.message : '短剧站点加载失败');
       } finally {
-        if (!ctrl.signal.aborted && !silent) setLoading(false);
+        if (!ctrl.signal.aborted) setLoading(false);
       }
     };
     void load();
-    const refresh = () => {
-      sitesCache.delete('sites');
-      void load(true, true);
-    };
-    window.addEventListener('rexhub:shortdrama-sites', refresh);
-    return () => {
-      ctrl.abort();
-      window.removeEventListener('rexhub:shortdrama-sites', refresh);
-    };
-  }, [visible]);
+    return () => ctrl.abort();
+  }, [visible, refreshTick]);
 
   return { sites, loading, error };
 }
@@ -363,6 +389,7 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
       activeRankTitle,
       filterValues,
     });
+    capMap(catalogUiCache);
   }, [
     site,
     mode,
@@ -601,6 +628,7 @@ function writePageCache(
   value: Omit<PagedCache, 'at'>,
 ) {
   cache.set(key, { ...value, at: Date.now() });
+  capMap(cache);
 }
 
 function mergeCards(prev: DramaCard[], next: DramaCard[]) {
@@ -886,6 +914,7 @@ export function useDramaDetail(site: string, card: DramaCard) {
 
   const play = (episode: DramaEpisode) => {
     lastEpisodeCache.set(cacheKey, episode.id);
+    capMap(lastEpisodeCache);
     setCurrent(episode);
   };
 

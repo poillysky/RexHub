@@ -257,6 +257,21 @@ def init_db() -> None:
                 )
                 """
             )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS rate_limit_hits (
+                  scope TEXT NOT NULL,
+                  key TEXT NOT NULL,
+                  hit_at REAL NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_rate_limit_lookup
+                ON rate_limit_hits(scope, key, hit_at)
+                """
+            )
             conn.commit()
         _initialized = True
         logger.info("meta schema ready on %s", meta_db_label())

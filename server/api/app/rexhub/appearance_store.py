@@ -66,6 +66,7 @@ def default_icon_libraries() -> list[str]:
     return list(DEFAULT_ICON_LIBRARIES)
 
 
+@config.locked(APPEARANCE_PATH)
 def save_icon_libraries(urls: list[str]) -> list[str]:
     cleaned: list[str] = []
     for item in urls:

@@ -8,6 +8,14 @@ export function registerServiceWorker() {
   if (!window.isSecureContext) return;
 
   const ignore = () => undefined;
+  // 旧页面仍在跑旧 JS chunk 时，新 SW 接管会导致懒加载资源 404；仅在已有旧控制器时自动刷新一次
+  const hadController = Boolean(navigator.serviceWorker.controller);
+  let refreshing = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || refreshing) return;
+    refreshing = true;
+    window.location.reload();
+  });
 
   const kickUpdate = () => {
     try {

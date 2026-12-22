@@ -11,11 +11,12 @@ from fastapi import HTTPException, Request, status
 import app.auth.store as auth_store
 
 
-def session_token(request: Request, token_query: str | None = None) -> str:
-    """取会话 token：查询参数 > Cookie（Web）> Authorization: Bearer（iOS）。"""
-    token = (token_query or "").strip()
-    if token:
-        return token
+def session_token(request: Request) -> str:
+    """取会话 token：Cookie（Web）> Authorization: Bearer（iOS）。
+
+    不再接受 URL 查询参数里的原始会话 token，避免 token 进入日志 / 历史记录；
+    播放流等无法带 Header 的场景改用短剧路由签发的短期签名 token。
+    """
     token = request.cookies.get(auth_store.COOKIE_NAME, "")
     if token:
         return token
@@ -26,12 +27,9 @@ def session_token(request: Request, token_query: str | None = None) -> str:
     return ""
 
 
-def require_session(request: Request, token_query: str | None = None) -> dict:
-    """校验会话，返回用户；无效则抛 401。
-
-    ``token_query`` 供播放器/图片这类无法带 Header 的场景用查询参数传 token。
-    """
-    user = auth_store.user_from_session(session_token(request, token_query))
+def require_session(request: Request) -> dict:
+    """校验会话，返回用户；无效则抛 401。"""
+    user = auth_store.user_from_session(session_token(request))
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -40,9 +38,9 @@ def require_session(request: Request, token_query: str | None = None) -> dict:
     return user
 
 
-def require_admin(request: Request, token_query: str | None = None) -> dict:
+def require_admin(request: Request) -> dict:
     """在校验会话的基础上要求管理员身份；普通用户抛 403。"""
-    user = require_session(request, token_query)
+    user = require_session(request)
     if not user.get("is_admin"):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

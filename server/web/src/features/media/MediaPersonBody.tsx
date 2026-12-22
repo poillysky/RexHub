@@ -60,7 +60,7 @@ export function MediaPersonBody({
 
   const detail = info.data;
   const displayName = detail?.name || person.name;
-  const avatar = proxiedCoverUrl(detail?.avatarUrl || person.avatarUrl);
+  const avatar = proxiedCoverUrl(detail?.avatarUrl || person.avatarUrl, { w: 185 });
 
   const items = useMemo(() => {
     const rows = (works.data?.pages || []).flatMap((p) => p.items);

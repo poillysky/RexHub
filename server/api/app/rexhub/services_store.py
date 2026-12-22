@@ -132,6 +132,7 @@ def list_sources(kind: str) -> list[dict[str, Any]]:
     ]
 
 
+@config.locked(SERVICES_PATH)
 def save_service(payload: dict[str, Any]) -> dict[str, Any]:
     items = _read()
     sid = _text(payload, "id", 64)
@@ -213,6 +214,7 @@ def save_service(payload: dict[str, Any]) -> dict[str, Any]:
     return {"ok": True, "id": row["id"], "created": is_new}
 
 
+@config.locked(SERVICES_PATH)
 def delete_service(sid: str) -> bool:
     items = _read()
     remain = [item for item in items if item.get("id") != sid]

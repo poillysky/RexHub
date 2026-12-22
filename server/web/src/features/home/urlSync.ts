@@ -45,6 +45,7 @@ export function syncSearchUrl(opts: {
   filterSize: FilterSize;
   region?: string | null;
   searchScope?: SearchScope;
+  searchSource?: string;
 }) {
   try {
     const url = new URL(window.location.href);
@@ -64,6 +65,11 @@ export function syncSearchUrl(opts: {
         url.searchParams.set('scope', 'maker');
       } else {
         url.searchParams.delete('scope');
+      }
+      if (opts.searchSource && opts.searchSource !== 'all') {
+        url.searchParams.set('ss', opts.searchSource);
+      } else {
+        url.searchParams.delete('ss');
       }
     } else if (opts.browsing) {
       url.searchParams.set('browse', '1');

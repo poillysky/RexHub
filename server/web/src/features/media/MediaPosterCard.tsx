@@ -28,7 +28,7 @@ export function MediaPosterCard({
   size?: 'sm' | 'md' | 'lg';
 }) {
   const [gone, setGone] = useState(false);
-  const poster = proxiedCoverUrl(item.posterUrl);
+  const poster = proxiedCoverUrl(item.posterUrl, { w: 342 });
   const title = (item.title || '').trim();
   const rating =
     item.rating != null && Number(item.rating) > 0

@@ -11,7 +11,7 @@ RexHub/
 ├── server/                NAS 部署单元（后端 + PWA + 配套资源，构建上下文就在这里）
 │   ├── api/              后端（FastAPI，统一 8020）
 │   │   ├── app/          业务域：search / media / ai / prefix …
-│   │   └── app/rexhub/   RexHub 原生能力：/api/*、/plugins
+│   │   └── app/rexhub/   RexHub 原生能力：/api/*
 │   ├── web/              PWA 前端（Next.js，端口 3020，/api 反代到后端）
 │   ├── maps/             前端与后端共用的映射数据（构建时同步进 web/maps）
 │   ├── config/           后端配置：app.json（公开默认）/ app.local.json（本机密钥，不入库）

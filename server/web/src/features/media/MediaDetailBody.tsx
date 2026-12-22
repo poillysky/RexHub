@@ -63,8 +63,10 @@ export function MediaDetailBody({
    * 同一条目内锁定首张已展示海报（详情回填换 URL 时不再闪没）；
    * 条目切换由调用方 key 重新挂载，因此这里只需保存首值。
    */
-  const [firstPoster] = useState(() => proxiedCoverUrl(item.posterUrl));
-  const poster = firstPoster || proxiedCoverUrl(item.posterUrl);
+  const [firstPoster] = useState(() =>
+    proxiedCoverUrl(item.posterUrl, { w: 780 }),
+  );
+  const poster = firstPoster || proxiedCoverUrl(item.posterUrl, { w: 780 });
   const cast = normalizeCast(item.cast);
   const showCastSkel = enriching && cast.length === 0;
   const imdbId = (item.imdbId || '').trim();
@@ -203,7 +205,7 @@ export function MediaDetailBody({
           ) : (
             <div className="media-detail__cast-rail">
               {cast.map((p, i) => {
-                const avatar = proxiedCoverUrl(p.avatarUrl);
+                const avatar = proxiedCoverUrl(p.avatarUrl, { w: 185 });
                 const body = (
                   <>
                     <CastAvatar src={avatar} name={p.name} />

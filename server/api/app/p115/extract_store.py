@@ -16,6 +16,7 @@ from typing import Any
 
 import app.core.settings_store as settings_store
 from app.core.db import data_dir
+from app.rexhub import config as rexhub_config
 
 log = logging.getLogger("p115-extract-jobs")
 
@@ -57,6 +58,7 @@ def work_root() -> Path:
     return base
 
 
+@rexhub_config.locked(STATE_PATH)
 def _persist_locked(force: bool = False) -> None:
     """把队列/预览写入磁盘（调用方需持有 _state_lock）。"""
     global _saved_at
@@ -196,7 +198,8 @@ def snapshot() -> dict[str, Any]:
             "counts": counts,
             "preview": _state.get("preview"),
             "previewCid": _state.get("previewCid") or "",
-            "config": get_config(),
+            # 状态快照会被轮询并落盘展示，不回传明文密码；编辑密码走 /extract/config
+            "config": {**get_config(), "password": ""},
         }
 
 

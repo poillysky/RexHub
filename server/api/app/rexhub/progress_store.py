@@ -106,6 +106,7 @@ def all_entries(owner: str, *, include_legacy: bool = False) -> list[dict]:
     return entries
 
 
+@config.locked(PROGRESS_PATH)
 def save(owner: str, pickcode: str, position: float, duration: float) -> dict | None:
     """写入某个用户的单条进度；位置过小或已到片尾时删除记录并返回 None。"""
     code = pickcode.strip()

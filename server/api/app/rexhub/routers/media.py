@@ -140,11 +140,31 @@ COVER_UA = (
     "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 )
 
+_TMDB_POSTER_RE = re.compile(
+    r"^(https?://image\.tmdb\.org/t/p/)(?:original|w\d+|h\d+)(/.*)$"
+)
+
+
+def _resize_tmdb_poster(url: str, width: int) -> str:
+    """TMDB 列表接口默认给 original 原图（单张可到 500KB+）；按请求宽度换档。"""
+    if width <= 0:
+        return url
+    if width <= 200:
+        size = "w185"
+    elif width <= 400:
+        size = "w342"
+    elif width <= 800:
+        size = "w500"
+    else:
+        size = "w780"
+    return _TMDB_POSTER_RE.sub(rf"\g<1>{size}\g<2>", url, count=1)
+
 
 @router.get("/cover-proxy")
 async def media_cover_proxy(
     request: Request,
     url: str = Query(..., min_length=8, max_length=1600),
+    w: int = Query(default=0, ge=0, le=1280),
 ) -> Response:
     """外链封面代理：部分图床有防盗链，浏览器直连会被拒绝。"""
     require_session(request)
@@ -153,6 +173,7 @@ async def media_cover_proxy(
         raise HTTPException(status_code=400, detail="仅支持 http(s) 图片地址")
     if _PRIVATE_HOST.match(parsed.hostname or ""):
         raise HTTPException(status_code=400, detail="不支持代理内网地址")
+    target = _resize_tmdb_poster(url, w)
 
     headers = {
         "User-Agent": COVER_UA,
@@ -160,7 +181,7 @@ async def media_cover_proxy(
         "Referer": f"{parsed.scheme}://{parsed.netloc}/",
     }
     raw, resp_headers = await _fetch_capped(
-        url,
+        target,
         headers=headers,
         timeout=httpx.Timeout(15.0, read=25.0),
         max_bytes=COVER_MAX_BYTES,

@@ -48,7 +48,8 @@ export async function authRegister(
 }
 
 export async function authLogout(): Promise<void> {
-  await apiFetch('/auth/logout', { method: 'POST' });
+  const res = await apiFetch('/auth/logout', { method: 'POST' });
+  if (!res.ok) throw new Error(await parseError(res));
 }
 
 export async function authChangePassword(

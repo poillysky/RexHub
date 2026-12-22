@@ -1,6 +1,6 @@
 {
   "name": "rexhub",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "private": true,
   "description": "RexHub monorepo：iOS App + PWA 前端（Next.js）+ API（FastAPI）",
   "scripts": {

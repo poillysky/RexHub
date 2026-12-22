@@ -90,15 +90,18 @@ async def service_media(
     service_id: str,
     request: Request,
     path: str = Query(min_length=1, max_length=500),
-    token: str | None = Query(default=None),
 ):
     """代理内容源的相对资源（封面 / logo），避免 App 直接拼接上游地址。"""
-    require_session(request, token)
+    require_session(request)
     row = services_store.get_service(service_id)
     base = str((row or {}).get("api_base") or "").strip().rstrip("/")
     if not base:
         raise HTTPException(status_code=404, detail="服务不存在")
-    if not path.startswith("/") or path.startswith("//"):
+    if (
+        not path.startswith("/")
+        or path.startswith("//")
+        or ".." in path.split("/")
+    ):
         raise HTTPException(status_code=400, detail="非法资源路径")
     target = base + path
     host = urllib.parse.urlparse(base).hostname or ""

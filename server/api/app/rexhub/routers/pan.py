@@ -592,15 +592,15 @@ async def upload(
     _require_admin(request)
     filename = os.path.basename((file.filename or "").strip()) or "未命名文件"
 
+    # 上传先落盘再转给 115，必须挡住超大文件与磁盘被写满
+    if shutil.disk_usage(tempfile.gettempdir()).free < UPLOAD_MIN_FREE_BYTES:
+        raise HTTPException(
+            status_code=status.HTTP_507_INSUFFICIENT_STORAGE,
+            detail="服务端临时空间不足，暂时无法上传",
+        )
     tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".upload")
     path = tmp.name
     try:
-        # 上传先落盘再转给 115，必须挡住超大文件与磁盘被写满
-        if shutil.disk_usage(tempfile.gettempdir()).free < UPLOAD_MIN_FREE_BYTES:
-            raise HTTPException(
-                status_code=status.HTTP_507_INSUFFICIENT_STORAGE,
-                detail="服务端临时空间不足，暂时无法上传",
-            )
         written = 0
         with tmp:
             while chunk := await file.read(1 << 20):
@@ -612,6 +612,8 @@ async def upload(
                     )
                 tmp.write(chunk)
         return await asyncio.to_thread(pan115.upload_file, path, cid, filename)
+    except HTTPException:
+        raise
     except pan115.Pan115Error as exc:
         raise _upstream_error(exc) from exc
     except Exception as exc:

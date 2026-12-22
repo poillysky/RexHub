@@ -9,6 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   authLogin,
   authLogout,
@@ -16,6 +17,8 @@ import {
   authRegister,
   authStatus,
 } from '@/lib/api';
+import { clearDramaCaches } from '@/features/drama/useDramaScreen';
+import { clearP115PanelCache } from '@/features/settings/p115PanelCache';
 import type { AuthUser } from '@/types/resource';
 
 type Status = 'loading' | 'anonymous' | 'authenticated' | 'offline';
@@ -36,9 +39,18 @@ type AuthContextValue = {
 const AuthCtx = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const queryClient = useQueryClient();
   const [status, setStatus] = useState<Status>('loading');
   const [user, setUser] = useState<AuthUser | null>(null);
   const [needsSetup, setNeedsSetup] = useState(false);
+
+  // 登录态切换（登录 / 登出 / 401 / 切换账号）时清掉所有客户端缓存，
+  // 避免上一账号的 React Query、短剧与 115 数据串到下一账号。
+  const resetClientCaches = useCallback(() => {
+    queryClient.clear();
+    clearDramaCaches();
+    clearP115PanelCache();
+  }, [queryClient]);
 
   const refresh = useCallback(async () => {
     try {
@@ -75,6 +87,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   // 任意请求返回 401（会话过期 / 被踢）时立刻回到未登录态
   useEffect(() => {
     const onUnauthorized = () => {
+      resetClientCaches();
       setUser(null);
       setStatus('anonymous');
     };
@@ -82,7 +95,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       window.removeEventListener('rexhub:unauthorized', onUnauthorized);
     };
-  }, []);
+  }, [resetClientCaches]);
 
   const isAdmin = Boolean(user?.is_admin);
 
@@ -95,6 +108,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       refresh,
       async login(u, p) {
         const me = await authLogin(u, p);
+        resetClientCaches();
         setUser(me);
         setNeedsSetup(false);
         setStatus('authenticated');
@@ -102,17 +116,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       async register(u, p) {
         // 仅首次部署可用：创建管理员账号，后端在已有账号时会拒绝
         const me = await authRegister(u, p);
+        resetClientCaches();
         setUser(me);
         setNeedsSetup(false);
         setStatus('authenticated');
       },
       async logout() {
-        await authLogout();
-        setUser(null);
-        setStatus('anonymous');
+        try {
+          await authLogout();
+        } catch {
+          // 服务端不可达时也要清掉本地状态，避免停在已登录界面
+        } finally {
+          resetClientCaches();
+          setUser(null);
+          setStatus('anonymous');
+        }
       },
     }),
-    [status, user, isAdmin, needsSetup, refresh],
+    [status, user, isAdmin, needsSetup, refresh, resetClientCaches],
   );
 
   return <AuthCtx.Provider value={value}>{children}</AuthCtx.Provider>;
