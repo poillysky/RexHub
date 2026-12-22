@@ -39,7 +39,7 @@ import type { FeedSource } from '@/lib/mixedSearch';
 import type { P115SaveSource } from '@/lib/api';
 import { useTabNavigation } from '@/shell';
 import { useStackCover } from '@/hooks/useStackCover';
-import { clearSaveSource } from '@/lib/p115Source';
+import { clearSaveSource, resolveP115SaveSource } from '@/lib/p115Source';
 import {
   usePullToRefresh,
   finishPullToRefresh,
@@ -107,6 +107,9 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   const [searchSource, setSearchSource] = useState<ScopeSearchSource | 'all'>(
     'all',
   );
+  /** 当前搜索结果转存落点：影视/片商详情跳转继承对应目录，首页直接搜索进搜索目录 */
+  const [resultSaveSource, setResultSaveSource] =
+    useState<P115SaveSource>('search');
   const overlayOpen = Boolean(
     detailHash || scopeItem || pasteOpen || chatOpen || boardsOpen,
   );
@@ -158,6 +161,12 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   const onSearchScopeChange = useCallback((next: SearchScope) => {
     setSearchScope(next);
     setSearchSource('all');
+    setResultSaveSource('search');
+    try {
+      clearSaveSource();
+    } catch {
+      /* ignore */
+    }
     scrollBodyRef.current?.scrollTo({ top: 0 });
   }, [scrollBodyRef]);
 
@@ -213,6 +222,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
       setSearchRegion(null);
       setSearchScope('movie');
       setSearchSource('all');
+      setResultSaveSource('search');
     });
     const hasDetail = Boolean(
       new URLSearchParams(window.location.search).get('detail'),
@@ -254,6 +264,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         setSearchRegion(sp.get('region')?.trim() || null);
         setSearchScope(scope);
         setSearchSource(normalizeSearchSource(sp.get('ss'), scope));
+        setResultSaveSource(resolveP115SaveSource());
         setMode('results');
       } else if (browse) {
         setDraft('');
@@ -323,6 +334,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         setSearchRegion(sp.get('region')?.trim() || null);
         setSearchScope(scope);
         setSearchSource(normalizeSearchSource(sp.get('ss'), scope));
+        setResultSaveSource(resolveP115SaveSource());
         setMode('results');
       } else if (browse) {
         setDraft('');
@@ -413,6 +425,8 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         setSearchRegion(region?.trim() || null);
         // 旧来源值：bitmagnet 归入「影视」，其余归入「片商」
         setSearchScope(srcRaw === 'sehua' ? 'maker' : 'movie');
+        // 影视/片商详情跳转进来的搜索继承对应目录
+        setResultSaveSource(srcRaw === 'sehua' ? 'maker' : 'media');
         setSearchSource('all');
         closeDetail();
         setMode('results');
@@ -437,6 +451,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     } catch {
       /* ignore */
     }
+    setResultSaveSource('search');
     setDraft(next);
     setKeyword(next);
     setBrowsing(false);
@@ -454,9 +469,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
    * 显式传入，避免 session 残留导致影视 / 片商窜台。
    */
   const detailSaveSource: P115SaveSource = isKeywordSearch
-    ? searchScope === 'maker'
-      ? 'maker'
-      : 'media'
+    ? resultSaveSource
     : detailSource === 'sehua'
       ? 'maker'
       : 'media';
@@ -707,6 +720,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     detailHash,
     detailSource,
     detailSaveSource,
+    resultSaveSource,
     scopeItem,
     closeScopeDetail,
     searchRegion,

@@ -60,6 +60,39 @@ export function MakerMovieReviewsBody({ id }: { id: string }) {
 
 /* ── 影片详情 ───────────────────────────────────── */
 
+/** 详情加载骨架：提前占住演员/标签区域，避免数据回来时页面跳动 */
+function MakerDetailSkeleton() {
+  return (
+    <div className="maker-detail-skel" aria-hidden>
+      <section className="media-detail__section">
+        <h3 className="media-detail__h">演员</h3>
+        <div className="media-detail__tags">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <span
+              key={i}
+              className="media-detail__tag media-detail__tag--actor maker-detail-skel__actor"
+            >
+              <span className="maker-detail-skel__avatar" />
+              <span className="maker-detail-skel__name" />
+            </span>
+          ))}
+        </div>
+      </section>
+      <section className="media-detail__section">
+        <h3 className="media-detail__h">标签</h3>
+        <div className="media-detail__tags">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <span
+              key={i}
+              className="media-detail__tag maker-detail-skel__chip"
+            />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 export function MakerMovieBody({
   id,
   seed,
@@ -164,9 +197,7 @@ export function MakerMovieBody({
         </div>
       </div>
 
-      {isLoading && !detail ? (
-        <p className="media-empty">加载中…</p>
-      ) : null}
+      {isLoading && !detail ? <MakerDetailSkeleton /> : null}
       {!isLoading && err ? <p className="media-empty allow-select">{err}</p> : null}
 
       {detail?.summary ? (
@@ -284,6 +315,19 @@ export function MakerMovieBody({
               </button>
             ) : null}
           </div>
+          {isLoading && !detail ? (
+            <>
+              <h4 className="media-detail__h media-detail__subh">图片</h4>
+              <div className="maker-previews">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <span
+                    key={i}
+                    className="maker-preview maker-detail-skel__preview"
+                  />
+                ))}
+              </div>
+            </>
+          ) : null}
           {detail?.previews?.length ? (
             <>
               <h4 className="media-detail__h media-detail__subh">图片</h4>

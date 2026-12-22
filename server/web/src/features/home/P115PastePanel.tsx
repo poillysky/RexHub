@@ -55,6 +55,7 @@ const LINK_KIND_LABEL: Record<string, string> = {
 };
 export function P115PastePanel({ onBack }: { onBack: () => void }) {
   const tabCtx = useTabNavigation();
+  const activeTab = tabCtx?.activeTab;
   const [paste, setPaste] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -66,6 +67,8 @@ export function P115PastePanel({ onBack }: { onBack: () => void }) {
   const source: P115SaveSource = 'search';
 
   useEffect(() => {
+    // 面板可能在其他 Tab 改完配置后仍保持挂载，切回首页时重新读取最新目录
+    if (activeTab && activeTab !== '/') return;
     let cancelled = false;
     setConfigFailed(false);
     void getP115()
@@ -82,7 +85,7 @@ export function P115PastePanel({ onBack }: { onBack: () => void }) {
     return () => {
       cancelled = true;
     };
-  }, [source]);
+  }, [source, activeTab]);
 
   const links = useMemo(() => extractPasteLinks(paste), [paste]);
   const inferredPassword = useMemo(() => extractPastePassword(paste), [paste]);
@@ -160,10 +163,10 @@ export function P115PastePanel({ onBack }: { onBack: () => void }) {
                 {!hasCookie
                   ? configFailed
                     ? '配置读取失败，请检查网络后重试；仍可直接转存'
-                    : '请到更多 → 115 填写 Cookie，并把仓库目录设为「云下载」'
+                    : '请到更多 → 115 填写 Cookie，并设置搜索转存目录'
                   : willTag
-                    ? '直存云下载 · 转存后自动标注密码'
-                    : '直存云下载 · 离线 / 分享转存'}
+                    ? `直存${destTitle} · 转存后自动标注密码`
+                    : `直存${destTitle} · 离线 / 分享转存`}
               </span>
             </div>
             <span className={`p115-paste__badge${folderOk ? ' is-ok' : ' is-warn'}`}>

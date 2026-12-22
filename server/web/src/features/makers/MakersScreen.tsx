@@ -746,7 +746,7 @@ export function MakersScreen() {
                 pushPage({ kind: 'actors', category, recommend: true })
               }
             >
-              <Users size={17} strokeWidth={2.4} aria-hidden />
+              <Users size={18} strokeWidth={2.25} aria-hidden />
             </button>
             <button
               type="button"
@@ -754,7 +754,7 @@ export function MakersScreen() {
               aria-label="最近浏览"
               onClick={() => setHubMode('recent')}
             >
-              <Clock size={17} strokeWidth={2.4} aria-hidden />
+              <Clock size={18} strokeWidth={2.25} aria-hidden />
             </button>
             <button
               type="button"
@@ -762,7 +762,7 @@ export function MakersScreen() {
               aria-label="搜索片商"
               onClick={() => pushPage({ kind: 'search' })}
             >
-              <Search size={17} strokeWidth={2.4} aria-hidden />
+              <Search size={18} strokeWidth={2.25} aria-hidden />
             </button>
           </div>
         </div>
@@ -1225,10 +1225,10 @@ export function MakersScreen() {
   }
 
   return (
-    <>
+    <div className="app-stack-root makers-stack">
       {hubView}
       {push}
-    </>
+    </div>
   );
 }
 

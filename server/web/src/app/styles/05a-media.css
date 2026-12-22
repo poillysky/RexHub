@@ -94,34 +94,27 @@
   justify-content: center;
   border: 0;
   border-radius: 12px;
-  /* 顶栏已有 chrome blur：按钮不再套 backdrop-filter，避免 WebKit 双层合成缝闪竖线 */
-  background: rgba(255, 255, 255, 0.78);
+  background: transparent;
   color: var(--text-tertiary);
-  box-shadow:
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.72),
-    0 0.5px 0 rgba(255, 255, 255, 0.9) inset,
-    0 1px 2px rgba(var(--shadow-color), 0.04),
-    0 6px 16px rgba(var(--shadow-color), 0.06);
   -webkit-tap-highlight-color: transparent;
   transition:
     background 220ms var(--media-ease),
-    box-shadow 220ms var(--media-ease),
     transform 280ms var(--media-ease),
     color 180ms var(--media-ease);
 }
 
+/* 顶栏右侧动作图标统一尺寸与线宽，避免各页图标大小不一致 */
 .media-hub__search-btn svg {
   display: block;
+  width: 18px;
+  height: 18px;
+  stroke-width: 2.25;
   opacity: 0.9;
 }
 
 .media-hub__search-btn:active {
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(120, 120, 128, 0.12);
   color: var(--login-blue);
-  box-shadow:
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.85),
-    0 0.5px 0 rgba(255, 255, 255, 0.95) inset,
-    0 1px 2px rgba(var(--shadow-color), 0.04);
   transform: scale(0.97);
 }
 

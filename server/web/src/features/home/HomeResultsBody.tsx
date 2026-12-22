@@ -80,7 +80,7 @@ export function HomeResultsBody({ h, scrollBodyRef, sentinelRef }: Props) {
               hasMore={h.scopeHasMore}
               loadingMore={h.scopeFetching}
               loadError={h.scopeLoadMoreError}
-              saveSource={h.searchScope === 'maker' ? 'maker' : 'media'}
+              saveSource={h.resultSaveSource}
               onLoadMore={h.scopeLoadMore}
               onOpenDetail={h.openScopeDetail}
             />

@@ -56,36 +56,6 @@
   color: var(--ink);
 }
 
-.ai-chat__empty-sub {
-  margin: 4px 0 0;
-  font-size: 13px;
-  color: var(--mute);
-}
-
-.ai-chat__empty-chips {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  max-width: 320px;
-  margin-top: 18px;
-}
-
-.ai-chat__empty-chip {
-  padding: 7px 13px;
-  border: 0;
-  border-radius: 999px;
-  background: rgba(118, 118, 128, 0.12);
-  color: var(--ink);
-  font-size: 13px;
-  line-height: 1.2;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.ai-chat__empty-chip:active {
-  background: rgba(118, 118, 128, 0.22);
-}
-
 .ai-chat__prefer {
   flex-shrink: 0;
   display: flex;

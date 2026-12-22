@@ -411,7 +411,7 @@ export function MediaScreen() {
             aria-label="搜索影视"
             onClick={() => pushPage({ kind: 'search' })}
           >
-            <Search size={17} strokeWidth={2.4} aria-hidden />
+            <Search size={18} strokeWidth={2.25} aria-hidden />
           </button>
         </div>
         <div

@@ -735,17 +735,12 @@ html.theme-dark .media-pt__pill.is-audio {
 }
 
 .dark .media-hub__search-btn {
-  background: rgba(58, 58, 60, 0.88);
-  box-shadow:
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.14),
-    0 0.5px 0 rgba(255, 255, 255, 0.1) inset,
-    0 1px 2px rgba(0, 0, 0, 0.28),
-    0 8px 20px rgba(0, 0, 0, 0.22);
+  background: transparent;
   color: #f5f5f7;
 }
 
 .dark .media-hub__search-btn:active {
-  background: rgba(58, 58, 60, 0.88);
+  background: rgba(255, 255, 255, 0.12);
   color: #64d2ff;
 }
 
@@ -1006,20 +1001,9 @@ html.theme-dark .media-detail__cta--pt {
     backdrop-filter: none;
   }
 
-  .media-hub__search-btn {
-    background: #ffffff;
-    box-shadow:
-      inset 0 0 0 0.5px rgba(60, 60, 67, 0.12),
-      0 1px 2px rgba(var(--shadow-color), 0.04);
-  }
-
   .media-detail__wash img {
     filter: none;
     opacity: 0.16;
     transform: none;
-  }
-
-  .dark .media-hub__search-btn {
-    background: #2c2c2e;
   }
 }

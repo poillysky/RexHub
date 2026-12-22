@@ -447,17 +447,29 @@ html.theme-dark .stream-item__addon {
   color: rgba(245, 245, 247, 0.5);
 }
 
-/* 详情横版预览画廊：完整显示不裁切 */
+/* 详情横版预览画廊：单行横向滚动，完整显示不裁切 */
 .maker-previews {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 0 0 2px;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.maker-previews::-webkit-scrollbar {
+  display: none;
 }
 
 .maker-preview {
+  flex: 0 0 auto;
   display: block;
-  width: 100%;
+  width: 150px;
   height: auto;
+  scroll-snap-align: start;
   border-radius: 10px;
 }
 
@@ -524,6 +536,65 @@ html.theme-dark .stream-item__addon {
 
 .maker-movies {
   padding: 2px 0 24px;
+}
+
+/* 片商各列表页统一两列海报墙 */
+.makers-stack .media-wall {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 10px;
+}
+
+/* 片商详情加载骨架：占住演员/标签/图片区域 */
+.maker-detail-skel__avatar,
+.maker-detail-skel__name,
+.maker-detail-skel__chip,
+.maker-detail-skel__preview {
+  display: block;
+  background: linear-gradient(
+    90deg,
+    rgba(120, 120, 128, 0.1) 0%,
+    rgba(120, 120, 128, 0.18) 45%,
+    rgba(120, 120, 128, 0.1) 100%
+  );
+  background-size: 200% 100%;
+  animation: media-skel 1.2s var(--media-ease, ease-in-out) infinite;
+}
+
+.maker-detail-skel__actor {
+  pointer-events: none;
+}
+
+.maker-detail-skel__avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+.maker-detail-skel__name {
+  width: 42px;
+  height: 11px;
+  border-radius: 4px;
+}
+
+.maker-detail-skel__chip {
+  width: 64px;
+  border-radius: 7px;
+}
+
+.maker-detail-skel__preview {
+  width: 150px;
+  height: 94px;
+  border-radius: 10px;
+}
+
+/* 片商骨架图跟随横版影片卡（16:10） */
+.makers-stack .media-poster-skel {
+  width: 188px;
+  aspect-ratio: 16 / 10;
+}
+
+.makers-stack .media-poster-skel--wall {
+  width: 100%;
 }
 
 .maker-desc {

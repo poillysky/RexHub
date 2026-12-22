@@ -1409,8 +1409,8 @@ html[data-standalone='1'] body > .filters-bm__menu {
 
 .p115-paste__textarea {
   resize: none;
-  min-height: 212px;
-  max-height: 212px;
+  min-height: 254px;
+  max-height: 254px;
   padding: 10px 12px;
   border: 0.5px solid var(--hairline);
   border-radius: 10px;

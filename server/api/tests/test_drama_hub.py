@@ -45,7 +45,9 @@ class DramaHubCardsTest(unittest.TestCase):
         self.assertEqual(
             cards[0]["ui"]["shortdrama"]["subtitle"], "desc-hongguo"
         )
-        self.assertTrue(cards[0]["ui"]["shortdrama"]["logo"].endswith("/hongguo.png"))
+        logo = cards[0]["ui"]["shortdrama"]["logo"]
+        self.assertIn("/api/services/drama-hub/media?path=", logo)
+        self.assertTrue(logo.endswith("%2Fbrand%2Fdrama%2Fhongguo.png"))
 
     def test_parse_filters(self):
         params = {

@@ -8,7 +8,6 @@ import { BitmagnetDetailBody } from '@/features/magnet/BitmagnetDetailBody';
 import { MediaDetailBody } from '@/features/media/MediaDetailBody';
 import {
   assistantChatStream,
-  getAiAssistantMeta,
   proxiedCoverUrl,
   type AssistantCard,
   type AssistantStep,
@@ -134,7 +133,6 @@ export function AiSearchChatPanel({ onBack }: { onBack: () => void }) {
   const [liveSteps, setLiveSteps] = useState<AssistantStep[]>([]);
   const [partialCards, setPartialCards] = useState<AssistantCard[]>([]);
   const [preferId, setPreferId] = useState('all');
-  const [suggestChips, setSuggestChips] = useState<string[]>([]);
   const [detail, setDetail] = useState<DetailState>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -152,22 +150,6 @@ export function AiSearchChatPanel({ onBack }: { onBack: () => void }) {
     return () => {
       delete root.dataset.aiChat;
       abortRef.current?.abort();
-    };
-  }, []);
-
-  useEffect(() => {
-    let alive = true;
-    void getAiAssistantMeta()
-      .then((meta) => {
-        if (!alive) return;
-        const chips = (meta?.suggestChips || [])
-          .map((x) => String(x).trim())
-          .filter(Boolean);
-        setSuggestChips(chips.slice(0, 6));
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
     };
   }, []);
 
@@ -299,21 +281,6 @@ export function AiSearchChatPanel({ onBack }: { onBack: () => void }) {
                   <Sparkles size={22} strokeWidth={1.8} />
                 </span>
                 <p className="ai-chat__empty-title">智能搜片助手</p>
-                <p className="ai-chat__empty-sub">影视 · 色花 · bitmagnet · AV · 网盘 · 网络</p>
-                {suggestChips.length > 0 ? (
-                  <div className="ai-chat__empty-chips">
-                    {suggestChips.map((chip) => (
-                      <button
-                        key={chip}
-                        type="button"
-                        className="ai-chat__empty-chip"
-                        onClick={() => void send(chip)}
-                      >
-                        {chip}
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
               </div>
             ) : null}
 

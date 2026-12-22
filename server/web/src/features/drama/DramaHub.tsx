@@ -19,6 +19,9 @@ function SiteCard({
 }) {
   const ui = site.ui?.shortdrama;
   const accent = ui?.accent;
+  const logoSrc = ui?.logo || '';
+  const [failedLogo, setFailedLogo] = useState('');
+  const showLogo = Boolean(logoSrc) && failedLogo !== logoSrc;
   const cardStyle = accent
     ? ({ '--site-accent': accent } as CSSProperties)
     : undefined;
@@ -31,10 +34,10 @@ function SiteCard({
     >
       <span
         className={`drama-site-card__logo${
-          ui?.logo ? ' is-logo-image' : index === 0 ? ' is-hot' : ''
+          showLogo ? ' is-logo-image' : index === 0 ? ' is-hot' : ''
         }`}
         style={
-          accent && !ui?.logo
+          accent && !showLogo
             ? {
                 background: `linear-gradient(135deg, ${accent}, color-mix(in srgb, ${accent} 55%, #fff))`,
                 boxShadow: `0 6px 16px color-mix(in srgb, ${accent} 30%, transparent)`,
@@ -43,11 +46,12 @@ function SiteCard({
         }
         aria-hidden
       >
-        {ui?.logo ? (
+        {showLogo ? (
           <SoftImg
             className="drama-site-card__logo-img"
-            src={ui.logo}
+            src={logoSrc}
             loading="lazy"
+            onError={() => setFailedLogo(logoSrc)}
           />
         ) : ui?.icon ? (
           <span

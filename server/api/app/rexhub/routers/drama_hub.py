@@ -45,8 +45,6 @@ UPSTREAM_STREAM_HEADERS = (
 _EPISODE_TOTAL_RE = re.compile(r"(?:全|共|更新至|更新)\s*(\d+)\s*集")
 _URI_ATTR_RE = re.compile(r'(URI=")([^"]+)(")')
 
-# 品牌图标放在 RexHub 本地（web/public/brand/drama/<id>.png），由短剧路由统一鉴权输出
-BRAND_ICONS = {"baidu", "hema", "hongguo", "weiguan", "huangdou", "huangguoai", "yeguo"}
 # 首页片源卡片置顶顺序（未列出的源按 drama-hub 返回顺序排在后面）
 SITE_PIN_ORDER = ("hongguo", "huangguoai")
 
@@ -192,8 +190,14 @@ def site_cards(row: dict) -> list[dict]:
             continue
         desc = str(source.get("description") or source.get("content") or "").strip()
         shortdrama_ui: dict[str, str] = {"subtitle": desc}
-        if site in BRAND_ICONS:
-            shortdrama_ui["logo"] = f"/api/shortdrama/brand/{site}.png"
+        service_id = str(row.get("id") or "").strip()
+        if service_id:
+            # 图标直接取 drama-hub 服务里的 web/brand/drama/<site>.png，经 RexHub 鉴权代理
+            logo_path = urllib.parse.quote(f"/brand/drama/{site}.png", safe="")
+            shortdrama_ui["logo"] = (
+                f"/api/services/{urllib.parse.quote(service_id, safe='')}/media"
+                f"?path={logo_path}"
+            )
         cards.append(
             {
                 "id": site,
