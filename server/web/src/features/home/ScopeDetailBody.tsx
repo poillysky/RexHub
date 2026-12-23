@@ -28,7 +28,7 @@ export function ScopeDetailBody({
   source,
 }: {
   item: ScopeSearchItem;
-  /** 转存目录：电影 → movie，电视剧 → tv，片商 → maker */
+  /** 转存目录：影视 → media，片商 → maker */
   source: P115SaveSource;
 }) {
   const [msg, setMsg] = useState('');
@@ -102,33 +102,29 @@ export function ScopeDetailBody({
             {rows.length === 0 ? (
               <p className="detail-stub-hint">暂无下载链接</p>
             ) : (
-              <ul className="bm-card__links">
+              <div className="detail-link-list">
                 {rows.map((row, index) => (
-                  <li key={`${row.url}-${index}`} className="bm-card__link-row">
-                    <span className="bm-card__link-idx" aria-hidden>
-                      {String(index + 1).padStart(2, '0')}.
+                  <div
+                    key={`${row.url}-${index}`}
+                    className="detail-link-row"
+                  >
+                    {rows.length > 1 ? (
+                      <span className="detail-link-row__idx">{index + 1}</span>
+                    ) : null}
+                    <span className="detail-link-row__url allow-select">
+                      {row.url}
                     </span>
-                    <div className="bm-card__link-main">
-                      <span className="bm-card__link-code allow-select">
-                        {row.url}
-                      </span>
-                      {row.password ? (
-                        <span className="bm-card__link-note">
-                          提取码 {row.password}
-                        </span>
-                      ) : null}
-                      <button
-                        type="button"
-                        className="bm-card__link-copy"
-                        aria-label={`复制链接 ${index + 1}`}
-                        onClick={() => void onCopy(row.url, '已复制')}
-                      >
-                        复制代码
-                      </button>
-                    </div>
-                  </li>
+                    <button
+                      type="button"
+                      className="detail-link-row__copy"
+                      aria-label={`复制链接 ${index + 1}`}
+                      onClick={() => void onCopy(row.url, '已复制')}
+                    >
+                      <Copy size={13} strokeWidth={2.25} aria-hidden />
+                    </button>
+                  </div>
                 ))}
-              </ul>
+              </div>
             )}
           </div>
         </section>

@@ -27,8 +27,6 @@ import {
   type P115ExtractItem,
   type P115ExtractStatus,
   type P115FolderItem,
-  type P115MakerKind,
-  type P115MakerTargets,
   type P115QrStart,
   type P115QrApp,
   type P115SaveSource,
@@ -47,7 +45,6 @@ import { useAuth } from '@/providers/AuthProvider';
 
 import {
   emptyTargets,
-  normalizeMakerTargets,
   normalizeTargets,
   formatQuota,
   taskFilterOf,
@@ -79,16 +76,7 @@ export function useP115Panel() {
   const [cookie, setCookie] = useState('');
   const [showCookieEdit, setShowCookieEdit] = useState(() => !cached?.configured);
   const [targets, setTargets] = useState<Record<P115SaveSource, P115TargetFolder>>(
-    () =>
-      cached?.targets
-        ? normalizeTargets({ targets: cached.targets })
-        : emptyTargets(),
-  );
-  const [makerKinds, setMakerKinds] = useState<P115MakerKind[]>(
-    () => cached?.makerKinds ?? [],
-  );
-  const [makerTargets, setMakerTargets] = useState<P115MakerTargets>(
-    () => cached?.makerTargets ?? {},
+    () => cached?.targets ?? emptyTargets(),
   );
   const [browseSource, setBrowseSource] = useState<BrowseTarget>('search');
   const [quota, setQuota] = useState<number | null>(() => cached?.quota ?? null);
@@ -204,15 +192,9 @@ export function useP115Panel() {
     const nextConfigured = Boolean(data.configured);
     const nextHint = data.cookieHint || '';
     const nextTargets = normalizeTargets(data);
-    const nextMakerKinds = Array.isArray(data.makerKinds)
-      ? data.makerKinds
-      : makerKinds;
-    const nextMakerTargets = normalizeMakerTargets(data, nextMakerKinds);
     setConfigured(nextConfigured);
     setHint(nextHint);
     setTargets(nextTargets);
-    setMakerKinds(nextMakerKinds);
-    setMakerTargets(nextMakerTargets);
     setCookie('');
     setShowCookieEdit(!nextConfigured);
     applyQuotaInfo(data);
@@ -229,8 +211,6 @@ export function useP115Panel() {
         authError: '',
         hint: nextHint,
         targets: nextTargets,
-        makerTargets: nextMakerTargets,
-        makerKinds: nextMakerKinds,
         tab: 'overview',
         quota: null,
         quotaTotal: null,
@@ -246,13 +226,7 @@ export function useP115Panel() {
       return;
     }
     if (opts?.forceOverview) setTab('overview');
-    cacheFromP115Config(
-      data,
-      nextTargets,
-      nextMakerTargets,
-      nextMakerKinds,
-      getP115PanelCache(),
-    );
+    cacheFromP115Config(data, nextTargets, getP115PanelCache());
   }
 
   /** Cookie 无效 / 已失效：退回登录入口，不进入工作台 */
@@ -565,20 +539,6 @@ export function useP115Panel() {
       void onSaveExtract(patch);
       return;
     }
-    if (browseSource.startsWith('kind:')) {
-      const kindId = browseSource.slice('kind:'.length);
-      const nextMakerTargets = {
-        ...makerTargets,
-        [kindId]: { folderCid: item.cid, folderName: item.name },
-      };
-      setShowBrowser(false);
-      void onSave({
-        targets,
-        makerTargets: nextMakerTargets,
-        cookie: undefined,
-      });
-      return;
-    }
     const nextTargets = {
       ...targets,
       [browseSource]: {
@@ -625,18 +585,13 @@ export function useP115Panel() {
   }
 
   async function onSave(
-    patch?: {
-      cookie?: string;
-      targets?: Record<P115SaveSource, P115TargetFolder>;
-      makerTargets?: P115MakerTargets;
-    },
+    patch?: { cookie?: string; targets?: Record<P115SaveSource, P115TargetFolder> },
   ) {
     await run('保存失败', async () => {
       const hasCookie = patch ? 'cookie' in patch : false;
       const next = await putP115({
         cookie: hasCookie ? patch?.cookie : cookie.trim() || undefined,
         targets: patch?.targets ?? targets,
-        makerTargets: patch?.makerTargets ?? makerTargets,
         validate: true,
       });
       applyConfig(next);
@@ -886,8 +841,6 @@ export function useP115Panel() {
     showCookieEdit,
     setShowCookieEdit,
     targets,
-    makerTargets,
-    makerKinds,
     browseSource,
     quota,
     quotaTotal,

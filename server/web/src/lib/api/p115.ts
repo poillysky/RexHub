@@ -6,12 +6,14 @@
 import { apiFetch, parseError } from './client';
 import type { Envelope } from './client';
 
-/** 115 转存入口：搜索 / 电影 / 电视剧 / 片商 / 影视兜底 */
-export type P115SaveSource = 'search' | 'movie' | 'tv' | 'maker' | 'media';
+/** 115 转存入口：搜索 / 影视 / 片商 */
+export type P115SaveSource = 'search' | 'media' | 'maker';
 
 /** 旧版配置里的入口键（读旧数据时兼容映射） */
 export type P115LegacySaveSource =
   | 'warehouse'
+  | 'movie'
+  | 'tv'
   | 'makers'
   | 'japan_censored'
   | 'japan_uncensored'
@@ -25,17 +27,6 @@ export type P115TargetFolder = {
   folderName: string;
 };
 
-/** 片商分类目录：六区 id（japan_censored / ...）→ 115 目录 */
-export type P115MakerTargets = Record<string, P115TargetFolder>;
-
-/** 六区清单（分类 / 类型），由服务端 maps/regions 下发 */
-export type P115MakerKind = {
-  id: string;
-  category: string;
-  type: string;
-  label: string;
-};
-
 export type P115Config = {
   folderCid: string;
   folderName: string;
@@ -43,8 +34,6 @@ export type P115Config = {
   targets?: Partial<
     Record<P115SaveSource | P115LegacySaveSource, P115TargetFolder>
   >;
-  makerTargets?: P115MakerTargets;
-  makerKinds?: P115MakerKind[];
   hasCookie: boolean;
   cookieHint: string;
   configured?: boolean;
@@ -94,7 +83,6 @@ export async function putP115(body: {
   targets?: Partial<
     Record<P115SaveSource | P115LegacySaveSource, P115TargetFolder>
   >;
-  makerTargets?: P115MakerTargets;
   validate?: boolean;
 }): Promise<P115Config & { message?: string }> {
   const search = body.targets?.search;
@@ -106,7 +94,6 @@ export async function putP115(body: {
       folderName: body.folderName ?? search?.folderName ?? '',
       label: body.label ?? '',
       targets: body.targets,
-      makerTargets: body.makerTargets,
       validate: body.validate ?? true,
     }),
   });

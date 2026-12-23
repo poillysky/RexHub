@@ -112,9 +112,9 @@ export function HomeResultsBody({ h, scrollBodyRef, sentinelRef }: Props) {
       ) : (
         <>
           <div className="bm-result-list">
-            {h.items.map((item, index) => (
+            {h.items.map((item) => (
               <ResourceCard
-                key={`${item.hash}-${item.source_url || ''}-${index}`}
+                key={item.hash}
                 item={item}
                 keywords={h.resultKeywords}
                 cropRegion={h.searchRegion || undefined}

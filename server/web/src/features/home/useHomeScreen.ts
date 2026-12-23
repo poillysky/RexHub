@@ -202,7 +202,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   /** 打开板块：压一层历史，浏览器返回 / 页内返回都走 history.back() */
   const openBoards = useCallback(() => {
     try {
-      navPush('#boards');
+      window.history.pushState({ boardsHub: true }, '', '#boards');
     } catch {
       /* ignore */
     }
@@ -223,29 +223,12 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
       setSearchScope('movie');
       setSearchSource('all');
       setResultSaveSource('search');
-      // 叠加层（板块 / 转存 / AI 对话）一并收起，点导航栏回到主页面
-      setBoardsOpen(false);
-      setPasteOpen(false);
-      setChatOpen(false);
     });
     const hasDetail = Boolean(
       new URLSearchParams(window.location.search).get('detail'),
     );
     if (hasDetail && navDepth() > 0) skipPopSearch.current = true;
     closeDetail();
-    // 清掉 #boards 等叠加层 hash，避免地址栏残留再次进入子页
-    try {
-      const url = new URL(window.location.href);
-      if (url.hash) {
-        window.history.replaceState(
-          window.history.state,
-          '',
-          `${url.pathname}${url.search}`,
-        );
-      }
-    } catch {
-      /* ignore */
-    }
     try {
       clearSaveSource();
     } catch {
@@ -306,7 +289,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
           '',
           `${window.location.pathname}${window.location.search}`,
         );
-        navPush('#boards');
+        window.history.pushState({ boardsEntry: true }, '', '#boards');
         setBoardsOpen(true);
       }
       queueMicrotask(() => {
@@ -442,8 +425,8 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         setSearchRegion(region?.trim() || null);
         // 旧来源值：bitmagnet 归入「影视」，其余归入「片商」
         setSearchScope(srcRaw === 'sehua' ? 'maker' : 'movie');
-        // 影视/片商详情跳转进来的搜索继承对应目录（影视已按 mediaType 写入 movie / tv）
-        setResultSaveSource(srcRaw === 'sehua' ? 'maker' : resolveP115SaveSource());
+        // 影视/片商详情跳转进来的搜索继承对应目录
+        setResultSaveSource(srcRaw === 'sehua' ? 'maker' : 'media');
         setSearchSource('all');
         closeDetail();
         setMode('results');
@@ -481,15 +464,15 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
 
   /**
    * 搜索页进入详情的 115 转存目录：
-   * - 关键词搜索按当前搜索范围：影视条目 → movie / tv（继承自影视详情），片商 → maker
-   * - 最新浏览 / 深链详情按内容来源：色花堂（片商）→ maker，磁力 → movie（无上下文时兜底电影）
+   * - 关键词搜索按当前搜索范围：影视 → media，片商 → maker
+   * - 最新浏览 / 深链详情按内容来源：色花堂（片商）→ maker，磁力（影视）→ media
    * 显式传入，避免 session 残留导致影视 / 片商窜台。
    */
   const detailSaveSource: P115SaveSource = isKeywordSearch
     ? resultSaveSource
     : detailSource === 'sehua'
       ? 'maker'
-      : 'movie';
+      : 'media';
 
   // 色花堂：仅「最新」浏览使用无限流；关键词搜索统一走范围聚合接口
   const sehuaActive = mode === 'results' && browsing;

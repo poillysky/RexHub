@@ -23,16 +23,13 @@ type ItemPick = Pick<
   | 'name'
   | 'title'
   | 'link_kind'
-> & {
-  board_fid?: string | null;
-};
+>;
 
 export function P115SaveButton({
   item,
   compact = false,
   onToast,
   source,
-  kindHint,
   urls: urlsOverride,
   className,
 }: {
@@ -41,8 +38,6 @@ export function P115SaveButton({
   onToast?: (msg: string) => void;
   /** 覆盖入口目录；默认读影视/片商跳转上下文 */
   source?: P115SaveSource;
-  /** 分类提示（片商页面分类：有码/无码/欧美/FC2 等） */
-  kindHint?: string;
   /** 覆盖可转存链接（聚合搜索卡片这类非 ResourceItem 数据） */
   urls?: string[];
   /** 覆盖按钮样式 */
@@ -69,8 +64,6 @@ export function P115SaveButton({
         password,
         titleHint,
         source: saveSource,
-        kindHint,
-        boardFid: item.board_fid || undefined,
       });
       if (!result.ok) {
         onToast?.(result.message);

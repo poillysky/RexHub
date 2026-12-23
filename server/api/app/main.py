@@ -50,7 +50,6 @@ import app.auth.store as auth_store
 import app.rexhub as rexhub_pkg
 from app.mcp_api.server import mcp as rexhub_mcp
 from app.mcp_api.server import mcp_http_app
-from app.mcp_api.guide_routes import router as mcp_guide_router
 from app.rexhub.routes import include_rexhub
 
 logging.basicConfig(level=logging.INFO)
@@ -228,9 +227,6 @@ app.include_router(_bitmagnet_db_router, prefix="/api")
 
 # RexHub 原生能力（原 RexHub/server 迁入）：/api/*、/plugins
 include_rexhub(app)
-
-# 设置页 MCP 工具指南（/api/mcp/guide），必须先于 /api 的 MCP mount 注册
-app.include_router(mcp_guide_router)
 
 # 原生 MCP 服务：/api/mcp（Streamable HTTP，Bearer 鉴权；只读资源检索）
 app.mount("/api", mcp_http_app)

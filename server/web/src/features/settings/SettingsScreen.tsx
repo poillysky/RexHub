@@ -72,7 +72,7 @@ const SECTIONS: Section[] = [
     items: [
       {
         id: 'users',
-        title: '权限管理',
+        title: '用户管理',
         desc: '账号、密码与权限',
         Icon: UserRound,
         accent: 'blue',

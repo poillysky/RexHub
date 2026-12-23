@@ -35,8 +35,7 @@ import app.p115.share as p115_share_svc
 from app.core.envelope import Envelope
 from app.rexhub import pan115, progress_store
 from app.rexhub.auth_guard import require_session
-from app.rexhub.pan_targets import _normalize_source, _resolve_p115_folder
-from app.p115.classify import classify_maker_kind
+from app.rexhub.pan_targets import _resolve_p115_folder
 
 router = APIRouter(prefix="/api/pan", tags=["pan"])
 
@@ -71,8 +70,6 @@ class P115OfflineBody(BaseModel):
     password: str | None = None
     region: str | None = None
     title_hint: str | None = Field(default=None, alias="titleHint")
-    kind_hint: str | None = Field(default=None, alias="kindHint")
-    board_fid: str | None = Field(default=None, alias="boardFid")
 
     model_config = {"populate_by_name": True}
 
@@ -83,28 +80,8 @@ class P115ShareBody(BaseModel):
     source: str | None = None
     password: str | None = None
     region: str | None = None
-    title_hint: str | None = Field(default=None, alias="titleHint")
-    kind_hint: str | None = Field(default=None, alias="kindHint")
-    board_fid: str | None = Field(default=None, alias="boardFid")
 
     model_config = {"populate_by_name": True}
-
-
-def _maker_kind_for_save(
-    body: P115OfflineBody | P115ShareBody,
-    urls: list[str],
-    title_hint: str | None = None,
-) -> str | None:
-    """片商入口：按提示 / 板块 / 文件名解析六区，用于分类目录落盘。"""
-    if _normalize_source(body.source, body.region) != "maker":
-        return None
-    return classify_maker_kind(
-        title_hint or "",
-        urls=urls,
-        kind_hint=body.kind_hint,
-        region_hint=body.region,
-        board_fid=body.board_fid,
-    )
 
 
 class FolderBody(BaseModel):
@@ -373,15 +350,12 @@ def post_p115_offline(
         if not urls:
             raise HTTPException(status_code=400, detail="没有可转存的磁力/ED2K 链接")
 
-        # 四类入口（搜索 / 电影 / 电视剧 / 片商）都直存各自目标目录；
-        # 片商再按六区（分类 / 类型）细分到已配置的分类目录
-        maker_kind = _maker_kind_for_save(body, urls, body.title_hint)
+        # 三类入口（搜索 / 影视 / 片商）都直存各自目标目录
         dest_cid, dest_name = _resolve_p115_folder(
             prev,
             source=body.source,
             folder_cid=body.folder_cid,
             region=body.region,
-            maker_kind=maker_kind,
         )
 
         password = (body.password or "").strip()
@@ -430,7 +404,6 @@ def post_p115_offline(
                 "destCid": dest_cid,
                 "destName": dest_name,
                 "renameScheduled": rename_scheduled,
-                "makerKind": maker_kind,
             },
         )
     except HTTPException:
@@ -465,13 +438,11 @@ def post_p115_share(
         if not urls:
             raise HTTPException(status_code=400, detail="没有可转存的 115 分享链接")
 
-        maker_kind = _maker_kind_for_save(body, urls, body.title_hint)
         dest_cid, dest_name = _resolve_p115_folder(
             prev,
             source=body.source,
             folder_cid=body.folder_cid,
             region=body.region,
-            maker_kind=maker_kind,
         )
 
         result = p115_share_svc.receive_115_shares(
@@ -491,7 +462,6 @@ def post_p115_share(
             extra={
                 "destCid": dest_cid,
                 "destName": dest_name,
-                "makerKind": maker_kind,
             },
         )
     except HTTPException:

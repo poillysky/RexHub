@@ -23,7 +23,6 @@ export function AppPush({
   scrollKey,
   scrollMode = 'restore',
   scrollPin = 'follow',
-  restoreOnBackOnly = false,
 }: {
   title: string;
   onBack: () => void;
@@ -44,8 +43,6 @@ export function AppPush({
    * once：仅进场钉一次，适合日志等会异步灌数据的页
    */
   scrollPin?: 'follow' | 'once';
-  /** 仅返回（后退）时恢复滚动记忆；正常进入一律置顶 */
-  restoreOnBackOnly?: boolean;
 }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -126,13 +123,6 @@ export function AppPush({
 
     if (!restoreScrollOnBack) return;
 
-    // 正常进入（前进）不沿用上次滚动位置，只有返回时才恢复
-    if (restoreOnBackOnly && !backEnter) {
-      clearScrollPosition(memoryKey);
-      el.scrollTop = 0;
-      return;
-    }
-
     restoreScrollPosition(el, memoryKey);
 
     let alive = true;
@@ -176,7 +166,7 @@ export function AppPush({
       ro?.disconnect();
       if (el.scrollTop > 0) saveScrollPosition(memoryKey, el.scrollTop);
     };
-  }, [memoryKey, restoreScrollOnBack, pinTop, pinOnce, restoreOnBackOnly, backEnter]);
+  }, [memoryKey, restoreScrollOnBack, pinTop, pinOnce]);
 
   return (
     <div

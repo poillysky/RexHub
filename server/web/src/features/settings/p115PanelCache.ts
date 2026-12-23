@@ -2,8 +2,6 @@
 
 import type {
   P115Config,
-  P115MakerKind,
-  P115MakerTargets,
   P115TargetFolder,
   P115Task,
   P115SaveSource,
@@ -19,10 +17,6 @@ export type P115PanelSnapshot = {
   authError: string;
   hint: string;
   targets: Record<P115SaveSource, P115TargetFolder>;
-  /** 片商分类目录（六区 id → 目录） */
-  makerTargets: P115MakerTargets;
-  /** 六区清单（分类 / 类型） */
-  makerKinds: P115MakerKind[];
   tab: P115PanelTab;
   quota: number | null;
   quotaTotal: number | null;
@@ -68,8 +62,6 @@ export function clearP115PanelCache(): void {
 export function cacheFromP115Config(
   data: P115Config,
   targets: Record<P115SaveSource, P115TargetFolder>,
-  makerTargets: P115MakerTargets,
-  makerKinds: P115MakerKind[],
   prev?: P115PanelSnapshot | null,
 ): void {
   setP115PanelCache({
@@ -78,8 +70,6 @@ export function cacheFromP115Config(
     authError: prev?.authError ?? '',
     hint: data.cookieHint || '',
     targets,
-    makerTargets,
-    makerKinds,
     tab: prev?.tab && data.configured ? prev.tab : 'overview',
     quota: data.quota ?? prev?.quota ?? null,
     quotaTotal: data.quotaTotal ?? prev?.quotaTotal ?? null,

@@ -13,9 +13,9 @@ import {
 import { unlockPinnedPage, pinDocumentScroll } from '@/lib/iosKeyboard';
 import {
   initNavDepth,
-  makeHref,
   NAV_EVENT,
   navPush,
+  rememberedTabUrl,
   tabFromHash,
 } from './nav/urlNav';
 
@@ -112,13 +112,15 @@ export function TabProvider({ children }: { children: ReactNode }) {
 
       prepareTabSwitch();
 
-      // 点击导航栏按钮默认回到对应主页面：通知子页回到 Hub
-      setTabReselect((n) => n + 1);
-      if (tab === activeTabRef.current) return;
+      // 再次点当前 Tab → 通知子页回到 Hub（iOS 习惯）
+      if (tab === activeTabRef.current) {
+        setTabReselect((n) => n + 1);
+        return;
+      }
 
       // 压一层历史：系统返回可以回到上一个浏览页面；
       // navPush 会触发 NAV_EVENT，activeTab 随地址栏更新。
-      navPush(tab === '/' ? '/' : makeHref(tab));
+      navPush(rememberedTabUrl(tab));
     },
     [prepareTabSwitch],
   );

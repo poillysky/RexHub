@@ -96,12 +96,10 @@ function CardLinksBody({
   links,
   kind,
   onOpen,
-  onCopy,
 }: {
   links: string[];
   kind: ReturnType<typeof normalizeLinkKind>;
   onOpen: () => void;
-  onCopy: (link: string) => void;
 }) {
   const shown = links.slice(0, SEARCH_DISPLAY_FILES_MAX);
   const hidden = Math.max(0, links.length - shown.length);
@@ -126,30 +124,27 @@ function CardLinksBody({
               key={`${link}-${index}`}
               className={`bm-card__link-row bm-card__link-row--${row.kind}`}
             >
-              <span className="bm-card__link-idx" aria-hidden>
-                {String(index + 1).padStart(2, '0')}.
-              </span>
-              <div className="bm-card__link-main">
-                <button
-                  type="button"
-                  className="bm-card__link-code allow-select"
-                  onClick={onOpen}
-                  title={link}
-                >
-                  {link}
-                </button>
-                <button
-                  type="button"
-                  className="bm-card__link-copy"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    onCopy(link);
-                  }}
-                >
-                  复制代码
-                </button>
-              </div>
+              <button
+                type="button"
+                className="bm-card__link-main"
+                onClick={onOpen}
+                title={link}
+              >
+                <span className="bm-card__link-text">
+                  <span
+                    className={`bm-card__link-primary allow-select${
+                      row.kind === 'magnet' ? ' bm-card__link-primary--uri' : ''
+                    }`}
+                  >
+                    {row.primary}
+                  </span>
+                  {row.secondary ? (
+                    <span className="bm-card__link-secondary allow-select">
+                      {row.secondary}
+                    </span>
+                  ) : null}
+                </span>
+              </button>
             </li>
           );
         })}
@@ -233,11 +228,6 @@ function ResourceCardInner({
     setMsg(ok ? '已复制链接' : '复制失败');
   }
 
-  async function onCopyLinkRow(link: string) {
-    const ok = await copyText(link);
-    setMsg(ok ? '已复制链接' : '复制失败');
-  }
-
   return (
     <article className="bm-card" ref={cardRef}>
       <ContextMenu
@@ -275,7 +265,6 @@ function ResourceCardInner({
         links={links}
         kind={kind}
         onOpen={() => onOpen(view.hash)}
-        onCopy={(link) => void onCopyLinkRow(link)}
       />
       <footer className="bm-card__foot">
         <button

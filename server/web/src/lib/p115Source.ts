@@ -13,10 +13,8 @@ export const P115_SAVE_SOURCE_KEY = 'nextweb:p115-save-source';
 /** 保存来源 → 中文名（转存落点展示用） */
 export const P115_SOURCE_LABEL: Record<P115SaveSource, string> = {
   search: '搜索',
-  movie: '电影',
-  tv: '电视剧',
-  maker: '片商',
   media: '影视',
+  maker: '片商',
 };
 
 const MAKER_LEGACY = new Set([
@@ -30,14 +28,11 @@ const MAKER_LEGACY = new Set([
   'western',
 ]);
 
-/** 旧 session 值（warehouse / media / 片商六区）统一收敛到四类 */
+/** 旧 session 值（warehouse / movie / tv / 片商六区）统一收敛到三类 */
 function normalizeRaw(raw: string | null): P115SaveSource | null {
   if (!raw) return null;
   if (raw === 'warehouse' || raw === 'search') return 'search';
-  if (raw === 'movie') return 'movie';
-  if (raw === 'tv') return 'tv';
-  // 旧版「影视」目录已拆分为电影 / 电视剧，旧值走影视兜底目录
-  if (raw === 'media') return 'media';
+  if (raw === 'movie' || raw === 'tv' || raw === 'media') return 'media';
   if (raw === 'maker' || MAKER_LEGACY.has(raw)) return 'maker';
   return null;
 }
