@@ -22,7 +22,7 @@ from app.search.scope_routes import run_scope_search
 MCP_MAX_PAGE_SIZE = 20
 
 INSTRUCTIONS = """RexHub 资源检索 MCP（只读）。工具按需加载：仅在用户明确要搜索/查找资源时加载所需工具，平时不要加载。
-首选 search_scope：movie（Bitmagnet+CloudSaver）/ maker（AVDB+Bitmagnet+色花堂）；细节按需用 sehuatang_*/bitmagnet_*/cloudsaver_*/media_*/av_*/web_search。
+首选 search_scope：movie（Bitmagnet+CloudSaver+P2P Search）/ maker（AVDB+Bitmagnet+色花堂+P2P Search）；细节按需用 sehuatang_*/bitmagnet_*/cloudsaver_*/media_*/av_*/web_search。
 按演员/片商/类型/年份等结构化筛选：av_search 取 ID → av_tags / av_browse / av_maker_works / av_actor_works / av_entity / av_list_detail；榜单与最新用 av_rank / av_latest；影视按类型发现用 media_discover；色花堂板块清单用 sehuatang_boards。
 本服务不能写入 115；写入用 115master MCP。不要编造链接/大小，ok:false 时如实转述 error。"""
 
@@ -58,8 +58,8 @@ async def _run_sync(fn, /, *args, **kwargs):
 @mcp.tool(
     name="search_scope",
     description=(
-        "【首选】RexHub 多源聚合搜索。scope='movie' 搜影视（Bitmagnet+CloudSaver），"
-        "scope='maker' 搜番号/片商/女优相关资源（AVDB+Bitmagnet+色花堂）。"
+        "【首选】RexHub 多源聚合搜索。scope='movie' 搜影视（Bitmagnet+CloudSaver+P2P Search），"
+        "scope='maker' 搜番号/片商/女优相关资源（AVDB+Bitmagnet+色花堂+P2P Search）。"
         "返回 items（含 title/sizeLabel/source/magnet/ed2k/links/hash/detailKind/detailId）、"
         "sourceErrors、hasMore。keyword 为必填关键词；page 从 1 开始；page_size 1-20。"
     ),

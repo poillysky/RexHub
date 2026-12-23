@@ -519,8 +519,10 @@ def _p2psearch_items(
             ed2k=ed2k or None,
             info_hash=info_hash,
         )
+        # P2P Search 上游不返回发布时间，时间筛选无法判断时效：
+        # 跳过时间过滤（仍应用容量过滤），避免选任意时间筛选项时该源结果全部被静默过滤
         if not _passes_filters(
-            item, filter_time=filter_time, filter_size=filter_size
+            item, filter_time="all", filter_size=filter_size
         ):
             continue
         out.append(item)

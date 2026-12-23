@@ -56,7 +56,7 @@ RexHub 是「一套自托管后端 + 两个客户端」的媒体/资源聚合系
 ### 2.1 技术栈与运行形态
 
 - FastAPI + Pydantic v2 + Uvicorn；同步/异步路由、SSE、NDJSON 混用。
-- 依赖：`psycopg`、`httpx[socks]`、`curl_cffi`、`bcrypt`、`p115client`、`py7zr/rarfile`、`quickjs/esprima`、`jieba`。
+- 依赖：`psycopg`、`httpx[socks]`、`bcrypt`、`p115client`、`py7zr/rarfile`、`quickjs/esprima`、`jieba`。
 - 开发：`dev_server.py` 以 watchfiles 硬重启，监听 `0.0.0.0:8020`。
 - 生产：Docker 内 Supervisor 同时拉起 Next.js 与绑定 `127.0.0.1:8020` 的 Uvicorn。
 
@@ -64,19 +64,16 @@ RexHub 是「一套自托管后端 + 两个客户端」的媒体/资源聚合系
 
 ### 2.2 部署拓扑（重要）
 
-`docker-compose.yml` 里实际有**两个 API 实例**：
+单容器单 API 实例（v1.0.9 起已移除 `scrape-worker` / `APP_ROLE` 角色拆分）：
 
-| 容器 | 角色 | 端口 | 说明 |
-|---|---|---|---|
-| `app` | UI | 3020 | Supervisor 跑 Next + Uvicorn(127.0.0.1:8020) |
-| `scrape-worker` | Worker | 8020 内网 | 同样跑 `app.main:app` |
-| `postgres` | pgvector | 5439 | 资源库与 Bitmagnet 数据库 |
+| 容器 | 端口 | 说明 |
+|---|---|---|
+| `app` | 3020 | Supervisor 跑 Next + Uvicorn(127.0.0.1:8020) |
+| `postgres` | 5439 | 资源库与 Bitmagnet 数据库 |
 
-两者挂载同一个 `/app/data`，使用同一个 `app.main:app` 与同一个 lifespan。`APP_ROLE` 只选择 Supervisor 配置，Python 启动逻辑不分角色。
+API、后台任务与写状态全部在同一个 `app` 实例内完成，挂载 `/app/data`（SQLite 元库与 JSON 状态）。
 
 证据：[docker-compose.yml](file:///Volumes/vol1T/project/RexHub/server/docker-compose.yml#L83-L155)、[main.py](file:///Volumes/vol1T/project/RexHub/server/api/app/main.py#L57-L80)。
-
-**这是本项目最重要的架构前提，也是多数缺陷的根源。**
 
 ### 2.3 启动生命周期
 
@@ -121,8 +118,7 @@ RexHub 是「一套自托管后端 + 两个客户端」的媒体/资源聚合系
 - 短剧已接入独立 drama-hub 聚合服务：`services.json` 中 `source_kind=shortdrama`、`protocol=drama-hub`、`api_base=http://127.0.0.1:8787`。适配层 [drama_hub.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/routers/drama_hub.py) 把 `/api/sources` 的每个源展开为站点并按 `tier` 分常规（serious）/ 私密（private），榜单 / 分类 / 筛选 / 搜索 / 详情 / 播放逐项映射到 drama-hub 协议；播放走 RexHub 流代理，m3u8 清单里的分片地址重写为 RexHub 自身代理地址。
 - 其他短剧路由仍按 `source_kind` 读取记录，端点缺省时用 `DEFAULT_ENDPOINTS` + `CAPABILITY_ALIASES`（如 `shortdrama.ranks` 回退 `video.ranks`/`ranks`）兜底。
 - 探测按有无 `host+port` 分流：NAS 服务走 socket，内容源走 HTTP HEAD。
-- 出站调度统一管理全局/每 host 并发、请求间距、429/503 退避、取消令牌。
-- 拉页阶梯：`curl_cffi` → `httpx` → FlareSolverr；流代理逐跳解析 DNS 并拒绝内网/回环地址。
+- 出站 HTTP 使用全局共享 `httpx` 连接池（`app.core.http_pool`）；FlareSolverr 仅作兜底；流代理逐跳解析 DNS 并拒绝内网/回环地址。
 
 ### 2.7 后端测试与可观测性
 
@@ -253,20 +249,18 @@ RexHub 是「一套自托管后端 + 两个客户端」的媒体/资源聚合系
 
 ### P0：会直接造成数据或安全问题的结构性问题
 
-#### 1. 双 API 实例 vs 单进程设计
+#### 1. 双 API 实例 vs 单进程设计（✅ 已收敛为单 API 实例）
 
-部署上确实有两个 API 容器，但以下机制仍按单进程假设实现：
+v1.0.9 已移除 `scrape-worker` 容器与 `APP_ROLE` 配置，部署回到单容器单 API 实例，此前按单进程假设实现的限流缓存、JSON 状态、FlareSolverr session 监控等不再存在多实例互相覆盖/互回收的问题。
 
 | 机制 | 单进程假设 | 位置 |
 |---|---|---|
 | 插件 autostart / watchdog / PID 文件 | 两个实例都启动全部插件；`stop_all()` 会遍历所有 PID 文件并停止非本实例进程 | ✅ 插件框架已删除，机制随之消失 |
 | 动态端口分配 | 先临时 bind 取端口再关闭，存在竞争窗口 | ✅ 随插件框架删除，已无动态端口 |
-| JSON 状态（服务/115/进度/外观/网络） | 进程内无锁、写临时文件后 `replace`，多实例读改写仍可能互相覆盖 | [services_store.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/services_store.py#L48-L67) |
-| 设置缓存/限流 | 进程内 TTL 与滑动窗口，多副本可绕过 | [rate_limit.py](file:///Volumes/vol1T/project/RexHub/server/api/app/core/rate_limit.py#L1-L43) |
+| JSON 状态（服务/115/进度/外观/网络） | 进程内无锁、写临时文件后 `replace`，多实例读改写仍可能互相覆盖 | ✅ 单 API 实例，已无并发写实例 |
+| 设置缓存/限流 | 进程内 TTL 与滑动窗口，多副本可绕过 | ✅ 单 API 实例，已无多副本问题 |
 | 备份/恢复 | `_OP_LOCK` 曾是纯进程内；导出多表各自连接，无统一快照；恢复 `TRUNCATE CASCADE` | 🟡 已补 `fcntl` 跨进程文件锁；多表快照与恢复方式未改 |
-| FlareSolverr | 每个实例只认自己的 session，monitor 会把对方的 session 当 orphan | [monitor.py](file:///Volumes/vol1T/project/RexHub/server/api/app/core/outbound_http/monitor.py#L18-L109) |
-
-**判断**：插件生命周期带来的双实例冲突已随插件删除消失，但双 API 实例的结构问题仍在。要么明确「只有一个 API 实例负责写状态/后台任务」，要么把限流、缓存失效、任务状态、锁外移到 Redis/PG，并给 JSON 状态加跨进程文件锁或迁库。仅靠 `APP_ROLE` 选择 Supervisor 配置不够，因为 Python 启动逻辑没有角色分支。
+| FlareSolverr | 每个实例只认自己的 session，monitor 会把对方的 session 当 orphan | ✅ 单 API 实例，已无互回收 |
 
 #### 2. 插件宿主没有统一鉴权（✅ 已消除）
 
@@ -395,9 +389,7 @@ install 阶段已预缓存 `/`、manifest 与图标；`cachePut` 改为异步并
 
 | 风险 | 说明 |
 |---|---|
-| JSON 状态丢更新 | 取决于两实例写入频率与共享卷语义 |
 | 备份表间不一致 | 在线写入期间导出可能出现跨表时间点不一致（跨进程锁只保证同类操作串行） |
-| FlareSolverr session 互回收 | 取决于两实例是否共用同一 FlareSolverr |
 | 流代理 DNS rebinding | 已逐跳校验 DNS，但 httpx 会再次解析，未固定到已校验 IP |
 | 解压/备份/图标资源压力 | 解压无总量/文件数配额；备份无累计解压上限；图标资源整体读入内存 |
 | `to_thread` 取消 | 异步任务已取消，但线程池中的阻塞 IO 不一定立即停止 |
@@ -411,11 +403,10 @@ install 阶段已预缓存 `/`、manifest 与图标；`cachePut` 改为异步并
 
 ## 7. 建议的处理顺序
 
-**第一步：把部署模型说清楚（不改代码也要先定）**
+**第一步：把部署模型说清楚（✅ 已收敛为单 API 实例）**
 
-1. 明确 API 实例角色：`ui` 只读/转发，`worker` 独占后台任务与写状态；或收敛为单 API 实例。
-2. 在 Python 侧真正按 `APP_ROLE` 分支，禁止非 owner 实例执行备份恢复等写操作。
-3. 若必须多副本：把限流、缓存失效、任务状态、锁迁到 Redis/PG，并给 JSON 状态加跨进程文件锁或迁库。
+1. ✅ v1.0.9 已移除 `scrape-worker` / `APP_ROLE`，部署收敛为单容器单 API 实例。
+2. 若未来必须多副本：把限流、缓存失效、任务状态、锁迁到 Redis/PG，并给 JSON 状态加跨进程文件锁或迁库。
 
 **第二步：收口安全边界**
 

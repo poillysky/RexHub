@@ -338,7 +338,7 @@ export function ResourceDetailBody({
       ? query.error.message
       : '加载失败'
     : '';
-  const item = query.data ? normalizeResourceView(query.data) : null;
+  const item = query.data ?? null;
 
   async function onCopy(text: string, success = '已复制') {
     if (!text?.trim()) {
