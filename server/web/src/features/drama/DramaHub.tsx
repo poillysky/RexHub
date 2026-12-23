@@ -107,7 +107,6 @@ export function DramaHub({ onOpen }: { onOpen: (site: DramaSite) => void }) {
     0,
     tabs.findIndex((tab) => tab.id === effectiveTier),
   );
-  const active = tabs[activeIndex];
 
   return (
     <section className="drama-hub__section">
@@ -150,29 +149,37 @@ export function DramaHub({ onOpen }: { onOpen: (site: DramaSite) => void }) {
               </button>
             ))}
           </div>
-          <div
-            key={active.id}
-            className="drama-tier-page"
-            role="tabpanel"
-            aria-label={active.title}
-          >
-            {active.items.length > 0 ? (
-              <div className="drama-sites">
-                {active.items.map((site, index) => (
-                  <SiteCard
-                    key={site.id}
-                    site={site}
-                    index={index}
-                    onOpen={onOpen}
-                  />
-                ))}
+          {tabs.map((tab) => {
+            const isActive = tab.id === effectiveTier;
+            return (
+              <div
+                key={tab.id}
+                className={
+                  isActive ? 'drama-tier-page is-active' : 'drama-tier-page'
+                }
+                role="tabpanel"
+                aria-label={tab.title}
+                hidden={!isActive}
+              >
+                {tab.items.length > 0 ? (
+                  <div className="drama-sites">
+                    {tab.items.map((site, index) => (
+                      <SiteCard
+                        key={site.id}
+                        site={site}
+                        index={index}
+                        onOpen={onOpen}
+                      />
+                    ))}
+                  </div>
+                ) : (
+                  <p className="drama-empty">
+                    {tab.id === 'private' ? '暂无私密片源' : '暂无常规片源'}
+                  </p>
+                )}
               </div>
-            ) : (
-              <p className="drama-empty">
-                {active.id === 'private' ? '暂无私密片源' : '暂无常规片源'}
-              </p>
-            )}
-          </div>
+            );
+          })}
         </>
       ) : null}
     </section>

@@ -143,7 +143,7 @@
   color: var(--muted-foreground);
 }
 
-.drama-tier-page {
+.drama-tier-page.is-active {
   animation: drama-tier-page-in 240ms var(--media-ease);
 }
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Search, X } from 'lucide-react';
+import { ChevronRight, Search, X } from 'lucide-react';
 import {
   SEHUATANG_FORUM,
   type ShtForumBoard,
@@ -57,6 +57,7 @@ function BoardCard({
       </span>
       <span className="sht-board-card__title">{name}</span>
       {meta ? <span className="sht-board-card__meta">{meta}</span> : null}
+      <ChevronRight size={16} className="sht-board-card__chev" aria-hidden />
     </button>
   );
 }

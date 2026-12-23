@@ -106,21 +106,21 @@ html.theme-dark .settings-nav__chev{
 /* ================================ 卡片与 Toast ================================ */
 
 .sht-board-card {
-  border: 0.5px solid var(--hairline);
-  border-radius: var(--radius-card);
-  background: var(--surface-elevated);
-  box-shadow: var(--shadow-card);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .sht-board-card:active {
   background: var(--login-blue-soft);
-  transform: scale(0.97);
+  transform: none;
 }
 
 .sht-board-card__mark {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
   background: var(--login-blue-soft);
   color: var(--login-blue);
 }

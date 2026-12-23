@@ -1,7 +1,7 @@
 # ============================================================
 # RexHub 标准部署 compose（单容器，最新）
 #
-# 镜像: poillysky/rexhub:1.0.10
+# 镜像: poillysky/rexhub:1.0.11
 #   web(3020) + api(8020) 在同一容器（supervisord 托管）
 #   已包含全部后端域：auth / search / rexhub(115,插件) / p115 /
 #   ai / moviepilot / moreplay / avdb / makers / translate
@@ -18,7 +18,7 @@ name: rexhub
 
 services:
   app:
-    image: poillysky/rexhub:1.0.10
+    image: poillysky/rexhub:1.0.11
     container_name: rexhub
     restart: always
 
