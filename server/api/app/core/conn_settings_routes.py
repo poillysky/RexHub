@@ -17,7 +17,8 @@ import app.p115.qrlogin as p115_qrlogin_svc
 from app.core.envelope import Envelope
 from app.core.outbound_http import normalize_proxy_url
 from app.rexhub import network_store
-from app.rexhub.pan_targets import P115_SOURCES, _p115_targets
+from app.rexhub.pan_targets import P115_SOURCES, _p115_maker_targets, _p115_targets
+from app.p115.classify import maker_kind_options
 
 log = logging.getLogger(__name__)
 
@@ -47,6 +48,9 @@ class P115Config(BaseModel):
     folder_name: str = Field(default="", alias="folderName")
     label: str = ""
     targets: dict[str, P115TargetFolder] | None = None
+    maker_targets: dict[str, P115TargetFolder] | None = Field(
+        default=None, alias="makerTargets"
+    )
     do_validate: bool = Field(default=True, alias="validate")
 
     model_config = {"populate_by_name": True}
@@ -113,6 +117,29 @@ def _targets_for_store(
     }
 
 
+def _maker_targets_for_store(
+    body_targets: dict[str, P115TargetFolder] | None,
+    prev: dict[str, Any] | None,
+) -> dict[str, dict[str, str]]:
+    """片商分类目录落库：只保存已配置的六区，空值即清除。"""
+    merged = _p115_maker_targets(prev)
+    if body_targets:
+        for rid, item in body_targets.items():
+            if rid not in merged:
+                continue
+            cid = (item.folder_cid or "").strip()
+            name = (item.folder_name or "").strip()
+            merged[rid] = {
+                "folderCid": cid or ("0" if name else ""),
+                "folderName": name,
+            }
+    return {
+        k: {"folder_cid": v["folderCid"], "folder_name": v["folderName"]}
+        for k, v in merged.items()
+        if v["folderCid"] or v["folderName"]
+    }
+
+
 def _cookie_hint(cookie: str) -> str:
     for part in (cookie or "").split(";"):
         p = part.strip()
@@ -136,6 +163,8 @@ def _p115_public(raw: dict[str, Any] | None, *, include_cookie: bool = False) ->
         "folderName": search["folderName"],
         "label": str((raw or {}).get("label") or ""),
         "targets": targets,
+        "makerTargets": _p115_maker_targets(raw),
+        "makerKinds": maker_kind_options(),
         "hasCookie": bool(cookie),
         "cookieHint": _cookie_hint(cookie) if configured else "",
         "configured": configured,
@@ -463,6 +492,7 @@ def put_p115(
         "folder_name": folder_name,
         "label": label,
         "targets": stored_targets,
+        "maker_targets": _maker_targets_for_store(body.maker_targets, prev),
     }
     saved = settings_store.update_setting(
         settings_store.P115_KEY,

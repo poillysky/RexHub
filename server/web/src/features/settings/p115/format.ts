@@ -1,5 +1,7 @@
 import type {
   P115Config,
+  P115MakerKind,
+  P115MakerTargets,
   P115SaveSource,
   P115TargetFolder,
   P115Task,
@@ -7,8 +9,8 @@ import type {
 import type { P115PanelTab } from '../p115PanelCache';
 
 export type Tab = P115PanelTab;
-/** 目录浏览目标：三类转存目录 + 解压目录 */
-export type BrowseTarget = P115SaveSource | 'extract';
+/** 目录浏览目标：转存目录 + 解压目录 + 片商分类目录（kind:<六区id>） */
+export type BrowseTarget = P115SaveSource | 'extract' | `kind:${string}`;
 
 export const TABS: Array<{ key: Tab; label: string }> = [
   { key: 'overview', label: '概览' },
@@ -16,20 +18,24 @@ export const TABS: Array<{ key: Tab; label: string }> = [
   { key: 'tasks', label: '任务' },
 ];
 
-/** 转存入口：搜索 / 影视 / 片商，各自直存目标目录 */
+/** 转存入口：搜索 / 电影 / 电视剧 / 片商，各自直存目标目录 */
 export const SAVE_SOURCES: Array<{
   key: P115SaveSource;
   label: string;
   desc: string;
 }> = [
   { key: 'search', label: '搜索', desc: '搜索结果直存本目录' },
-  { key: 'media', label: '影视', desc: '电影 / 剧集直存本目录' },
+  { key: 'movie', label: '电影', desc: '电影直存本目录' },
+  { key: 'tv', label: '电视剧', desc: '电视剧直存本目录' },
+  { key: 'media', label: '影视', desc: '影视兜底目录' },
   { key: 'maker', label: '片商', desc: '片商资源直存本目录' },
 ];
 
 export function emptyTargets(): Record<P115SaveSource, P115TargetFolder> {
   return {
     search: { folderCid: '0', folderName: '' },
+    movie: { folderCid: '0', folderName: '' },
+    tv: { folderCid: '0', folderName: '' },
     media: { folderCid: '0', folderName: '' },
     maker: { folderCid: '0', folderName: '' },
   };
@@ -58,14 +64,44 @@ export function normalizeTargets(
   const base = emptyTargets();
   const legacyCid = String(data?.folderCid || '0') || '0';
   const legacyName = String(data?.folderName || '');
+  // 旧版只有一个「影视」目录：拆分电影/电视剧后两者都先继承它
+  const legacyMedia = data?.targets?.media;
   for (const row of SAVE_SOURCES) {
-    base[row.key] = folderFrom(data?.targets?.[row.key], legacyCid, legacyName);
+    const raw =
+      data?.targets?.[row.key] ??
+      (row.key === 'movie' || row.key === 'tv' ? legacyMedia : undefined);
+    base[row.key] = folderFrom(raw, legacyCid, legacyName);
   }
   return base;
 }
 
 export function folderDisplayName(t: P115TargetFolder) {
   return t.folderName || (t.folderCid === '0' ? '根目录' : '自定义目录');
+}
+
+export function emptyMakerTargets(kinds: P115MakerKind[]): P115MakerTargets {
+  const out: P115MakerTargets = {};
+  for (const k of kinds) out[k.id] = { folderCid: '', folderName: '' };
+  return out;
+}
+
+export function normalizeMakerTargets(
+  data: Partial<P115Config> | null | undefined,
+  kinds: P115MakerKind[],
+): P115MakerTargets {
+  const base = emptyMakerTargets(kinds);
+  const raw = data?.makerTargets;
+  if (raw && typeof raw === 'object') {
+    for (const k of kinds) {
+      const t = raw[k.id];
+      if (!t) continue;
+      base[k.id] = {
+        folderCid: String(t.folderCid ?? ''),
+        folderName: String(t.folderName ?? ''),
+      };
+    }
+  }
+  return base;
 }
 
 export function formatQuota(

@@ -17,7 +17,7 @@ class AuthGuardTest(unittest.TestCase):
         req = FakeRequest(cookies={"sns_session": "cookie-token"})
         with patch.object(
             auth_guard.auth_store,
-            "user_from_session",
+            "user_from_token",
             return_value={"id": 1, "is_admin": True},
         ) as lookup:
             user = auth_guard.require_session(req)
@@ -28,7 +28,7 @@ class AuthGuardTest(unittest.TestCase):
         req = FakeRequest(headers={"authorization": "Bearer bearer-token"})
         with patch.object(
             auth_guard.auth_store,
-            "user_from_session",
+            "user_from_token",
             return_value={"id": 2},
         ) as lookup:
             user = auth_guard.require_session(req)
@@ -40,7 +40,7 @@ class AuthGuardTest(unittest.TestCase):
         req = FakeRequest()
         self.assertEqual(auth_guard.session_token(req), "")
         with patch.object(
-            auth_guard.auth_store, "user_from_session", return_value=None
+            auth_guard.auth_store, "user_from_token", return_value=None
         ):
             with self.assertRaises(HTTPException) as ctx:
                 auth_guard.require_session(req)
@@ -50,7 +50,7 @@ class AuthGuardTest(unittest.TestCase):
         req = FakeRequest(cookies={"sns_session": "cookie-token"})
         with patch.object(
             auth_guard.auth_store,
-            "user_from_session",
+            "user_from_token",
             return_value={"id": 3, "is_admin": False},
         ):
             with self.assertRaises(HTTPException) as ctx:

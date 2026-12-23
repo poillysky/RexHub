@@ -170,7 +170,7 @@ export function ResourceDetailBody({
   source,
 }: {
   hash: string;
-  /** 转存目录：影视 → media，片商 → maker，搜索/AI → search */
+  /** 转存目录：电影 → movie，电视剧 → tv，片商 → maker，搜索/AI → search */
   source?: P115SaveSource;
 }) {
   const [msg, setMsg] = useState('');
@@ -326,26 +326,28 @@ export function ResourceDetailBody({
                 {kind === 'stub' ? '暂无可用下载链接' : '暂无链接'}
               </p>
             ) : (
-              <div className="detail-link-list">
+              <ul className="bm-card__links">
                 {links.map((link, index) => (
-                  <div key={`${link}-${index}`} className="detail-link-row">
-                    {links.length > 1 ? (
-                      <span className="detail-link-row__idx">{index + 1}</span>
-                    ) : null}
-                    <span className="detail-link-row__url allow-select">
-                      {link}
+                  <li key={`${link}-${index}`} className="bm-card__link-row">
+                    <span className="bm-card__link-idx" aria-hidden>
+                      {String(index + 1).padStart(2, '0')}.
                     </span>
-                    <button
-                      type="button"
-                      className="detail-link-row__copy"
-                      aria-label={`复制链接 ${index + 1}`}
-                      onClick={() => void onCopy(link, '已复制')}
-                    >
-                      <Copy size={13} strokeWidth={2.25} aria-hidden />
-                    </button>
-                  </div>
+                    <div className="bm-card__link-main">
+                      <span className="bm-card__link-code allow-select">
+                        {link}
+                      </span>
+                      <button
+                        type="button"
+                        className="bm-card__link-copy"
+                        aria-label={`复制链接 ${index + 1}`}
+                        onClick={() => void onCopy(link, '已复制')}
+                      >
+                        复制代码
+                      </button>
+                    </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             )}
           </div>
         </section>

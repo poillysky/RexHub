@@ -1,7 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronRight, KeyRound, LogOut, Trash2, Users } from 'lucide-react';
+import {
+  BookOpen,
+  Check,
+  ChevronRight,
+  CodeXml,
+  Copy,
+  KeyRound,
+  LogOut,
+  Trash2,
+  Users,
+  Webhook,
+} from 'lucide-react';
 import { useAuth } from '@/providers/AuthProvider';
 import {
   adminCreateUser,
@@ -10,8 +21,16 @@ import {
   adminRevokeUserSessions,
   adminSetUserRole,
   authChangePassword,
+  createApiToken,
+  getMcpGuide,
+  listApiTokens,
   listUsers,
+  revokeApiToken,
+  type ApiToken,
+  type ApiTokenCreated,
+  type McpToolGuide,
 } from '@/lib/api';
+import { copyText } from '@/lib/clipboard';
 import type { AuthUser } from '@/types/resource';
 import { AppPush } from '@/components/ui/AppPush';
 import { AppFootnote, AppMsg } from '@/components/ui/AppMsg';
@@ -22,7 +41,35 @@ type Sub =
   | 'password'
   | 'users'
   | 'create'
+  | 'api'
+  | 'mcp'
+  | 'mcp-guide'
   | { kind: 'detail'; user: AuthUser };
+
+function toolSkillText(t: McpToolGuide): string {
+  const params = t.params
+    .map((p) => {
+      const bits = [p.type, p.required ? '必填' : '可选'];
+      if (p.enum.length) bits.push(`可选值：${p.enum.join(' / ')}`);
+      else if (p.default !== undefined && p.default !== null) bits.push(`默认：${String(p.default)}`);
+      return `- ${p.name}（${bits.join('，')}）`;
+    })
+    .join('\n');
+  return [
+    `# MCP 工具 Skill：${t.name}（${t.category}）`,
+    '',
+    t.description,
+    '',
+    '## 参数',
+    params || '- 无',
+    '',
+    '## 操作指南',
+    t.skill || t.description,
+    '',
+    '## 示例',
+    t.example,
+  ].join('\n');
+}
 
 /** 后端 bcrypt 只取前 72 字节，超出部分会被忽略 */
 const PASSWORD_MAX_BYTES = 72;
@@ -81,6 +128,18 @@ export function UserManagePanel({
   const [detailMsg, setDetailMsg] = useState('');
   const [deleteConfirm, setDeleteConfirm] = useState('');
 
+  const [apiTokens, setApiTokens] = useState<ApiToken[]>([]);
+  const [apiLoading, setApiLoading] = useState(false);
+  const [apiName, setApiName] = useState('');
+  const [apiCreated, setApiCreated] = useState<ApiTokenCreated | null>(null);
+  const [apiCopied, setApiCopied] = useState(false);
+  const [apiMsg, setApiMsg] = useState('');
+
+  const [mcpEndpoint, setMcpEndpoint] = useState('/api/mcp');
+  const [mcpTools, setMcpTools] = useState<McpToolGuide[]>([]);
+  const [mcpLoading, setMcpLoading] = useState(false);
+  const [mcpMsg, setMcpMsg] = useState('');
+
   const initial = (user?.username || '?').slice(0, 1).toUpperCase();
   const selfId = user?.id;
 
@@ -100,6 +159,83 @@ export function UserManagePanel({
   useEffect(() => {
     if (sub === 'users') void refreshUsers();
   }, [sub, refreshUsers]);
+
+  const refreshApiTokens = useCallback(async () => {
+    setApiLoading(true);
+    try {
+      setApiTokens(await listApiTokens());
+    } catch (e) {
+      setApiMsg(e instanceof Error ? e.message : '加载失败');
+    } finally {
+      setApiLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (sub === 'api') void refreshApiTokens();
+  }, [sub, refreshApiTokens]);
+
+  useEffect(() => {
+    if (sub === 'mcp') {
+      setMcpEndpoint(`${window.location.origin}/api/mcp`);
+      return;
+    }
+    if (sub !== 'mcp-guide' || mcpTools.length > 0) return;
+    setMcpLoading(true);
+    getMcpGuide()
+      .then(setMcpTools)
+      .catch((e) => setMcpMsg(e instanceof Error ? e.message : '加载失败'))
+      .finally(() => setMcpLoading(false));
+  }, [sub, mcpTools.length]);
+
+  async function onCopyValue(text: string, okMsg: string) {
+    const ok = await copyText(text);
+    setMcpMsg(ok ? okMsg : '复制失败，请长按选择手动复制');
+  }
+
+  async function onCreateApiToken() {
+    const name = apiName.trim();
+    if (!name) {
+      setApiMsg('请填写令牌名称');
+      return;
+    }
+    setBusy(true);
+    setApiMsg('');
+    try {
+      const created = await createApiToken(name);
+      setApiCreated(created);
+      setApiCopied(false);
+      setApiName('');
+      await refreshApiTokens();
+    } catch (e) {
+      setApiMsg(e instanceof Error ? e.message : '生成失败');
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function onCopyApiToken() {
+    if (!apiCreated) return;
+    const ok = await copyText(apiCreated.token);
+    setApiCopied(ok);
+    if (!ok) setApiMsg('复制失败，请长按选择手动复制');
+  }
+
+  async function onRevokeApiToken(target: ApiToken) {
+    if (!window.confirm(`撤销令牌「${target.name}」？使用该 Key 的服务将立即失效。`)) return;
+    setBusy(true);
+    setApiMsg('');
+    try {
+      await revokeApiToken(target.id);
+      if (apiCreated?.id === target.id) setApiCreated(null);
+      await refreshApiTokens();
+      setApiMsg(`已撤销令牌「${target.name}」`);
+    } catch (e) {
+      setApiMsg(e instanceof Error ? e.message : '撤销失败');
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function onChangePassword() {
     const err = passwordError(nextPwd);
@@ -229,9 +365,24 @@ export function UserManagePanel({
     onLogout();
   }
 
+  const mcpConfig = [
+    '- insert:',
+    '    - id: mcp-rexhub',
+    "      name: '@deepseek-ai/dsh-mcp-client'",
+    '      config:',
+    '        serverName: rexhub',
+    '        transport: streamable-http',
+    `        url: ${mcpEndpoint}`,
+    '        headers:',
+    '          Authorization: Bearer <API Key>',
+    '        toolLoading: on-demand',
+    '        toolCallTimeoutMs: 90000',
+  ].join('\n');
+  const mcpCategories = Array.from(new Set(mcpTools.map((t) => t.category)));
+
   return (
     <>
-      <AppPush title="用户管理" scrollKey="users-hub" onBack={onBack}>
+      <AppPush title="权限管理" scrollKey="users-hub" onBack={onBack}>
         <div className="user-card">
           <span className="user-card__avatar" aria-hidden>
             {initial}
@@ -275,7 +426,7 @@ export function UserManagePanel({
                     <Users size={14} strokeWidth={2.25} />
                   </span>
                   <span className="settings-nav__main">
-                    <span className="settings-nav__title">用户管理</span>
+                    <span className="settings-nav__title">权限管理</span>
                     <span className="settings-nav__desc">
                       查看 · 创建 · 角色 · 重置密码 · 下线 · 删除
                     </span>
@@ -303,6 +454,69 @@ export function UserManagePanel({
           </li>
         </ul>
 
+        <p className="settings-group-label">API</p>
+        <ul className="settings-group">
+          <li>
+            <button
+              type="button"
+              className="settings-nav"
+              onClick={() => {
+                setApiCreated(null);
+                setApiCopied(false);
+                setApiMsg('');
+                setSub('api');
+              }}
+            >
+              <span className="settings-nav__icon settings-nav__icon--teal" aria-hidden>
+                <CodeXml size={14} strokeWidth={2.25} />
+              </span>
+              <span className="settings-nav__main">
+                <span className="settings-nav__title">API 生成</span>
+                <span className="settings-nav__desc">生成 API Key，其他服务可直接调用</span>
+              </span>
+              <ChevronRight className="settings-nav__chev" size={16} strokeWidth={2.25} />
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="settings-nav"
+              onClick={() => {
+                setMcpMsg('');
+                setSub('mcp');
+              }}
+            >
+              <span className="settings-nav__icon settings-nav__icon--blue" aria-hidden>
+                <Webhook size={14} strokeWidth={2.25} />
+              </span>
+              <span className="settings-nav__main">
+                <span className="settings-nav__title">MCP 服务</span>
+                <span className="settings-nav__desc">接入地址 · 客户端配置</span>
+              </span>
+              <ChevronRight className="settings-nav__chev" size={16} strokeWidth={2.25} />
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="settings-nav"
+              onClick={() => {
+                setMcpMsg('');
+                setSub('mcp-guide');
+              }}
+            >
+              <span className="settings-nav__icon settings-nav__icon--orange" aria-hidden>
+                <BookOpen size={14} strokeWidth={2.25} />
+              </span>
+              <span className="settings-nav__main">
+                <span className="settings-nav__title">工具 Skill 指南</span>
+                <span className="settings-nav__desc">各工具参数与操作说明</span>
+              </span>
+              <ChevronRight className="settings-nav__chev" size={16} strokeWidth={2.25} />
+            </button>
+          </li>
+        </ul>
+
         <ul className="settings-group">
           <li>
             <button
@@ -321,6 +535,284 @@ export function UserManagePanel({
         </ul>
         <AppMsg onDismiss={() => setPanelMsg('')}>{panelMsg}</AppMsg>
       </AppPush>
+
+      {sub === 'api' ? (
+        <AppPush
+          title="API 生成"
+          scrollKey="users-api"
+          onBack={() => {
+            setSub(null);
+            setApiCreated(null);
+            setApiCopied(false);
+            setApiMsg('');
+          }}
+        >
+          {apiCreated ? (
+            <>
+              <p className="settings-group-label">已生成 · 仅显示一次</p>
+              <section className="app-section api-token-created">
+                <div className="app-section-body">
+                  <div className="app-field app-field--stack">
+                    <span className="app-label">{apiCreated.name}</span>
+                    <code className="api-token-code allow-select">{apiCreated.token}</code>
+                  </div>
+                </div>
+              </section>
+              <div className="app-actions">
+                <button
+                  type="button"
+                  className="app-btn-primary app-btn-block api-token-copy"
+                  onClick={() => void onCopyApiToken()}
+                >
+                  {apiCopied ? (
+                    <>
+                      <Check size={16} strokeWidth={2.25} aria-hidden /> 已复制
+                    </>
+                  ) : (
+                    <>
+                      <Copy size={16} strokeWidth={2.25} aria-hidden /> 复制 API Key
+                    </>
+                  )}
+                </button>
+              </div>
+              <AppFootnote>
+                请妥善保存，离开本页后无法再次查看完整 Key。其他服务调用时携带请求头
+                Authorization: Bearer {'<API Key>'}
+              </AppFootnote>
+              <div className="app-actions">
+                <button
+                  type="button"
+                  className="app-btn-secondary app-btn-block"
+                  onClick={() => setApiCreated(null)}
+                >
+                  我已保存
+                </button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="settings-group-label">生成 API Key</p>
+              <section className="app-section api-token-form">
+                <div className="app-section-body">
+                  <label className="app-field">
+                    <span className="app-label">名称</span>
+                    <input
+                      autoComplete="off"
+                      placeholder="例如：drama-hub"
+                      maxLength={40}
+                      value={apiName}
+                      onChange={(e) => setApiName(e.target.value)}
+                    />
+                  </label>
+                </div>
+              </section>
+              <div className="app-actions">
+                <button
+                  type="button"
+                  className="app-btn-primary app-btn-block"
+                  disabled={busy}
+                  onClick={() => void onCreateApiToken()}
+                >
+                  生成
+                </button>
+              </div>
+            </>
+          )}
+
+          <p className="settings-group-label">
+            已生成的令牌{apiTokens.length > 0 ? ` · ${apiTokens.length}` : ''}
+          </p>
+          {apiLoading ? (
+            <p className="app-loading">加载中…</p>
+          ) : apiTokens.length === 0 ? (
+            <div className="api-token-empty">
+              <span className="api-token-empty__icon" aria-hidden>
+                <CodeXml size={22} strokeWidth={1.8} />
+              </span>
+              <span className="api-token-empty__title">暂无 API 令牌</span>
+              <span className="api-token-empty__desc">在上方填写名称生成后，会显示在这里</span>
+            </div>
+          ) : (
+            <ul className="settings-group">
+              {apiTokens.map((t) => (
+                <li key={t.id}>
+                  <div className="api-token-row">
+                    <span className="api-token-row__icon" aria-hidden>
+                      <KeyRound size={14} strokeWidth={2.25} />
+                    </span>
+                    <div className="api-token-row__main">
+                      <span className="api-token-row__name">{t.name}</span>
+                      <span className="api-token-row__meta">
+                        {t.prefix}… ·{' '}
+                        {t.last_used_at ? `最近使用 ${formatTime(t.last_used_at)}` : '尚未使用'}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      className="api-token-revoke"
+                      disabled={busy}
+                      onClick={() => void onRevokeApiToken(t)}
+                    >
+                      撤销
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <AppMsg onDismiss={() => setApiMsg('')}>{apiMsg}</AppMsg>
+        </AppPush>
+      ) : null}
+
+      {sub === 'mcp' ? (
+        <AppPush
+          title="MCP 服务"
+          scrollKey="users-mcp"
+          onBack={() => {
+            setSub(null);
+            setMcpMsg('');
+          }}
+        >
+          <p className="settings-group-label">接入信息</p>
+          <ul className="settings-group">
+            <li>
+              <div className="settings-kv">
+                <span className="settings-kv__key">端点</span>
+                <span className="settings-kv__val allow-select">{mcpEndpoint}</span>
+              </div>
+            </li>
+            <li>
+              <div className="settings-kv">
+                <span className="settings-kv__key">传输</span>
+                <span className="settings-kv__val">Streamable HTTP</span>
+              </div>
+            </li>
+            <li>
+              <div className="settings-kv">
+                <span className="settings-kv__key">鉴权</span>
+                <span className="settings-kv__val">Authorization: Bearer API Key</span>
+              </div>
+            </li>
+          </ul>
+          <div className="app-actions">
+            <button
+              type="button"
+              className="app-btn-secondary app-btn-block api-token-copy"
+              onClick={() => void onCopyValue(mcpEndpoint, '已复制 MCP 端点')}
+            >
+              <Copy size={16} strokeWidth={2.25} aria-hidden /> 复制端点
+            </button>
+            <button
+              type="button"
+              className="app-btn-secondary app-btn-block"
+              onClick={() => {
+                setApiCreated(null);
+                setApiCopied(false);
+                setApiMsg('');
+                setSub('api');
+              }}
+            >
+              生成 API Key
+            </button>
+          </div>
+
+          <p className="settings-group-label">客户端配置</p>
+          <pre className="mcp-config-code allow-select">{mcpConfig}</pre>
+          <div className="app-actions">
+            <button
+              type="button"
+              className="app-btn-primary app-btn-block api-token-copy"
+              onClick={() => void onCopyValue(mcpConfig, '已复制客户端配置')}
+            >
+              <Copy size={16} strokeWidth={2.25} aria-hidden /> 复制配置
+            </button>
+          </div>
+          <AppMsg onDismiss={() => setMcpMsg('')}>{mcpMsg}</AppMsg>
+        </AppPush>
+      ) : null}
+
+      {sub === 'mcp-guide' ? (
+        <AppPush
+          title="工具 Skill 指南"
+          scrollKey="users-mcp-guide"
+          onBack={() => {
+            setSub(null);
+            setMcpMsg('');
+          }}
+        >
+          {mcpLoading ? (
+            <p className="app-loading">加载中…</p>
+          ) : mcpTools.length === 0 ? (
+            <div className="api-token-empty">
+              <span className="api-token-empty__icon" aria-hidden>
+                <BookOpen size={22} strokeWidth={1.8} />
+              </span>
+              <span className="api-token-empty__title">暂无工具指南</span>
+              <span className="api-token-empty__desc">MCP 工具清单加载后会显示在这里</span>
+            </div>
+          ) : (
+            <>
+              <p className="settings-group-label">全部工具 · {mcpTools.length} 个（只读）</p>
+              {mcpCategories.map((cat) => (
+                <div key={cat} className="mcp-tool-group">
+                  <p className="settings-group-label">{cat}</p>
+                  <div className="mcp-tool-list">
+                    {mcpTools
+                      .filter((t) => t.category === cat)
+                      .map((t) => (
+                        <article key={t.name} className="mcp-tool-card">
+                          <header className="mcp-tool-card__head">
+                            <code className="mcp-tool-card__name">{t.name}</code>
+                            <button
+                              type="button"
+                              className="mcp-tool-card__copy"
+                              onClick={() =>
+                                void onCopyValue(toolSkillText(t), `已复制 ${t.name} 的 Skill`)
+                              }
+                            >
+                              复制 Skill
+                            </button>
+                          </header>
+                          <p className="mcp-tool-card__desc">{t.description}</p>
+                          {t.params.length > 0 ? (
+                            <ul className="mcp-tool-card__params">
+                              {t.params.map((p) => (
+                                <li key={p.name}>
+                                  <code>{p.name}</code>
+                                  <span>
+                                    {p.required ? '必填' : '可选'}
+                                    {p.enum.length
+                                      ? ` · ${p.enum.join(' / ')}`
+                                      : p.default !== undefined && p.default !== null
+                                        ? ` · 默认 ${String(p.default)}`
+                                        : ` · ${p.type}`}
+                                  </span>
+                                </li>
+                              ))}
+                            </ul>
+                          ) : null}
+                          {t.skill ? (
+                            <div className="mcp-tool-card__skill">
+                              {t.skill.split('\n').map((line, i) => (
+                                <p key={i}>{line}</p>
+                              ))}
+                            </div>
+                          ) : null}
+                          {t.example ? (
+                            <pre className="mcp-tool-card__example allow-select">
+                              <code>{t.example}</code>
+                            </pre>
+                          ) : null}
+                        </article>
+                      ))}
+                  </div>
+                </div>
+              ))}
+            </>
+          )}
+          <AppMsg onDismiss={() => setMcpMsg('')}>{mcpMsg}</AppMsg>
+        </AppPush>
+      ) : null}
 
       {sub === 'password' ? (
         <AppPush
@@ -381,7 +873,7 @@ export function UserManagePanel({
 
       {sub === 'users' ? (
         <AppPush
-          title="用户管理"
+          title="权限管理"
           scrollKey="users-list"
           onBack={() => setSub(null)}
           right={

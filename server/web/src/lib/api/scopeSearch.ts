@@ -38,6 +38,8 @@ export type ScopeSearchItem = {
   thumbUrl: string | null;
   detailKind: ScopeDetailKind | null;
   detailId: string | null;
+  /** 色花堂来源的论坛板块 fid：转存时用于地区兜底分类 */
+  boardFid?: string | null;
 };
 
 export type ScopeSearchResult = {

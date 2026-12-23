@@ -3,6 +3,7 @@
 **只有一套会话**：``/api/auth/login`` 下发的会话 token，存在 ``data/meta.db`` 的
 ``sessions`` 表里。Web 用 Cookie（``sns_session``）携带，iOS 用
 ``Authorization: Bearer <token>`` 携带，两者指向同一条会话记录。
+设置页生成的 API Key（``api_tokens`` 表）同样以 Bearer 携带，供其他服务直接调用。
 """
 
 
@@ -28,8 +29,8 @@ def session_token(request: Request) -> str:
 
 
 def require_session(request: Request) -> dict:
-    """校验会话，返回用户；无效则抛 401。"""
-    user = auth_store.user_from_session(session_token(request))
+    """校验会话（或 API Key），返回用户；无效则抛 401。"""
+    user = auth_store.user_from_token(session_token(request))
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

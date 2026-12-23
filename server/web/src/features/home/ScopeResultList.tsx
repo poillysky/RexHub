@@ -8,10 +8,12 @@ import type { P115SaveSource, ScopeSearchItem } from '@/lib/api';
 import { AppMsg } from '@/components/ui/AppMsg';
 import { P115SaveButton } from './P115SaveButton';
 
+/** 一键复制该条目的全部下载链接（磁力 / ed2k / 网盘链接，去重后按行拼接） */
 export function scopeCopyTarget(item: ScopeSearchItem): string {
-  if (item.magnet) return item.magnet;
-  if (item.ed2k) return item.ed2k;
-  return item.links[0]?.url || '';
+  const urls = scopeUrls(item)
+    .map((u) => u.trim())
+    .filter(Boolean);
+  return [...new Set(urls)].join('\n');
 }
 
 type LinkRow = {
@@ -19,6 +21,7 @@ type LinkRow = {
   primary: string;
   secondary: string;
   url: string;
+  password?: string;
 };
 
 function shortHash(hash: string): string {
@@ -67,6 +70,7 @@ export function scopeLinkRows(item: ScopeSearchItem): LinkRow[] {
       primary: link.label || '链接',
       secondary: link.password ? `${url} · 提取码 ${link.password}` : url,
       url,
+      password: link.password || undefined,
     });
   }
   return rows;
@@ -82,6 +86,7 @@ export function scopeSaveItem(item: ScopeSearchItem) {
     name: item.title,
     title: item.title,
     link_kind: item.magnet ? 'magnet' : item.ed2k ? 'ed2k' : '115share',
+    board_fid: item.boardFid ?? null,
   };
 }
 
@@ -105,7 +110,7 @@ export function ScopeResultList({
   loadingMore: boolean;
   /** 后续批次加载失败时的提示；已加载的结果保持展示 */
   loadError?: string;
-  /** 当前搜索范围对应的转存目录：影视 → media，片商 → maker */
+  /** 当前搜索范围对应的转存目录：电影 → movie，电视剧 → tv，片商 → maker */
   saveSource: P115SaveSource;
   onLoadMore: () => void;
   onOpenDetail?: (item: ScopeSearchItem) => void;
@@ -120,6 +125,13 @@ export function ScopeResultList({
       return;
     }
     const ok = await copyText(target);
+    setMsg(ok ? '已复制链接' : '复制失败');
+  }
+
+  async function onCopyRow(e: MouseEvent, url: string) {
+    e.preventDefault();
+    e.stopPropagation();
+    const ok = await copyText(url);
     setMsg(ok ? '已复制链接' : '复制失败');
   }
 
@@ -161,29 +173,31 @@ export function ScopeResultList({
                         key={`${row.url}-${index}`}
                         className={`bm-card__link-row bm-card__link-row--${row.kind}`}
                       >
-                        <button
-                          type="button"
-                          className="bm-card__link-main"
-                          title={row.url}
-                          onClick={() => openDetail(item)}
-                        >
-                          <span className="bm-card__link-text">
-                            <span
-                              className={`bm-card__link-primary allow-select${
-                                row.kind === 'magnet'
-                                  ? ' bm-card__link-primary--uri'
-                                  : ''
-                              }`}
-                            >
-                              {row.primary}
+                        <span className="bm-card__link-idx" aria-hidden>
+                          {String(index + 1).padStart(2, '0')}.
+                        </span>
+                        <div className="bm-card__link-main">
+                          <button
+                            type="button"
+                            className="bm-card__link-code allow-select"
+                            title={row.url}
+                            onClick={() => openDetail(item)}
+                          >
+                            {row.url}
+                          </button>
+                          {row.password ? (
+                            <span className="bm-card__link-note">
+                              提取码 {row.password}
                             </span>
-                            {row.secondary ? (
-                              <span className="bm-card__link-secondary allow-select">
-                                {row.secondary}
-                              </span>
-                            ) : null}
-                          </span>
-                        </button>
+                          ) : null}
+                          <button
+                            type="button"
+                            className="bm-card__link-copy"
+                            onClick={(e) => void onCopyRow(e, row.url)}
+                          >
+                            复制代码
+                          </button>
+                        </div>
                       </li>
                     ))}
                   </ul>

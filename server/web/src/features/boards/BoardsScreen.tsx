@@ -15,6 +15,7 @@ import { AppPush } from '@/components/ui/AppPush';
 import { ResourceCard } from '@/features/home/ResourceCard';
 import { ResourceDetailBody } from '@/features/home/ResourceDetailBody';
 import { blurFocusedDescendant } from '@/lib/blurFocus';
+import { navPush } from '@/shell/nav/urlNav';
 
 type BoardView = {
   kind: 'board';
@@ -104,7 +105,8 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
   const pushEntry = useCallback(() => {
     if (!embedded) return;
     try {
-      window.history.pushState({ boardsLayer: true }, '', '#boards');
+      // 走统一导航：写入 __navDepth，返回时可正确识别为「后退」
+      navPush('#boards');
     } catch {
       /* ignore */
     }
@@ -301,6 +303,7 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
           scrollKey={`boards-board-${view.board.fid}`}
           onBack={onLayerBack}
           skipEnterAnimation={embedded}
+          restoreOnBackOnly
         >
           <div className="sht-board-grid sht-board-grid--push">
             <BoardCard
@@ -338,6 +341,7 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
           scrollKey={`boards-list-${view.boardFid}`}
           onBack={onLayerBack}
           skipEnterAnimation={embedded}
+          restoreOnBackOnly
         >
           <div ref={listCoverRef} aria-hidden={detailHash != null || undefined}>
             <div className="sht-list-search">
@@ -411,9 +415,9 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
               </p>
             ) : (
               <div className="bm-result-list">
-                {items.map((item) => (
+                {items.map((item, index) => (
                   <ResourceCard
-                    key={item.hash}
+                    key={`${item.hash}-${item.source_url || ''}-${index}`}
                     item={item}
                     keywords={boardQuery ? [boardQuery] : []}
                     onOpen={(hash) => openDetail(hash)}
@@ -461,6 +465,7 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
           scrollKey="home-boards-hub"
           onBack={onLayerBack}
           skipEnterAnimation
+          restoreOnBackOnly
         >
           {hubBody}
         </AppPush>

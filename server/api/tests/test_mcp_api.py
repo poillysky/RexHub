@@ -51,7 +51,7 @@ class MCPAuthTest(unittest.IsolatedAsyncioTestCase):
     async def test_wrong_token_rejected(self):
         inner = _EchoApp()
         with patch.dict(os.environ, {"REXHUB_MCP_TOKEN": "secret"}, clear=False), patch.object(
-            auth.auth_store, "user_from_session", return_value=None
+            auth.auth_store, "user_from_token", return_value=None
         ):
             messages = await _run_middleware(
                 auth.MCPAuthMiddleware(inner), _scope("Bearer nope")
@@ -71,7 +71,7 @@ class MCPAuthTest(unittest.IsolatedAsyncioTestCase):
     async def test_session_token_accepted(self):
         inner = _EchoApp()
         with patch.dict(os.environ, {"REXHUB_MCP_TOKEN": ""}, clear=False), patch.object(
-            auth.auth_store, "user_from_session", return_value={"id": 1}
+            auth.auth_store, "user_from_token", return_value={"id": 1}
         ) as lookup:
             messages = await _run_middleware(
                 auth.MCPAuthMiddleware(inner), _scope("Bearer session-token")
@@ -101,6 +101,15 @@ class MCPServerRegistryTest(unittest.IsolatedAsyncioTestCase):
                 "av_search",
                 "av_movie",
                 "av_actor_works",
+                "av_browse",
+                "av_tags",
+                "av_maker_works",
+                "av_rank",
+                "av_latest",
+                "av_entity",
+                "av_list_detail",
+                "media_discover",
+                "sehuatang_boards",
                 "web_search",
             },
         )

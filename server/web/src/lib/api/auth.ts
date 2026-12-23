@@ -127,3 +127,36 @@ export async function adminResetUserPassword(
   if (!res.ok) throw new Error(await parseError(res));
 }
 
+export interface ApiToken {
+  id: number;
+  name: string;
+  /** 展示用前缀，如 rxh_ab12cd（完整 Key 只在生成时返回一次） */
+  prefix: string;
+  created_at?: string;
+  last_used_at?: string | null;
+}
+
+export interface ApiTokenCreated extends ApiToken {
+  token: string;
+}
+
+export async function listApiTokens(): Promise<ApiToken[]> {
+  const res = await apiFetch('/auth/api-tokens');
+  if (!res.ok) throw new Error(await parseError(res));
+  return ((await res.json()) as Envelope<ApiToken[]>).data;
+}
+
+export async function createApiToken(name: string): Promise<ApiTokenCreated> {
+  const res = await apiFetch('/auth/api-tokens', {
+    method: 'POST',
+    body: JSON.stringify({ name }),
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  return ((await res.json()) as Envelope<ApiTokenCreated>).data;
+}
+
+export async function revokeApiToken(tokenId: number): Promise<void> {
+  const res = await apiFetch(`/auth/api-tokens/${tokenId}`, { method: 'DELETE' });
+  if (!res.ok) throw new Error(await parseError(res));
+}
+

@@ -3,6 +3,7 @@
 import { Folder } from 'lucide-react';
 import { AppCenterModal } from '@/components/ui/AppCenterModal';
 import { cn } from '@/lib/utils';
+import type { P115SaveSource } from '@/lib/api';
 import { SAVE_SOURCES } from './format';
 import type { P115PanelState } from './useP115Panel';
 
@@ -18,18 +19,28 @@ export function P115FolderBrowser({ p }: { p: P115PanelState }) {
     browseFolders,
     selectFolder,
     targets,
+    makerTargets,
+    makerKinds,
     extractConfig,
     locked,
     settingsLocked,
   } = p;
 
   const isExtract = browseSource === 'extract';
+  const kindId = browseSource.startsWith('kind:')
+    ? browseSource.slice('kind:'.length)
+    : '';
+  const kindOpt = kindId ? makerKinds.find((k) => k.id === kindId) : undefined;
   const title = isExtract
     ? '选择解压目录'
-    : `选择${SAVE_SOURCES.find((s) => s.key === browseSource)?.label || ''}目录`;
+    : kindId
+      ? `选择 ${kindOpt?.label || ''} 目录`
+      : `选择${SAVE_SOURCES.find((s) => s.key === browseSource)?.label || ''}目录`;
   const selectedCid = isExtract
     ? extractConfig.folderCid
-    : targets[browseSource].folderCid;
+    : kindId
+      ? makerTargets[kindId]?.folderCid || '0'
+      : targets[browseSource as P115SaveSource].folderCid;
 
   return (
     <AppCenterModal

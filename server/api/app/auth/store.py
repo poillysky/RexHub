@@ -245,6 +245,114 @@ def public_user(user: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+API_TOKEN_PREFIX = "rxh_"
+API_TOKEN_NAME_MAX = 40
+
+
+def _api_token_row(row: Any) -> dict[str, Any]:
+    return {
+        "id": row["id"],
+        "name": row["name"],
+        "prefix": row["token_prefix"],
+        "created_at": row["created_at"],
+        "last_used_at": row["last_used_at"],
+    }
+
+
+def list_api_tokens(user_id: int) -> list[dict[str, Any]]:
+    with connect() as conn:
+        rows = conn.execute(
+            """
+            SELECT id, name, token_prefix, created_at, last_used_at
+            FROM api_tokens
+            WHERE user_id = ?
+            ORDER BY id DESC
+            """,
+            (user_id,),
+        ).fetchall()
+    return [_api_token_row(r) for r in rows]
+
+
+def create_api_token(user_id: int, name: str) -> dict[str, Any]:
+    """生成 API Key：明文只返回这一次，库里只存哈希与展示用前缀。"""
+    label = name.strip()
+    if not label:
+        raise ValueError("请填写令牌名称")
+    if len(label) > API_TOKEN_NAME_MAX:
+        raise ValueError(f"令牌名称最多 {API_TOKEN_NAME_MAX} 个字符")
+    raw = API_TOKEN_PREFIX + secrets.token_urlsafe(32)
+    prefix = raw[: len(API_TOKEN_PREFIX) + 6]
+    with connect() as conn:
+        cur = conn.execute(
+            """
+            INSERT INTO api_tokens (user_id, name, token_hash, token_prefix)
+            VALUES (?, ?, ?, ?)
+            """,
+            (user_id, label, hash_token(raw), prefix),
+        )
+        conn.commit()
+        row = conn.execute(
+            """
+            SELECT id, name, token_prefix, created_at, last_used_at
+            FROM api_tokens WHERE id = ?
+            """,
+            (cur.lastrowid,),
+        ).fetchone()
+    return {**_api_token_row(row), "token": raw}
+
+
+def revoke_api_token(user_id: int, token_id: int) -> None:
+    with connect() as conn:
+        cur = conn.execute(
+            "DELETE FROM api_tokens WHERE id = ? AND user_id = ?",
+            (token_id, user_id),
+        )
+        conn.commit()
+    if int(cur.rowcount or 0) == 0:
+        raise ValueError("令牌不存在")
+
+
+def user_from_api_token(raw_token: str | None) -> dict[str, Any] | None:
+    if not raw_token or not raw_token.startswith(API_TOKEN_PREFIX):
+        return None
+    with connect() as conn:
+        row = conn.execute(
+            """
+            SELECT u.id, u.username, u.is_admin, u.created_at, t.id AS token_id
+            FROM api_tokens t
+            JOIN users u ON u.id = t.user_id
+            WHERE t.token_hash = ?
+            """,
+            (hash_token(raw_token),),
+        ).fetchone()
+        if not row:
+            return None
+        # 使用时间按分钟粒度刷新，避免每个请求都写库
+        conn.execute(
+            """
+            UPDATE api_tokens
+            SET last_used_at = CURRENT_TIMESTAMP
+            WHERE id = ?
+              AND (last_used_at IS NULL OR last_used_at < datetime('now', '-60 seconds'))
+            """,
+            (row["token_id"],),
+        )
+        conn.commit()
+    return {
+        "id": row["id"],
+        "username": row["username"],
+        "is_admin": bool(row["is_admin"]),
+        "created_at": row["created_at"],
+    }
+
+
+def user_from_token(raw_token: str | None) -> dict[str, Any] | None:
+    """会话 token（Web Cookie / iOS Bearer）或 API Key 均可通过鉴权。"""
+    if not raw_token:
+        return None
+    return user_from_session(raw_token) or user_from_api_token(raw_token)
+
+
 def change_password(
     user_id: int,
     current_password: str,

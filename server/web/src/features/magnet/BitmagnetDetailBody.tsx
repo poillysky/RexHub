@@ -64,7 +64,7 @@ export function BitmagnetDetailBody({
   source,
 }: {
   hash: string;
-  /** 转存目录：影视 → media，片商 → maker，搜索/AI → search */
+  /** 转存目录：电影 → movie，电视剧 → tv，片商 → maker，搜索/AI → search */
   source?: P115SaveSource;
 }) {
   const [msg, setMsg] = useState('');

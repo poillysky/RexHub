@@ -47,6 +47,10 @@ class AdminResetPasswordBody(BaseModel):
     new_password: str = Field(min_length=1, max_length=128)
 
 
+class CreateApiTokenBody(BaseModel):
+    name: str = Field(min_length=1, max_length=40)
+
+
 def _cookie_secure(request: Request) -> bool:
     """Cookie 的 Secure 属性：显式环境变量优先，否则按本次请求的真实协议判断。"""
     override = os.environ.get("SNS_COOKIE_SECURE", "").strip().lower()
@@ -120,7 +124,7 @@ def _enforce_rate_limit(
 
 
 def get_optional_user(request: Request) -> dict[str, Any] | None:
-    return auth_store.user_from_session(session_token(request))
+    return auth_store.user_from_token(session_token(request))
 
 
 def require_user(request: Request) -> dict[str, Any]:
@@ -310,3 +314,38 @@ def admin_reset_password(
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     return Envelope(data=None, message="password_reset")
+
+
+@router.get("/api-tokens", response_model=Envelope)
+def list_api_tokens(user: dict[str, Any] = Depends(require_user)) -> Envelope:
+    return Envelope(
+        data=auth_store.list_api_tokens(int(user["id"])),
+        message="ok",
+    )
+
+
+@router.post("/api-tokens", response_model=Envelope)
+def create_api_token(
+    body: CreateApiTokenBody,
+    response: Response,
+    user: dict[str, Any] = Depends(require_user),
+) -> Envelope:
+    """生成 API Key：明文只在创建响应里返回一次。"""
+    try:
+        created = auth_store.create_api_token(int(user["id"]), body.name)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+    response.status_code = 201
+    return Envelope(data=created, message="created", status=201)
+
+
+@router.delete("/api-tokens/{token_id}", response_model=Envelope)
+def delete_api_token(
+    token_id: int,
+    user: dict[str, Any] = Depends(require_user),
+) -> Envelope:
+    try:
+        auth_store.revoke_api_token(int(user["id"]), token_id)
+    except ValueError as e:
+        raise HTTPException(status_code=404, detail=str(e)) from e
+    return Envelope(data=None, message="deleted")

@@ -1,12 +1,18 @@
 """资源浏览与详情：最新列表、板块/关键词筛选与单条详情。"""
 
 
+from functools import lru_cache
 from typing import Any
 
 import app.core.pg as pg
+from app.core.maps_paths import load_json_map
 from app.search.constants import MAX_SEARCH_OFFSET, escape_ilike
 from app.search.keywords import _cjk_run_bigrams, has_cjk, search_hash_clause
-from app.search.resource_schema import ED2K_RESOURCES, RESOURCE_SOURCES
+from app.search.resource_schema import (
+    BOARD_FEED_ARTICLES,
+    ED2K_RESOURCES,
+    RESOURCE_SOURCES,
+)
 from app.search.resource_format import (
     FILTERED_CORE_COLS,
     PUBLIC_RESOURCE_FILTER,
@@ -19,6 +25,46 @@ from app.search.resource_format import (
 
 from .cache import cjk_bigram_index_available
 from .filters import _ILIKE_ESC, _list_enrich_sql
+
+
+@lru_cache(maxsize=1)
+def _board_names_by_fid() -> dict[str, str]:
+    """board_fid → 数据库 article 的板块名（COALESCE(section, category)）。"""
+    out: dict[str, str] = {}
+    try:
+        raw = load_json_map("sehuatang-forum.json")
+    except Exception:
+        return out
+    for cat in raw if isinstance(raw, list) else []:
+        if not isinstance(cat, dict):
+            continue
+        for board in cat.get("boards") or []:
+            if not isinstance(board, dict):
+                continue
+            fid = str(board.get("fid") or "").strip()
+            name = str(board.get("name") or "").strip()
+            if fid and name:
+                out[fid] = name
+            for t in board.get("types") or []:
+                if not isinstance(t, dict):
+                    continue
+                key = str(t.get("key") or "").strip()
+                tname = str(t.get("name") or "").strip()
+                if key and tname:
+                    out[key] = tname
+    return out
+
+
+def _board_section_names(fid: str) -> list[str]:
+    """fid → 板块名列表：精确板块 + 该板块的全部子板（95 → 95 与 95:*）。"""
+    mapping = _board_names_by_fid()
+    names: list[str] = []
+    exact = mapping.get(fid)
+    if exact:
+        names.append(exact)
+    prefix = f"{fid}:"
+    names.extend(n for k, n in mapping.items() if k.startswith(prefix) and n not in names)
+    return names
 
 
 def _browse_page_params(p: int, ps: int) -> tuple[int, int, int]:
@@ -95,9 +141,99 @@ def browse_resources(
     parent = (board_parent or "").strip()
     fetch_limit = page_size if with_total_count else page_size + 1
 
-    # 有 board_fid：按 fid 精确匹配，或 fid:% 前缀匹配
+    # 有 board_fid：按板块名走 idx_article_board_feed 索引取最新帖子，再按发帖时间倒序分页
     if fid:
-        # 同时命中 141、141 子树与 141:% 前缀；141:689 这类「主 fid + 子 fid」也覆盖
+        sections = _board_section_names(fid)
+        if sections:
+            picked_limit = offset + fetch_limit * 8 + 64
+            list_sql = f"""
+WITH picked AS (
+{BOARD_FEED_ARTICLES}
+),
+ed2k AS (
+  SELECT
+    al.hash AS hash,
+    al.filename AS filename,
+    COALESCE(al.size_bytes, a.size_bytes, 0) AS size,
+    al.link AS ed2k_link,
+    COALESCE(al.extension, '') AS extension,
+    a.create_time AS created_at,
+    COALESCE(a.update_time, al.updated_at) AS updated_at
+  FROM picked p
+  JOIN article a ON a.tid = p.tid
+  JOIN article_links al ON al.tid = p.tid
+  WHERE COALESCE(al.link, '') <> ''
+),
+deduped AS (
+  SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
+  FROM ed2k r
+  WHERE TRUE
+  {PUBLIC_RESOURCE_FILTER}
+  {link_sql}
+  {kw_sql}
+  ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
+),
+filtered AS (
+  SELECT {FILTERED_CORE_COLS}
+  FROM deduped r
+  ORDER BY r.created_at DESC
+  LIMIT %s OFFSET %s
+)
+{_list_enrich_sql("filtered")}
+"""
+            rows = pg.query(
+                list_sql,
+                [sections, picked_limit, *kw_params, fetch_limit, offset],
+                statement_timeout_ms=_BROWSE_TIMEOUT_MS,
+            )
+            if with_total_count:
+                count_sql = f"""
+SELECT COUNT(DISTINCT r.hash)::int AS total_count
+FROM (
+  SELECT al.hash AS hash, al.link AS ed2k_link
+  FROM article a
+  JOIN article_links al ON al.tid = a.tid
+  WHERE COALESCE(NULLIF(a.section, ''), a.category) = ANY(%s)
+    AND a.rejected = false
+    AND COALESCE(al.link, '') <> ''
+) r
+WHERE TRUE
+{PUBLIC_RESOURCE_FILTER}
+{link_sql}
+{kw_sql}
+"""
+                try:
+                    total = int(
+                        (
+                            pg.query(
+                                count_sql,
+                                [sections, *kw_params],
+                                statement_timeout_ms=_BROWSE_TIMEOUT_MS,
+                            )
+                            or [{}]
+                        )[0].get("total_count", 0)
+                        or 0
+                    )
+                    has_more = offset + len(rows) < total
+                except Exception as exc:
+                    if not _is_timeout(exc):
+                        raise
+                    total = offset + len(rows)
+                    has_more = True
+                rows = rows[:page_size]
+            else:
+                has_more = len(rows) > page_size
+                rows = rows[:page_size]
+                total = offset + len(rows) + (1 if has_more else 0)
+            return {
+                "resources": format_resources(rows, prefetch_torrents=False),
+                "total_count": total,
+                "page": page,
+                "page_size": page_size,
+                "has_more": has_more,
+            }
+
+        # 未知 fid（论坛板块树未收录）：退回 board_fid 匹配
         fid_params: list[Any] = [fid, f"{fid}:%%", *kw_params]
         list_sql = f"""
 WITH deduped AS (

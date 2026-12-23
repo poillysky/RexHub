@@ -161,6 +161,7 @@ def _make_item(
     detail_kind: str | None = None,
     detail_id: str | None = None,
     info_hash: str | None = None,
+    board_fid: str | None = None,
 ) -> dict[str, Any]:
     size = max(0, int(size_bytes or 0))
     return {
@@ -179,6 +180,7 @@ def _make_item(
         "thumbUrl": thumb_url or None,
         "detailKind": detail_kind,
         "detailId": detail_id,
+        "boardFid": board_fid or None,
         "_published": published,
     }
 
@@ -378,6 +380,7 @@ def _sehuatang_items(
                     ed2k=link if link.startswith("ed2k://") else None,
                     thumb_url=str(previews[0]) if previews else None,
                     info_hash=str(row.get("hash") or "").strip(),
+                    board_fid=str(row.get("board_fid") or "").strip() or None,
                 )
             )
         if len(rows) < step:

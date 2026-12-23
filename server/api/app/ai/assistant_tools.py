@@ -1087,6 +1087,10 @@ async def run_av_actor_works(args: dict[str, Any]) -> dict[str, Any]:
     name = str(args.get("name") or "").strip()
     limit = _limit(args.get("limit"), 10)
     try:
+        page = max(1, min(500, int(args.get("page") or 1)))
+    except (TypeError, ValueError):
+        page = 1
+    try:
         from app.makers.service import fetch_browse
 
         data = await asyncio.to_thread(
@@ -1108,7 +1112,7 @@ async def run_av_actor_works(args: dict[str, Any]) -> dict[str, Any]:
             series_type="",
             sort_by="release",
             order_by="desc",
-            page=1,
+            page=page,
             limit=limit,
         )
     except Exception as e:  # noqa: BLE001
@@ -1130,10 +1134,19 @@ async def run_av_actor_works(args: dict[str, Any]) -> dict[str, Any]:
         "source": "av",
         "mode": "actor",
         "query": label,
+        "page": page,
         "total": len(rows),
         "cards": [],
-        "facts": [{"actor": label, "actorId": aid, "results": rows}],
-        "summary": f"「{label}」作品 {len(rows)} 部",
+        "facts": [
+            {
+                "actor": label,
+                "actorId": aid,
+                "page": page,
+                "hasMore": bool(data.get("hasMore")),
+                "results": rows,
+            }
+        ],
+        "summary": f"「{label}」作品第 {page} 页 {len(rows)} 部",
     }
 
 

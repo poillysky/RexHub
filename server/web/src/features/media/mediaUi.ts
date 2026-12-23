@@ -230,8 +230,8 @@ export function openHomeSearch(
   scrollToTab?: (tab: TabRoute) => void,
   opts?: {
     source?: 'sehua' | 'bitmagnet';
-    /** 115 转存目录：影视 / 片商 */
-    p115Source?: 'media' | 'maker';
+    /** 115 转存目录：电影 / 电视剧 / 片商 */
+    p115Source?: 'movie' | 'tv' | 'maker';
   },
 ): boolean {
   const list = Array.isArray(names) ? names : [names];
@@ -267,7 +267,11 @@ export function openHomeSearchFromItem(
   return openHomeSearch(
     [item.title, item.originalTitle || '', ...(item.aka || [])],
     scrollToTab,
-    { p115Source: 'media', source: 'bitmagnet' },
+    {
+      // 影视条目自带 mediaType：自动落到电影 / 电视剧对应目录
+      p115Source: item.mediaType === 'tv' ? 'tv' : 'movie',
+      source: 'bitmagnet',
+    },
   );
 }
 

@@ -16,7 +16,13 @@ function magnetMeta(m: MakerMagnet): string {
     .join(' · ');
 }
 
-export function MagnetRow({ magnet }: { magnet: MakerMagnet }) {
+export function MagnetRow({
+  magnet,
+  makerHint,
+}: {
+  magnet: MakerMagnet;
+  makerHint?: string;
+}) {
   const { toast } = useOverlay();
   const copy = async () => {
     try {
@@ -46,6 +52,7 @@ export function MagnetRow({ magnet }: { magnet: MakerMagnet }) {
             }}
             urls={[magnet.url]}
             source="maker"
+            kindHint={makerHint}
             className="maker-magnet__btn maker-magnet__btn--p115"
             onToast={(msg) => toast(msg, 'info')}
           />
@@ -60,7 +67,13 @@ export function MagnetRow({ magnet }: { magnet: MakerMagnet }) {
 
 /* ── 共享资源 ───────────────────────────────────── */
 
-export function ResourceRow({ resource }: { resource: MakerResource }) {
+export function ResourceRow({
+  resource,
+  makerHint,
+}: {
+  resource: MakerResource;
+  makerHint?: string;
+}) {
   const { toast } = useOverlay();
   const copy = async () => {
     try {
@@ -95,6 +108,7 @@ export function ResourceRow({ resource }: { resource: MakerResource }) {
               }}
               urls={[resource.url]}
               source="maker"
+              kindHint={makerHint}
               className="maker-magnet__btn maker-magnet__btn--p115"
               onToast={(msg) => toast(msg, 'info')}
             />
@@ -128,7 +142,13 @@ function torrentFlags(t: MakerTorrent): string[] {
   return flags;
 }
 
-export function TorrentRow({ torrent }: { torrent: MakerTorrent }) {
+export function TorrentRow({
+  torrent,
+  makerHint,
+}: {
+  torrent: MakerTorrent;
+  makerHint?: string;
+}) {
   const { toast } = useOverlay();
   const [gone, setGone] = useState(false);
   const link = torrent.downloadUrl || '';
@@ -174,13 +194,14 @@ export function TorrentRow({ torrent }: { torrent: MakerTorrent }) {
                 item={{
                   hash: '',
                   name: torrent.title || torrent.number || '资源',
-                  title: torrent.title,
+                  title: [torrent.number, torrent.title].filter(Boolean).join(' '),
                   ed2k_link: torrent.downloadUrl,
                   ed2k_links: [torrent.downloadUrl],
                   link_kind: linkKindOf(torrent.downloadUrl),
                 }}
                 urls={[torrent.downloadUrl]}
                 source="maker"
+                kindHint={makerHint}
                 className="maker-magnet__btn maker-magnet__btn--p115"
                 onToast={(msg) => toast(msg, 'info')}
               />

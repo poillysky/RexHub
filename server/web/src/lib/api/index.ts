@@ -18,3 +18,4 @@ export * from './media';
 export * from './makers';
 export * from './shortdrama';
 export * from './admin';
+export * from './mcp';
