@@ -105,7 +105,7 @@ export function MediaDetailBody({
 
   /** 走搜索页「影视」通道（source=bitmagnet，scope=movie） */
   function onSearch() {
-    const ok = openHomeSearchFromItem(item, (t) => tabCtx?.scrollToTab(t));
+    const ok = openHomeSearchFromItem(item, (t, o) => tabCtx?.scrollToTab(t, o));
     if (!ok) toast('没有可用的片名用于搜索', 'error');
     else toast('已跳转影视搜索', 'success');
   }

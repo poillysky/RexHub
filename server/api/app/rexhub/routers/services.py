@@ -133,4 +133,9 @@ async def service_media(
         finally:
             upstream.close()
 
-    return StreamingResponse(chunks(), media_type=content_type)
+    return StreamingResponse(
+        chunks(),
+        media_type=content_type,
+        # 图标/封面等静态资源：浏览器本地缓存 1 天，避免切换列表/分区时反复回源
+        headers={"Cache-Control": "private, max-age=86400"},
+    )

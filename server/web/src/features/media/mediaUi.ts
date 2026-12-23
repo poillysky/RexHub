@@ -188,7 +188,7 @@ function isZhEnSearchable(s: string): boolean {
   return /[A-Za-z]/.test(s);
 }
 
-/** 影视跳 BT：主名保留；原名/别名仅中英，用顿号拼接；后端按词分别搜再 OR 合并。 */
+/** 影视跳 BT：主名（中文）与原语言标题都保留；其余别名仅中英，用顿号拼接；后端按词分别搜再 OR 合并。 */
 export function buildMediaSearchTerms(
   item: Pick<MediaItem, 'title' | 'originalTitle' | 'aka'>,
   opts?: { maxTerms?: number; maxLen?: number },
@@ -204,8 +204,9 @@ export function buildMediaSearchTerms(
     // 过长别名截断，避免整串超限
     if (s.length > 60) s = s.slice(0, 60).trim();
     if (s.length < SEARCH_KEYWORD_LENGTH_MIN) continue;
-    // 主名恒保留；originalTitle / aka 仅中英
-    if (i > 0 && !isZhEnSearchable(s)) continue;
+    // 主名与原语言标题（originalTitle）恒保留，日/韩/泰等原语言也参与搜索；其余别名仅中英
+    const isOriginal = i === 1;
+    if (i > 0 && !isOriginal && !isZhEnSearchable(s)) continue;
     const key = s.toLowerCase();
     if (seen.has(key)) continue;
     seen.add(key);
@@ -227,7 +228,7 @@ export function buildMediaSearchQuery(
 /** 影视 / 片商跳转仓库：双库同搜 */
 export function openHomeSearch(
   names: string[] | string,
-  scrollToTab?: (tab: TabRoute) => void,
+  scrollToTab?: (tab: TabRoute, opts?: { reset?: boolean }) => void,
   opts?: {
     source?: 'sehua' | 'bitmagnet';
     /** 115 转存目录：电影 / 电视剧 / 片商 */
@@ -256,13 +257,14 @@ export function openHomeSearch(
   } catch {
     return false;
   }
-  scrollToTab?.('/');
+  // 不重置首页状态：搜索结果已由上面的 home-search 事件写入，需保留结果页而不是回到落地页
+  scrollToTab?.('/', { reset: false });
   return true;
 }
 
 export function openHomeSearchFromItem(
   item: MediaItem,
-  scrollToTab?: (tab: TabRoute) => void,
+  scrollToTab?: (tab: TabRoute, opts?: { reset?: boolean }) => void,
 ): boolean {
   return openHomeSearch(
     [item.title, item.originalTitle || '', ...(item.aka || [])],

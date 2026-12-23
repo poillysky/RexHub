@@ -91,6 +91,8 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   const tabCtx = useTabNavigation();
   const activeTab = tabCtx?.activeTab;
   const tabReselect = tabCtx?.tabReselect ?? 0;
+  const reselectTab = tabCtx?.reselectTab ?? null;
+  const lastReselectRef = useRef(tabReselect);
   const [mode, setMode] = useState<HomeMode>('landing');
   const [draft, setDraft] = useState('');
   const [keyword, setKeyword] = useState('');
@@ -441,10 +443,12 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   });
 
   useEffect(() => {
-    if (activeTab !== '/' || tabReselect === 0) return;
-    // 再次点中 Tab 回到落地页（产品行为）
+    if (tabReselect === lastReselectRef.current) return;
+    // 只响应导航栏点击「搜索」：回到落地页（影视/片商搜索跳转传 reset:false，不触发）
+    if (reselectTab !== '/') return;
+    lastReselectRef.current = tabReselect;
     startTransition(() => goLanding());
-  }, [activeTab, tabReselect, goLanding]);
+  }, [reselectTab, tabReselect, goLanding]);
 
   useEffect(() => {
     const onSearchEvent = () => {

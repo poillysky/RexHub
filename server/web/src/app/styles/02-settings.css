@@ -823,6 +823,12 @@ html.theme-dark .settings-screen-root .network-panel .settings-nav__status--warn
 
 }
 
+/* 设置页卡片底部不再额外留 8px，避免单字段卡片上下留白失衡、整体显得偏高 */
+.settings-screen-root .app-section-body {
+  padding-bottom: 0;
+
+}
+
 .settings-screen-root .app-field {
   min-height: 44px;
   padding: 8px 0;
@@ -854,6 +860,14 @@ html.theme-dark .settings-screen-root .network-panel .settings-nav__status--warn
   font-size: 17px;
   letter-spacing: -0.022em;
   color: var(--ink);
+
+}
+
+/* 输入框收紧内边距与行高：去掉继承的 1.5 行高 + 双层 8px padding 把行撑高 */
+.settings-screen-root .app-field input {
+  padding: 4px 0;
+  line-height: 1.25;
+  min-height: 0;
 
 }
 

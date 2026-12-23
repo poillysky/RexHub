@@ -624,8 +624,9 @@ function PlaybackShelf({
 
 export function MakersScreen() {
   const tabCtx = useTabNavigation();
-  const activeTab = tabCtx?.activeTab;
   const tabReselect = tabCtx?.tabReselect ?? 0;
+  const reselectTab = tabCtx?.reselectTab ?? null;
+  const lastReselectRef = useRef(tabReselect);
   const [stack, setStack] = useState<Stack>({ kind: 'hub' });
   /** 搜索页条件（关键词 / tab / 筛选 / 页码），返回时原样恢复 */
   const [searchState, setSearchState] = useState<MakerSearchState | undefined>();
@@ -671,12 +672,14 @@ export function MakersScreen() {
   }, [hubMode, category]);
 
   useEffect(() => {
-    if (activeTab !== '/makers' || tabReselect === 0) return;
+    if (tabReselect === lastReselectRef.current) return;
+    if (reselectTab !== '/makers') return;
+    lastReselectRef.current = tabReselect;
     startTransition(() => {
       setSearchState(undefined);
       setStack({ kind: 'hub' });
     });
-  }, [activeTab, tabReselect]);
+  }, [reselectTab, tabReselect]);
 
   const openMaker = (hit: MakerHit, back?: Stack) =>
     pushPage({ kind: 'maker', name: hit.name, back });
@@ -1202,7 +1205,7 @@ export function MakersScreen() {
           }
           onOpenSearch={(q) => {
             // 详情页「搜索」走底栏「搜索」的片商通道；片商模块内的 AVDB 搜索只保留顶栏放大镜
-            openHomeSearch(q, (tab) => tabCtx?.scrollToTab(tab), {
+            openHomeSearch(q, (tab, o) => tabCtx?.scrollToTab(tab, o), {
               source: 'sehua',
               p115Source: 'maker',
             });

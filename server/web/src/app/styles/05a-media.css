@@ -1708,8 +1708,11 @@ img.soft-img[data-ready='1'] {
   font-variant-numeric: tabular-nums;
 }
 
-.media-person__wall {
-  gap: 14px 11px;
+.media-person__rail {
+  gap: 11px;
+  margin: 0;
+  padding-bottom: 4px;
+  overscroll-behavior-x: contain;
 }
 
 .media-person__skel {

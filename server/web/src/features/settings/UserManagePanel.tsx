@@ -9,7 +9,6 @@ import {
   Copy,
   KeyRound,
   LogOut,
-  Trash2,
   Users,
   Webhook,
 } from 'lucide-react';
@@ -1112,7 +1111,7 @@ export function UserManagePanel({
               <section className="app-section">
                 <div className="app-section-body">
                   <label className="app-field">
-                    <span className="app-label">输入用户名确认</span>
+                    <span className="app-label">确认删除</span>
                     <input
                       autoComplete="off"
                       placeholder={sub.user.username}
@@ -1122,23 +1121,17 @@ export function UserManagePanel({
                   </label>
                 </div>
               </section>
-              <ul className="settings-group">
-                <li>
-                  <button
-                    type="button"
-                    className="settings-nav settings-nav--danger"
-                    disabled={busy || deleteConfirm !== sub.user.username}
-                    onClick={() => void onDelete(sub.user)}
-                  >
-                    <span className="settings-nav__icon settings-nav__icon--danger" aria-hidden>
-                      <Trash2 size={14} strokeWidth={2.25} />
-                    </span>
-                    <span className="settings-nav__main">
-                      <span className="settings-nav__title">删除用户</span>
-                    </span>
-                  </button>
-                </li>
-              </ul>
+              <AppFootnote>请输入上方用户名以确认删除，操作不可恢复。</AppFootnote>
+              <div className="app-actions">
+                <button
+                  type="button"
+                  className="app-btn-danger app-btn-block"
+                  disabled={busy || deleteConfirm !== sub.user.username}
+                  onClick={() => void onDelete(sub.user)}
+                >
+                  删除用户
+                </button>
+              </div>
             </>
           )}
           <AppMsg onDismiss={() => setDetailMsg('')}>{detailMsg}</AppMsg>

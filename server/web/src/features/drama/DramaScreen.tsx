@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useEffect, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
 import { AppPush } from '@/components/ui/AppPush';
 import { useTabNavigation, type TabRoute } from '@/shell';
 import { useStackCover } from '@/hooks/useStackCover';
@@ -123,8 +123,9 @@ function parseDramaLocation(route: HashRoute): Stack | null {
 
 export function DramaScreen() {
   const tabCtx = useTabNavigation();
-  const activeTab = tabCtx?.activeTab;
   const tabReselect = tabCtx?.tabReselect ?? 0;
+  const reselectTab = tabCtx?.reselectTab ?? null;
+  const lastReselectRef = useRef(tabReselect);
   const [stack, setStack] = useState<Stack>({ kind: 'hub' });
   const hubCover = useStackCover(
     stack.kind !== 'hub',
@@ -149,9 +150,11 @@ export function DramaScreen() {
 
   // 再点当前 Tab：回到 Hub
   useEffect(() => {
-    if (activeTab !== '/drama' || tabReselect === 0) return;
+    if (tabReselect === lastReselectRef.current) return;
+    if (reselectTab !== '/drama') return;
+    lastReselectRef.current = tabReselect;
     startTransition(() => setStack({ kind: 'hub' }));
-  }, [activeTab, tabReselect]);
+  }, [reselectTab, tabReselect]);
 
   const hub = (
     <div {...hubCover}>

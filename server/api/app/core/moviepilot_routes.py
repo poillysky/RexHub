@@ -9,6 +9,7 @@ import re
 import time
 from typing import Any
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
@@ -282,6 +283,179 @@ def _resolve_person_id(src: str, person_id: str) -> str:
     return _douban_personage_id(person_id) or person_id
 
 
+# 豆瓣影人的 MP 接口只返回前 10 条作品（多为未上映新片，且分页参数无效），
+# 用 TMDB 同名影人补齐完整参演作品；条目 source 会是 tmdb。
+_TMDB_PERSON_MAP_TTL_S = 86400.0
+_tmdb_person_map: dict[str, tuple[float, int | None]] = {}
+_PERSON_ALL_PAGES_MAX = 20
+
+
+def _norm_person_name(text: str) -> str:
+    return re.sub(r"[\s·•.．\-_]+", "", str(text or "").casefold())
+
+
+def _tmdb_api_key() -> str:
+    raw = settings_store.get_setting(settings_store.TMDB_KEY) or {}
+    if isinstance(raw, dict):
+        return str(raw.get("apiKey") or raw.get("api_key") or "").strip()
+    return ""
+
+
+def _tmdb_person_id_by_name(name: str) -> int | None:
+    """TMDB 按姓名查影人 ID：仅接受同名/别名命中，避免张冠李戴。"""
+    key = str(name or "").strip()
+    if not key:
+        return None
+    now = time.time()
+    cached = _tmdb_person_map.get(key)
+    if cached and now - cached[0] < _TMDB_PERSON_MAP_TTL_S:
+        return cached[1]
+    api_key = _tmdb_api_key()
+    resolved: int | None = None
+    if api_key:
+        try:
+            from app.core.outbound_http import resolve_proxy_url
+
+            proxy = resolve_proxy_url()
+            kw: dict[str, Any] = {
+                "timeout": 12.0,
+                "trust_env": False,
+                "follow_redirects": True,
+            }
+            if proxy:
+                kw["proxy"] = proxy
+            with httpx.Client(**kw) as client:
+                resp = client.get(
+                    "https://api.themoviedb.org/3/search/person",
+                    params={
+                        "api_key": api_key,
+                        "query": key,
+                        "language": "zh-CN",
+                        "include_adult": "false",
+                    },
+                )
+            if resp.status_code < 400:
+                results = (resp.json() or {}).get("results") or []
+                target = _norm_person_name(key)
+                best_score = -1.0
+                for row in results:
+                    if not isinstance(row, dict):
+                        continue
+                    rid = row.get("id")
+                    if rid is None or str(rid).strip() == "":
+                        continue
+                    names = [
+                        row.get("name"),
+                        row.get("original_name"),
+                        *(row.get("also_known_as") or []),
+                    ]
+                    normed = [
+                        _norm_person_name(str(n)) for n in names if str(n or "").strip()
+                    ]
+                    if not target or not normed:
+                        continue
+                    exact = target in normed
+                    partial = any(
+                        n and (n in target or target in n) for n in normed
+                    )
+                    if not exact and not partial:
+                        continue
+                    try:
+                        popularity = float(row.get("popularity") or 0)
+                    except (TypeError, ValueError):
+                        popularity = 0.0
+                    score = popularity + (1000.0 if exact else 0.0)
+                    if score > best_score:
+                        best_score = score
+                        resolved = int(rid)
+        except Exception:
+            resolved = None
+    if len(_tmdb_person_map) > 256:
+        _tmdb_person_map.clear()
+    _tmdb_person_map[key] = (now, resolved)
+    return resolved
+
+
+def _person_name_from_mp(src: str, pid: str) -> str:
+    """取影人姓名：优先复用 /moviepilot/person 缓存，没有再查 MP。"""
+    cache_key = f"person:{src}:{pid}"
+    hit = _person_cache.get(cache_key)
+    if hit and isinstance(hit[1], dict) and hit[1].get("name"):
+        return str(hit[1]["name"])
+    candidates = [pid]
+    if src == "douban":
+        mapped = _douban_personage_id(pid)
+        if mapped and mapped not in candidates:
+            candidates.append(mapped)
+    for cand in candidates:
+        try:
+            raw = _mp_get(f"{src}/person/{_seg(cand, '影人 ID')}")
+        except HTTPException:
+            continue
+        person = _normalize_person(raw, src, pid)
+        name = str(person.get("name") or "").strip()
+        if name:
+            _person_cache[cache_key] = (time.time(), person)
+            return name
+    return ""
+
+
+def _tmdb_person_full_credits(tmdb_id: int) -> list[dict[str, Any]]:
+    items: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for page_no in range(1, _PERSON_ALL_PAGES_MAX + 1):
+        try:
+            raw_rows = _mp_get(
+                f"tmdb/person/credits/{_seg(str(tmdb_id), '影人 ID')}",
+                {"page": str(page_no)},
+            )
+        except HTTPException:
+            break
+        rows = raw_rows if isinstance(raw_rows, list) else []
+        if not rows:
+            break
+        for raw in rows:
+            item = _normalize_item(raw)
+            if not item:
+                continue
+            uniq = f"{item['source']}:{item['id']}"
+            if uniq in seen:
+                continue
+            seen.add(uniq)
+            items.append(item)
+        if len(rows) < _PERSON_PAGE_SIZE:
+            break
+    return items
+
+
+def _tmdb_full_credits_for_person(src: str, pid: str) -> list[dict[str, Any]]:
+    name = _person_name_from_mp(src, pid)
+    if not name:
+        return []
+    tmdb_id = _tmdb_person_id_by_name(name)
+    if not tmdb_id:
+        return []
+    return _tmdb_person_full_credits(tmdb_id)
+
+
+def _tmdb_person_detail_for(src: str, pid: str) -> dict[str, Any] | None:
+    """非 TMDB 源的影人详情统一解析到 TMDB；匹配不到返回 None 由调用方回退。"""
+    name = _person_name_from_mp(src, pid)
+    if not name:
+        return None
+    tmdb_id = _tmdb_person_id_by_name(name)
+    if not tmdb_id:
+        return None
+    try:
+        raw = _mp_get(f"tmdb/person/{_seg(str(tmdb_id), '影人 ID')}")
+    except HTTPException:
+        return None
+    person = _normalize_person(raw, "tmdb", str(tmdb_id))
+    if not str(person.get("name") or "").strip():
+        return None
+    return person
+
+
 @router.get("/moviepilot/person")
 def moviepilot_person(source: str, id: str) -> dict[str, Any]:
     src, key_source = _person_source(source)
@@ -294,6 +468,15 @@ def moviepilot_person(source: str, id: str) -> dict[str, Any]:
     hit = _person_cache.get(cache_key)
     if hit and now - hit[0] < _CACHE_TTL_S:
         return _wrap(hit[1])
+
+    # 影人资料统一走 TMDB：豆瓣等源按姓名解析到 TMDB 影人，匹配不到再回退原源
+    if src != "tmdb":
+        tmdb_person = _tmdb_person_detail_for(src, pid)
+        if tmdb_person:
+            _person_cache[cache_key] = (now, tmdb_person)
+            if len(_person_cache) > 128:
+                _person_cache.clear()
+            return _wrap(tmdb_person)
 
     person = _normalize_person(
         _mp_get(f"{src}/person/{_seg(pid, '影人 ID')}"), key_source, pid
@@ -328,6 +511,21 @@ def moviepilot_person_credits(
     hit = _person_cache.get(cache_key)
     if hit and now - hit[0] < _CACHE_TTL_S:
         return _wrap(hit[1])
+
+    # 非 TMDB 源作品统一按 TMDB 影人取完整作品；匹配不到回退原源接口
+    if src != "tmdb":
+        full_items = _tmdb_full_credits_for_person(src, pid)
+        if full_items:
+            data = {
+                "personId": pid,
+                "page": 1,
+                "items": full_items,
+                "hasMore": False,
+            }
+            _person_cache[cache_key] = (now, data)
+            if len(_person_cache) > 128:
+                _person_cache.clear()
+            return _wrap(data)
 
     rows = _mp_get(
         f"{src}/person/credits/{_seg(_resolve_person_id(src, pid), '影人 ID')}",

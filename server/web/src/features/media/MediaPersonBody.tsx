@@ -1,7 +1,6 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Loader2 } from 'lucide-react';
 import {
   proxiedCoverUrl,
   type MediaCastPerson,
@@ -204,9 +203,9 @@ export function MediaPersonBody({
           <div className="media-person__year-head media-person__year-head--skel">
             <span className="media-person__skel-bar" />
           </div>
-          <div className="media-wall media-wall--skel">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <span key={i} className="media-poster-skel media-poster-skel--wall" />
+          <div className="media-shelf__rail media-shelf__rail--skel media-person__rail" aria-hidden>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <span key={i} className="media-poster-skel" />
             ))}
           </div>
         </div>
@@ -227,13 +226,13 @@ export function MediaPersonBody({
                 <h3 className="media-person__year-title">{g.year}</h3>
                 <span className="media-person__year-count">{g.items.length} 部</span>
               </div>
-              <div className="media-wall media-person__wall">
+              <div className="media-shelf__rail media-person__rail">
                 {g.items.map((it) => (
                   <MediaPosterCard
                     key={`${it.source}-${it.id}`}
                     item={it}
                     category={it.mediaType === 'tv' ? 'tv' : 'movie'}
-                    size="md"
+                    size="sm"
                     onClick={() => onOpen(it)}
                   />
                 ))}
@@ -246,17 +245,13 @@ export function MediaPersonBody({
         <p className="media-empty allow-select">{moreErr}</p>
       ) : null}
 
-      {!loading && !err && works.hasNextPage ? (
+      {!loading && !err && works.hasNextPage && !works.isFetchingNextPage ? (
         <button
           type="button"
           className="media-person__more"
-          disabled={works.isFetchingNextPage}
           onClick={() => void works.fetchNextPage()}
         >
-          {works.isFetchingNextPage ? (
-            <Loader2 size={15} className="media-person__spinner" aria-hidden />
-          ) : null}
-          {works.isFetchingNextPage ? '加载中' : '加载更多作品'}
+          {works.isFetchNextPageError ? '加载失败，点击重试' : '加载更多作品'}
         </button>
       ) : null}
     </div>

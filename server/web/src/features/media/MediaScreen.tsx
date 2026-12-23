@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useEffect, useState } from 'react';
+import { startTransition, useEffect, useRef, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 import {
@@ -265,8 +265,9 @@ function parseMediaLocation(route: HashRoute): {
 export function MediaScreen() {
   const tabCtx = useTabNavigation();
   const { toast } = useOverlay();
-  const activeTab = tabCtx?.activeTab;
   const tabReselect = tabCtx?.tabReselect ?? 0;
+  const reselectTab = tabCtx?.reselectTab ?? null;
+  const lastReselectRef = useRef(tabReselect);
   const queryClient = useQueryClient();
   const [stack, setStack] = useState<Stack>({ kind: 'hub' });
   const [hubTab, setHubTab] = useState<HubTab>('movie');
@@ -354,9 +355,11 @@ export function MediaScreen() {
   const source: MediaSourceId = 'tmdb';
 
   useEffect(() => {
-    if (activeTab !== '/media' || tabReselect === 0) return;
+    if (tabReselect === lastReselectRef.current) return;
+    if (reselectTab !== '/media') return;
+    lastReselectRef.current = tabReselect;
     startTransition(() => setStack({ kind: 'hub' }));
-  }, [activeTab, tabReselect]);
+  }, [reselectTab, tabReselect]);
 
   const openDetail = (
     category: MediaCategoryId,

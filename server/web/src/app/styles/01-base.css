@@ -446,7 +446,9 @@ select:focus-visible,
 
 .app-btn-primary,
 
-.app-btn-secondary {
+.app-btn-secondary,
+
+.app-btn-danger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -488,9 +490,25 @@ select:focus-visible,
 
 }
 
+.app-btn-danger {
+  border: 0;
+  color: #fff;
+  background: linear-gradient(180deg, #ff6961 0%, #ff3b30 100%);
+  box-shadow: 0 4px 14px rgba(255, 59, 48, 0.22);
+
+}
+
+.app-btn-danger:active {
+  opacity: 0.9;
+  transform: scale(0.99);
+
+}
+
 .app-btn-primary:disabled,
 
-.app-btn-secondary:disabled {
+.app-btn-secondary:disabled,
+
+.app-btn-danger:disabled {
   opacity: 0.55;
 
 }

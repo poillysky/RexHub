@@ -1,6 +1,6 @@
 'use client';
 
-import { startTransition, useEffect, useState, type ComponentType } from 'react';
+import { startTransition, useEffect, useRef, useState, type ComponentType } from 'react';
 import {
   ChevronRight,
   Clapperboard,
@@ -215,8 +215,9 @@ const SECTIONS: Section[] = [
 export function SettingsScreen() {
   const { logout, isAdmin } = useAuth();
   const tabCtx = useTabNavigation();
-  const activeTab = tabCtx?.activeTab;
   const tabReselect = tabCtx?.tabReselect ?? 0;
+  const reselectTab = tabCtx?.reselectTab ?? null;
+  const lastReselectRef = useRef(tabReselect);
   const [panel, setPanel] = useState<Panel>('hub');
   const hubCover = useStackCover(panel !== 'hub', 'settings-hub', 'settings-hub');
   // AI 设置接口仅管理员可用，普通用户不展示入口，避免点进去全是 403
@@ -224,9 +225,11 @@ export function SettingsScreen() {
 
   // 再次点「更多」：回到 Hub（iOS 习惯）；切走不强制清栈
   useEffect(() => {
-    if (activeTab !== '/settings' || tabReselect === 0) return;
+    if (tabReselect === lastReselectRef.current) return;
+    if (reselectTab !== '/settings') return;
+    lastReselectRef.current = tabReselect;
     startTransition(() => setPanel('hub'));
-  }, [activeTab, tabReselect]);
+  }, [reselectTab, tabReselect]);
 
   async function onLogout() {
     await logout();

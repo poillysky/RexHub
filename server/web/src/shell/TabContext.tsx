@@ -37,9 +37,11 @@ interface TabContextValue {
   activeTab: TabRoute;
   /** 当前 Tab 索引（指示条 / 轨道位移） */
   scrollProgress: number;
-  scrollToTab: (tab: TabRoute) => void;
+  scrollToTab: (tab: TabRoute, opts?: { reset?: boolean }) => void;
   /** 再次点击当前 Tab：子页应回到 Hub */
   tabReselect: number;
+  /** 最近一次通过导航栏要求重置的 Tab（配合 tabReselect 使用，避免串台） */
+  reselectTab: TabRoute | null;
 }
 
 function subscribeTabLocation(onChange: () => void) {
@@ -67,6 +69,7 @@ export function TabProvider({ children }: { children: ReactNode }) {
     () => null,
   );
   const [tabReselect, setTabReselect] = useState(0);
+  const [reselectTab, setReselectTab] = useState<TabRoute | null>(null);
   /** 地址栏即 Tab 真相：返回 / 前进跨 Tab 时自动跟随 */
   const activeTab = locatedTab ?? '/';
   const scrollProgress = TAB_ROUTES.indexOf(activeTab);
@@ -106,14 +109,18 @@ export function TabProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const scrollToTab = useCallback(
-    (tab: TabRoute) => {
+    (tab: TabRoute, opts?: { reset?: boolean }) => {
       const index = TAB_ROUTES.indexOf(tab);
       if (index === -1) return;
 
       prepareTabSwitch();
 
-      // 点击导航栏按钮默认回到对应主页面：通知子页回到 Hub
-      setTabReselect((n) => n + 1);
+      // 点击导航栏按钮默认回到对应主页面：通知子页回到 Hub；
+      // 程序化跳转（如影视/片商「搜索」跳首页结果页）传 reset:false，避免把目标页状态重置掉
+      if (opts?.reset !== false) {
+        setReselectTab(tab);
+        setTabReselect((n) => n + 1);
+      }
       if (tab === activeTabRef.current) return;
 
       // 压一层历史：系统返回可以回到上一个浏览页面；
@@ -130,6 +137,7 @@ export function TabProvider({ children }: { children: ReactNode }) {
         scrollProgress,
         scrollToTab,
         tabReselect,
+        reselectTab,
       }}
     >
       {children}

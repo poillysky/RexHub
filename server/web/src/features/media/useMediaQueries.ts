@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect } from 'react';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   fetchMpList,
@@ -98,14 +99,14 @@ export function useMpPerson(opts: {
   });
 }
 
-/** MoviePilot 影人作品（每页 24 条，滚动到底加载更多） */
+/** MoviePilot 影人作品（每页 24 条，自动连续拉取后续页，展示完整参演作品） */
 export function useMpPersonWorks(opts: {
   source: MediaSourceId;
   personId?: string;
   enabled?: boolean;
 }) {
   const personId = String(opts.personId || '').trim();
-  return useInfiniteQuery({
+  const query = useInfiniteQuery({
     queryKey: mediaKeys.personWorks(opts.source, personId),
     queryFn: ({ pageParam, signal }) =>
       fetchMpPersonWorks({
@@ -119,6 +120,19 @@ export function useMpPersonWorks(opts: {
     enabled: (opts.enabled ?? true) && Boolean(personId),
     staleTime: 10 * 60 * 1000,
   });
+
+  // 首屏只取第一页时按发行日期倒序多是最新/未上映作品，旧作全在后续页：
+  // 进入影人页后自动把剩余分页全部拉完；失败则停下，保留下方手动重试按钮
+  const shouldAutoLoad =
+    query.hasNextPage &&
+    !query.isFetchingNextPage &&
+    !query.isFetchNextPageError;
+  useEffect(() => {
+    if (!shouldAutoLoad) return;
+    void query.fetchNextPage();
+  }, [shouldAutoLoad, query.fetchNextPage]);
+
+  return query;
 }
 
 /** MoviePilot 推荐 / 探索列表（服务端已归一为 MediaItem） */
