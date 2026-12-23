@@ -18,6 +18,7 @@ FORUM_SEHUATANG_KEY = "forum.sehuatang"
 AI_LLM_KEY = "ai.llm"
 AI_EMBED_KEY = "ai.embed"
 CLOUDSAVER_KEY = "cloudsaver"
+P2PSEARCH_KEY = "p2psearch"
 
 
 # --- 进程内 TTL 缓存 -------------------------------------------------------

@@ -19,6 +19,7 @@ const SOURCE_LABELS: Record<string, string> = {
   cloudsaver: 'CloudSaver',
   sehuatang: '色花堂',
   avdb: 'AVDB',
+  p2psearch: 'P2P Search',
 };
 
 /** 结果列表区：筛选、提示、错误/空态、卡片列表、连续加载状态 */
@@ -112,13 +113,14 @@ export function HomeResultsBody({ h, scrollBodyRef, sentinelRef }: Props) {
       ) : (
         <>
           <div className="bm-result-list">
-            {h.items.map((item) => (
+            {h.items.map((item, index) => (
               <ResourceCard
-                key={item.hash}
+                key={`${item.hash}-${item.source_url || ''}-${index}`}
                 item={item}
                 keywords={h.resultKeywords}
                 cropRegion={h.searchRegion || undefined}
                 onOpen={h.openSehualDetail}
+                saveSource="search"
               />
             ))}
           </div>

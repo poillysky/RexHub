@@ -16,7 +16,7 @@ function SourceRow({
 }: {
   label: string;
   name: string;
-  cid: string;
+  cid?: string;
   disabled: boolean;
   onChange: () => void;
 }) {
@@ -29,7 +29,7 @@ function SourceRow({
         <span className="settings-nav__main">
           <span className="settings-nav__title">{label}</span>
           <span className="settings-nav__desc allow-select">
-            {name} · CID {cid || '0'}
+            {cid != null ? `${name} · CID ${cid || '0'}` : name}
           </span>
         </span>
         <span className="settings-inline-action">更改</span>
@@ -54,6 +54,8 @@ export function P115Overview({ p }: { p: P115PanelState }) {
     spaceTotalText,
     hint,
     targets,
+    makerTargets,
+    makerKinds,
     account,
     configured,
     browseFolders,
@@ -220,19 +222,60 @@ export function P115Overview({ p }: { p: P115PanelState }) {
         </div>
       </div>
 
-      <p className="settings-group-label">转存目录</p>
-      <ul className="settings-group">
-        {SAVE_SOURCES.map((src) => (
-          <SourceRow
-            key={src.key}
-            label={src.label}
-            name={folderDisplayName(targets[src.key])}
-            cid={targets[src.key].folderCid}
-            disabled={settingsLocked}
-            onChange={() => void browseFolders(src.key, targets[src.key].folderCid || '0')}
-          />
-        ))}
-      </ul>
+      {(
+        [
+          { label: '搜索', keys: ['search', 'paste', 'boards'] as const },
+          { label: '影视', keys: ['media', 'movie', 'tv'] as const },
+          { label: '片商', keys: ['maker'] as const },
+        ] as const
+      ).map((group) => (
+        <div key={group.label}>
+          <p className="settings-group-label">{group.label}</p>
+          <ul className="settings-group">
+            {group.keys.map((key) => {
+              const src = SAVE_SOURCES.find((s) => s.key === key);
+              if (!src) return null;
+              return (
+                <SourceRow
+                  key={src.key}
+                  label={src.label}
+                  name={folderDisplayName(targets[src.key])}
+                  cid={targets[src.key].folderCid}
+                  disabled={settingsLocked}
+                  onChange={() =>
+                    void browseFolders(src.key, targets[src.key].folderCid || '0')
+                  }
+                />
+              );
+            })}
+            {group.label === '片商' && makerKinds.length > 0
+              ? makerKinds.map((kind) => {
+                  const t = makerTargets[kind.id];
+                  const configured = Boolean(t && (t.folderCid || t.folderName));
+                  return (
+                    <SourceRow
+                      key={kind.id}
+                      label={kind.label || kind.id}
+                      name={
+                        configured
+                          ? folderDisplayName(t)
+                          : '未配置（归入片商目录）'
+                      }
+                      cid={configured ? t.folderCid : undefined}
+                      disabled={settingsLocked}
+                      onChange={() =>
+                        void browseFolders(
+                          `kind:${kind.id}`,
+                          configured ? t.folderCid || '0' : '0',
+                        )
+                      }
+                    />
+                  );
+                })
+              : null}
+          </ul>
+        </div>
+      ))}
         </>
       )}
     </div>

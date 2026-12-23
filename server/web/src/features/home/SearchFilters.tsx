@@ -20,18 +20,21 @@ const SOURCE_LABEL: Record<ScopeSearchSource | "all", string> = {
   cloudsaver: "CloudSaver",
   sehuatang: "色花堂",
   avdb: "AVDB",
+  p2psearch: "P2P Search",
 };
 
 const MOVIE_SOURCES: (ScopeSearchSource | "all")[] = [
   "all",
   "bitmagnet",
   "cloudsaver",
+  "p2psearch",
 ];
 const MAKER_SOURCES: (ScopeSearchSource | "all")[] = [
   "all",
   "avdb",
   "bitmagnet",
   "sehuatang",
+  "p2psearch",
 ];
 
 type FilterKey = "source" | "sort" | "time" | "size";

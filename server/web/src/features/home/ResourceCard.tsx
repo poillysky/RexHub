@@ -1,12 +1,9 @@
-'use client';
 
 import { memo, useMemo, useState, type MouseEvent } from 'react';
 import type { ResourceItem } from '@/types/resource';
-import { formatByteSize, formatDate, parseHighlight } from '@/lib/format';
-import {
-  normalizeResourceView,
-  parseEd2kLink,
-} from '@/lib/resourceView';
+import type { P115SaveSource } from '@/lib/api';
+import { parseHighlight } from '@/lib/format';
+import { normalizeResourceView, parseEd2kLink } from '@/lib/resourceView';
 import { copyText } from '@/lib/clipboard';
 import { AppMsg } from '@/components/ui/AppMsg';
 import { ContextMenu } from '@/components/ui/ContextMenu';
@@ -14,101 +11,32 @@ import { useLongPress } from '@/hooks/useLongPress';
 import { useHaptics } from '@/shell';
 import {
   getEd2kCopyText,
-  linkKindOf,
   linksForResource,
   normalizeLinkKind,
 } from '@/lib/detailResource';
 import { SEARCH_DISPLAY_FILES_MAX } from '@/config/search';
+import { P115SaveButton } from './P115SaveButton';
 
-const LINK_KIND_LABEL: Record<string, string> = {
-  magnet: '磁力',
-  ed2k: 'ed2k',
-  share115: '115',
-  '115share': '115',
-  unavailable: '占位',
-  stub: '占位',
-};
-
-function shortHash(hash: string): string {
-  const h = hash.trim().toUpperCase();
-  if (h.length <= 16) return h;
-  return `${h.slice(0, 8)}…${h.slice(-6)}`;
-}
-
-function decodeEd2kName(raw: string): string {
-  try {
-    return decodeURIComponent(raw.replace(/\+/g, ' '));
-  } catch {
-    return raw;
-  }
-}
-
-function summarizeLink(link: string): {
-  kind: ReturnType<typeof normalizeLinkKind>;
-  kindLabel: string;
-  primary: string;
-  secondary: string;
-} {
-  const kind = normalizeLinkKind(linkKindOf(link));
-  if (kind === 'magnet') {
-    return {
-      kind,
-      kindLabel: '磁力',
-      primary: link.trim(),
-      secondary: '',
-    };
-  }
-  if (kind === 'ed2k') {
-    const parsed = parseEd2kLink(link);
-    const name = parsed?.filename ? decodeEd2kName(parsed.filename) : '';
-    const size = parsed?.size ? formatByteSize(Number(parsed.size)) : '';
-    const hash = parsed?.hash || '';
-    return {
-      kind,
-      kindLabel: 'ed2k',
-      primary: name || link.trim(),
-      secondary: [size, hash ? shortHash(hash) : ''].filter(Boolean).join(' · '),
-    };
-  }
-  if (kind === '115share') {
-    let host = '115 分享';
-    try {
-      host = new URL(link).hostname.replace(/^www\./, '');
-    } catch {
-      /* ignore */
-    }
-    return {
-      kind,
-      kindLabel: '115',
-      primary: host,
-      secondary: link.replace(/^https?:\/\//i, ''),
-    };
-  }
-  return {
-    kind,
-    kindLabel: kind === 'stub' ? '占位' : '链接',
-    primary: link.slice(0, 48) || '不可用',
-    secondary: kind === 'stub' ? '暂无可用下载' : link.slice(0, 64),
-  };
-}
-
-function CardLinksBody({
-  links,
+function CardResourcesBody({
+  names,
+  total,
   kind,
   onOpen,
 }: {
-  links: string[];
+  names: string[];
+  total: number;
   kind: ReturnType<typeof normalizeLinkKind>;
   onOpen: () => void;
 }) {
-  const shown = links.slice(0, SEARCH_DISPLAY_FILES_MAX);
-  const hidden = Math.max(0, links.length - shown.length);
+  const shown = names.slice(0, SEARCH_DISPLAY_FILES_MAX);
+  const count = Math.max(total, names.length);
+  const hidden = Math.max(0, count - shown.length);
 
-  if (!links.length) {
+  if (!shown.length) {
     return (
       <div className="bm-card__body">
         <p className="bm-card__links-empty">
-          {kind === 'stub' ? '暂无可用下载链接' : '暂无链接'}
+          {kind === 'stub' ? '暂无可用下载链接' : '暂无资源'}
         </p>
       </div>
     );
@@ -117,37 +45,23 @@ function CardLinksBody({
   return (
     <div className="bm-card__body bm-card__body--links">
       <ul className="bm-card__links">
-        {shown.map((link, index) => {
-          const row = summarizeLink(link);
-          return (
-            <li
-              key={`${link}-${index}`}
-              className={`bm-card__link-row bm-card__link-row--${row.kind}`}
-            >
+        {shown.map((name, index) => (
+          <li key={`${name}-${index}`} className="bm-card__link-row">
+            <span className="bm-card__link-idx" aria-hidden>
+              {String(index + 1).padStart(2, '0')}.
+            </span>
+            <div className="bm-card__link-main">
               <button
                 type="button"
-                className="bm-card__link-main"
+                className="bm-card__res-name allow-select"
                 onClick={onOpen}
-                title={link}
+                title={name}
               >
-                <span className="bm-card__link-text">
-                  <span
-                    className={`bm-card__link-primary allow-select${
-                      row.kind === 'magnet' ? ' bm-card__link-primary--uri' : ''
-                    }`}
-                  >
-                    {row.primary}
-                  </span>
-                  {row.secondary ? (
-                    <span className="bm-card__link-secondary allow-select">
-                      {row.secondary}
-                    </span>
-                  ) : null}
-                </span>
+                {name}
               </button>
-            </li>
-          );
-        })}
+            </div>
+          </li>
+        ))}
       </ul>
       {hidden > 0 ? (
         <button
@@ -155,43 +69,76 @@ function CardLinksBody({
           className="bm-card__links-more"
           onClick={onOpen}
         >
-          另有 {hidden} 条，进详情查看
+          另有 {hidden} 个资源，进详情查看
         </button>
       ) : null}
     </div>
   );
 }
 
-/** 色花卡片：标题 / ed2k·磁力链接 / 底栏 */
+/** 色花卡片：帖子标题 / 部分资源名称 / 底栏 */
 function ResourceCardInner({
   item,
   keywords = [],
   onOpen,
   badge,
+  badgeSource,
+  saveSource,
 }: {
   item: ResourceItem;
   keywords?: string[];
   onOpen: (hash: string) => void;
   badge?: string;
+  badgeSource?: string;
+  /** 115 转存目录来源，按入口显式传入 */
+  saveSource: P115SaveSource;
   /** 保留兼容；列表不再展示预览图 */
   cropRegion?: string;
 }) {
   const [msg, setMsg] = useState('');
   const [menuOpen, setMenuOpen] = useState(false);
   const haptics = useHaptics();
-  const { view, title, kind, kindLabel, count, links, copyTextAll } = useMemo(() => {
-    const v = normalizeResourceView(item);
-    const k = normalizeLinkKind(v.link_kind);
-    return {
-      view: v,
-      title: v.title || v.name || v.hash,
-      kind: k,
-      kindLabel: LINK_KIND_LABEL[v.link_kind] || LINK_KIND_LABEL[k] || '链接',
-      count: v.files_count || v.files?.length || 0,
-      links: linksForResource(v),
-      copyTextAll: getEd2kCopyText(v),
-    };
-  }, [item]);
+  const { view, title, kind, links, copyTextAll, resourceNames, resourceCount } =
+    useMemo(() => {
+      const v = normalizeResourceView(item);
+      const k = normalizeLinkKind(v.link_kind);
+      const linkList = linksForResource(v);
+      const names = (
+        v.resource_names?.length
+          ? v.resource_names
+          : (v.resources || []).map((r) => r.name)
+      ).filter((x) => String(x || '').trim());
+      let fallbackNames = names.length
+        ? names
+        : (v.files || []).map((f) => f.path).filter(Boolean);
+      if (!fallbackNames.length) {
+        fallbackNames = linkList
+          .map((link) => {
+            const ed2k = parseEd2kLink(link);
+            if (ed2k?.filename) return ed2k.filename;
+            const m = link.match(/[?&]dn=([^&]+)/i);
+            if (!m) return '';
+            try {
+              return decodeURIComponent(m[1].replace(/\+/g, ' '));
+            } catch {
+              return m[1];
+            }
+          })
+          .filter(Boolean);
+      }
+      const total =
+        Number(v.resource_count || 0) ||
+        Math.max(fallbackNames.length, linkList.length);
+      return {
+        view: v,
+        title: v.title || v.name || v.hash,
+        kind: k,
+        links: linkList,
+        copyTextAll: getEd2kCopyText(v),
+        resourceNames: fallbackNames,
+        resourceCount: total,
+      };
+    }, [item]);
 
   const cardRef = useLongPress<HTMLElement>(() => {
     haptics.trigger('nudge');
@@ -245,8 +192,7 @@ function ResourceCardInner({
           },
         ]}
       />
-      {badge ? <span className="bm-card__badge">{badge}</span> : null}
-      <header className={`bm-card__head${badge ? ' bm-card__head--badged' : ''}`}>
+      <header className="bm-card__head">
         <button
           type="button"
           className="bm-card__title allow-select"
@@ -254,41 +200,66 @@ function ResourceCardInner({
           onClick={() => onOpen(view.hash)}
         >
           <span
-            className="bm-card__title-text"
-            dangerouslySetInnerHTML={{
-              __html: parseHighlight(title, keywords),
-            }}
-          />
+            className={`bm-card__title-text${
+              badge ? ' bm-card__title-text--inline-badge' : ''
+            }`}
+          >
+            {badge ? (
+              <span
+                className={`bm-card__badge bm-card__badge--inline${
+                  badgeSource ? ` bm-card__badge--${badgeSource}` : ''
+                }`}
+              >
+                {badge}
+              </span>
+            ) : null}
+            <span
+              dangerouslySetInnerHTML={{
+                __html: parseHighlight(title, keywords),
+              }}
+            />
+          </span>
         </button>
       </header>
-      <CardLinksBody
-        links={links}
+      <CardResourcesBody
+        names={resourceNames}
+        total={resourceCount}
         kind={kind}
         onOpen={() => onOpen(view.hash)}
       />
       <footer className="bm-card__foot">
-        <button
-          type="button"
-          className="bm-card__magnet"
-          onClick={(e) => void onCopyLink(e)}
-        >
-          <span aria-hidden="true">{kind === 'magnet' ? '🧲' : '🔗'}</span>
-          {kindLabel}
-        </button>
-        <div className="bm-card__meta">
-          {view.size ? (
-            <span className="bm-card__chip">大小 {formatByteSize(view.size)}</span>
+        {copyTextAll ? (
+          <span className="bm-card__magnet-ico" aria-hidden="true">
+            {kind === 'magnet' ? '🧲' : '🔗'}
+          </span>
+        ) : null}
+        <div className="bm-card__meta bm-card__meta--lead">
+          <span className="bm-card__chip">
+            {resourceCount > 1 ? '多资源' : '单资源'}
+          </span>
+          {view.published_at ? (
+            <span className="bm-card__chip">发布 {view.published_at}</span>
           ) : null}
-          {count > 0 ? (
-            <span className="bm-card__chip">文件 {count}</span>
-          ) : null}
-          {view.board_name ? (
-            <span className="bm-card__chip">{view.board_name}</span>
-          ) : null}
-          {view.created_at ? (
-            <span className="bm-card__chip">创建 {formatDate(view.created_at)}</span>
+          {kind === '115share' ? (
+            <span className="bm-card__chip">网盘</span>
           ) : null}
         </div>
+        {copyTextAll ? (
+          <button
+            type="button"
+            className="bm-card__magnet"
+            onClick={(e) => void onCopyLink(e)}
+          >
+            复制链接
+          </button>
+        ) : null}
+        <P115SaveButton
+          item={view}
+          urls={links}
+          source={saveSource}
+          className="bm-card__magnet bm-card__magnet--primary"
+          onToast={setMsg}
+        />
       </footer>
       <AppMsg onDismiss={() => setMsg('')}>{msg}</AppMsg>
     </article>

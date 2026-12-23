@@ -34,6 +34,7 @@ from app.p115.extract_store import (
     _state,
     _state_lock,
     get_config,
+    snapshot,
     work_root,
 )
 from app.p115.naming import ARCHIVE_RE, PASSWORD_CAPTURE_RE

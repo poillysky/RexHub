@@ -1,17 +1,17 @@
 'use client';
 
-import { useState, type MouseEvent } from 'react';
-import { copyText } from '@/lib/clipboard';
 import { formatByteSize } from '@/lib/format';
 import { parseEd2kLink } from '@/lib/resourceView';
 import type { P115SaveSource, ScopeSearchItem } from '@/lib/api';
-import { AppMsg } from '@/components/ui/AppMsg';
-import { P115SaveButton } from './P115SaveButton';
+import type { ResourceItem } from '@/types/resource';
+import { ResourceCard } from './ResourceCard';
 
+/** 一键复制该条目的全部下载链接（磁力 / ed2k / 网盘链接，去重后按行拼接） */
 export function scopeCopyTarget(item: ScopeSearchItem): string {
-  if (item.magnet) return item.magnet;
-  if (item.ed2k) return item.ed2k;
-  return item.links[0]?.url || '';
+  const urls = scopeUrls(item)
+    .map((u) => u.trim())
+    .filter(Boolean);
+  return [...new Set(urls)].join('\n');
 }
 
 type LinkRow = {
@@ -19,6 +19,7 @@ type LinkRow = {
   primary: string;
   secondary: string;
   url: string;
+  password?: string;
 };
 
 function shortHash(hash: string): string {
@@ -67,6 +68,7 @@ export function scopeLinkRows(item: ScopeSearchItem): LinkRow[] {
       primary: link.label || '链接',
       secondary: link.password ? `${url} · 提取码 ${link.password}` : url,
       url,
+      password: link.password || undefined,
     });
   }
   return rows;
@@ -82,6 +84,7 @@ export function scopeSaveItem(item: ScopeSearchItem) {
     name: item.title,
     title: item.title,
     link_kind: item.magnet ? 'magnet' : item.ed2k ? 'ed2k' : '115share',
+    board_fid: item.boardFid ?? null,
   };
 }
 
@@ -89,6 +92,53 @@ export function scopeUrls(item: ScopeSearchItem): string[] {
   return [item.magnet, item.ed2k, ...item.links.map((l) => l.url)].filter(
     (u): u is string => Boolean(u),
   );
+}
+
+export function scopeResourceItem(item: ScopeSearchItem): ResourceItem {
+  const urls = scopeUrls(item);
+  const primary = urls[0] || '';
+  const names = (item.resourceNames || [])
+    .map((x) => String(x || '').trim())
+    .filter(Boolean);
+  const resourceName = names[0] || item.title;
+  const kind = item.magnet
+    ? 'magnet'
+    : item.ed2k
+      ? 'ed2k'
+      : primary.startsWith('magnet:')
+        ? 'magnet'
+        : primary.startsWith('ed2k://')
+          ? 'ed2k'
+          : item.category === 'pan'
+            ? '115share'
+            : 'other';
+  return {
+    hash: item.hash || item.id,
+    name: resourceName,
+    title: item.title,
+    description: '',
+    source_url: null,
+    board_fid: item.boardFid ?? null,
+    board_name: null,
+    forum_id: null,
+    forum_name: null,
+    extract_password:
+      item.links.find((l) => l.password)?.password ?? null,
+    preview_images: item.thumbUrl ? [item.thumbUrl] : [],
+    ed2k_links: urls,
+    size: item.sizeBytes,
+    ed2k_link: primary,
+    link_kind: item.category === 'pan' ? '115share' : kind,
+    single_file: urls.length <= 1,
+    files_count: urls.length,
+    files: [],
+    created_at: 0,
+    updated_at: 0,
+    published_at: item.publishedAt,
+    resource_names: names.length ? names : [resourceName],
+    resource_count: Math.max(Number(item.resourceCount || 0), names.length, 1),
+    resources: [],
+  };
 }
 
 export function ScopeResultList({
@@ -105,129 +155,24 @@ export function ScopeResultList({
   loadingMore: boolean;
   /** 后续批次加载失败时的提示；已加载的结果保持展示 */
   loadError?: string;
-  /** 当前搜索范围对应的转存目录：影视 → media，片商 → maker */
+  /** 当前搜索范围对应的转存目录：电影 → movie，电视剧 → tv，片商 → maker */
   saveSource: P115SaveSource;
   onLoadMore: () => void;
   onOpenDetail?: (item: ScopeSearchItem) => void;
 }) {
-  const [msg, setMsg] = useState('');
-
-  async function onCopy(e: MouseEvent, item: ScopeSearchItem) {
-    e.stopPropagation();
-    const target = scopeCopyTarget(item);
-    if (!target) {
-      setMsg('没有可复制的链接');
-      return;
-    }
-    const ok = await copyText(target);
-    setMsg(ok ? '已复制链接' : '复制失败');
-  }
-
-  function openDetail(item: ScopeSearchItem) {
-    onOpenDetail?.(item);
-  }
-
   return (
     <>
-      {msg ? <AppMsg onDismiss={() => setMsg('')}>{msg}</AppMsg> : null}
       <div className="bm-result-list">
-        {items.map((item) => {
-          const rows = scopeLinkRows(item);
-          const copyTarget = scopeCopyTarget(item);
-          return (
-            <article className="bm-card" key={item.id}>
-              <header className="bm-card__head">
-                <button
-                  type="button"
-                  className="bm-card__title allow-select"
-                  title={item.title}
-                  onClick={() => openDetail(item)}
-                >
-                  <span className="bm-card__title-text bm-card__title-text--inline-badge">
-                    <span
-                      className={`bm-card__badge bm-card__badge--inline bm-card__badge--${item.source}`}
-                    >
-                      {item.sourceLabel}
-                    </span>
-                    {item.title}
-                  </span>
-                </button>
-              </header>
-              <div className="bm-card__body bm-card__body--links">
-                {rows.length ? (
-                  <ul className="bm-card__links">
-                    {rows.map((row, index) => (
-                      <li
-                        key={`${row.url}-${index}`}
-                        className={`bm-card__link-row bm-card__link-row--${row.kind}`}
-                      >
-                        <button
-                          type="button"
-                          className="bm-card__link-main"
-                          title={row.url}
-                          onClick={() => openDetail(item)}
-                        >
-                          <span className="bm-card__link-text">
-                            <span
-                              className={`bm-card__link-primary allow-select${
-                                row.kind === 'magnet'
-                                  ? ' bm-card__link-primary--uri'
-                                  : ''
-                              }`}
-                            >
-                              {row.primary}
-                            </span>
-                            {row.secondary ? (
-                              <span className="bm-card__link-secondary allow-select">
-                                {row.secondary}
-                              </span>
-                            ) : null}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="bm-card__links-empty">暂无下载链接</p>
-                )}
-              </div>
-              <footer className="bm-card__foot">
-                {copyTarget ? (
-                  <span className="bm-card__magnet-ico" aria-hidden="true">
-                    {item.magnet ? '🧲' : '🔗'}
-                  </span>
-                ) : null}
-                <div className="bm-card__meta bm-card__meta--lead">
-                  <span className="bm-card__chip">
-                    大小 {item.sizeLabel}
-                  </span>
-                  {item.publishedAt ? (
-                    <span className="bm-card__chip">{item.publishedAt}</span>
-                  ) : null}
-                  {item.category === 'pan' ? (
-                    <span className="bm-card__chip">网盘</span>
-                  ) : null}
-                </div>
-                {copyTarget ? (
-                  <button
-                    type="button"
-                    className="bm-card__magnet"
-                    onClick={(e) => void onCopy(e, item)}
-                  >
-                    复制链接
-                  </button>
-                ) : null}
-                <P115SaveButton
-                  item={scopeSaveItem(item)}
-                  urls={scopeUrls(item)}
-                  source={saveSource}
-                  className="bm-card__magnet bm-card__magnet--primary"
-                  onToast={setMsg}
-                />
-              </footer>
-            </article>
-          );
-        })}
+        {items.map((item) => (
+          <ResourceCard
+            key={item.id}
+            item={scopeResourceItem(item)}
+            saveSource={saveSource}
+            badge={item.sourceLabel}
+            badgeSource={item.source}
+            onOpen={() => onOpenDetail?.(item)}
+          />
+        ))}
       </div>
       <div className="home-infinite">
         {loadingMore ? <p className="app-loading">加载更多…</p> : null}

@@ -149,6 +149,8 @@ export function MakerMovieBody({
   const resources = detail?.resources || [];
   const torrents = detail?.avdbTorrents || [];
   const relative = detail?.relativeMovies || [];
+  /** 转存分类提示：厂牌名（后端按 maps/makers 映射到六区） */
+  const makerHint = detail?.makers?.[0]?.name || detail?.publisher || undefined;
 
   return (
     <div className="media-detail media-detail--hero-right">
@@ -353,7 +355,7 @@ export function MakerMovieBody({
           <h3 className="media-detail__h">磁力链接</h3>
           <div className="maker-magnets">
             {magnets.map((m, i) => (
-              <MagnetRow key={`${m.url}-${i}`} magnet={m} />
+              <MagnetRow key={`${m.url}-${i}`} magnet={m} makerHint={makerHint} />
             ))}
           </div>
         </section>
@@ -364,7 +366,7 @@ export function MakerMovieBody({
           <h3 className="media-detail__h">共享资源</h3>
           <div className="maker-magnets">
             {resources.map((r) => (
-              <ResourceRow key={`${r.id}-${r.url}`} resource={r} />
+              <ResourceRow key={`${r.id}-${r.url}`} resource={r} makerHint={makerHint} />
             ))}
           </div>
         </section>
@@ -375,7 +377,7 @@ export function MakerMovieBody({
           <h3 className="media-detail__h">AVDB 资源（{torrents.length}）</h3>
           <div className="maker-magnets">
             {torrents.map((t) => (
-              <TorrentRow key={t.id} torrent={t} />
+              <TorrentRow key={t.id} torrent={t} makerHint={makerHint} />
             ))}
           </div>
         </section>

@@ -26,6 +26,7 @@ import { ResourceDbPanel } from './ResourceDbPanel';
 import { AiModelsPanel } from './AiModelsPanel';
 import { NetworkPanel } from './NetworkPanel';
 import { CloudSaverPanel } from './CloudSaverPanel';
+import { P2PSearchPanel } from './P2PSearchPanel';
 import { AvdbPanel } from './AvdbPanel';
 import { MoviePilotPanel } from './MoviePilotPanel';
 import { MoreplayPanel } from './MoreplayPanel';
@@ -40,6 +41,7 @@ type Panel =
   | 'bitmagnet'
   | 'cloudsaver'
   | 'forum'
+  | 'p2psearch'
   | 'avdb'
   | 'moviepilot'
   | 'moreplay'
@@ -72,7 +74,7 @@ const SECTIONS: Section[] = [
     items: [
       {
         id: 'users',
-        title: '用户管理',
+        title: '权限管理',
         desc: '账号、密码与权限',
         Icon: UserRound,
         accent: 'blue',
@@ -132,6 +134,15 @@ const SECTIONS: Section[] = [
         Icon: MessagesSquare,
         accent: 'blue',
         logo: '/brand/sehuatang.png',
+      },
+      {
+        id: 'p2psearch',
+        title: 'P2P Search',
+        desc: 'ED2K 资源搜索',
+        tags: ['影视', '片商'],
+        Icon: Search,
+        accent: 'teal',
+        logo: '/brand/p2psearch.svg',
       },
       {
         id: 'avdb',
@@ -302,6 +313,9 @@ export function SettingsScreen() {
       ) : null}
       {panel === 'forum' ? (
         <ResourceDbPanel title="色花堂" onBack={() => setPanel('hub')} />
+      ) : null}
+      {panel === 'p2psearch' ? (
+        <P2PSearchPanel onBack={() => setPanel('hub')} />
       ) : null}
       {panel === 'avdb' ? (
         <AvdbPanel onBack={() => setPanel('hub')} />

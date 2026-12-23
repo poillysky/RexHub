@@ -17,7 +17,7 @@ name: rexhub
 
 services:
   app:
-    image: poillysky/rexhub:1.0.8
+    image: poillysky/rexhub:1.0.9
     container_name: rexhub
     restart: always
     ports:
@@ -26,8 +26,6 @@ services:
       TZ: Asia/Shanghai
       # 元库 SQLite 落到挂载卷上（默认值即是 /app/data/meta.db，显式写出便于理解）
       SNS_META_DB: /app/data/meta.db
-      # UI 角色：同一镜像里 web + api 一起起
-      APP_ROLE: ui
       # web -> api 内部地址（容器内，无需改）
       API_INTERNAL_BASE: http://127.0.0.1:8020
       WEB_PORT: "3020"

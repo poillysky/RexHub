@@ -10,6 +10,7 @@ from typing import Any
 
 import httpx
 
+from app.core.http_pool import shared_client
 from app.core.service_config import normalize_base, read_service
 
 AVDB_KEY = "avdb"
@@ -74,16 +75,13 @@ def request_json(
     if not api_key:
         raise AvdbError("未配置 AVDB API 令牌")
     try:
-        with httpx.Client(
+        client = shared_client(trust_env=False, follow_redirects=True)
+        resp = client.get(
+            f"{base}{path}",
+            params=params or {},
+            headers={"X-API-Key": api_key},
             timeout=float(timeout or cfg["timeoutSec"]),
-            trust_env=False,
-            follow_redirects=True,
-        ) as client:
-            resp = client.get(
-                f"{base}{path}",
-                params=params or {},
-                headers={"X-API-Key": api_key},
-            )
+        )
     except Exception as e:
         raise AvdbError(f"连接失败: {e}") from e
     if resp.status_code == 401:
@@ -118,31 +116,28 @@ def request_bytes(
     if not api_key:
         raise AvdbError("未配置 AVDB API 令牌")
     try:
-        with httpx.Client(
+        client = shared_client(trust_env=False, follow_redirects=True)
+        with client.stream(
+            "GET",
+            f"{base}{path}",
+            params=params or {},
+            headers={"X-API-Key": api_key},
             timeout=httpx.Timeout(float(timeout or cfg["timeoutSec"]), read=30.0),
-            trust_env=False,
-            follow_redirects=True,
-        ) as client:
-            with client.stream(
-                "GET",
-                f"{base}{path}",
-                params=params or {},
-                headers={"X-API-Key": api_key},
-            ) as resp:
-                if resp.status_code == 401:
-                    raise AvdbError("AVDB 令牌无效（401）")
-                if resp.status_code >= 400:
-                    raise AvdbError(f"AVDB HTTP {resp.status_code}")
-                length = resp.headers.get("content-length")
-                if length and length.isdigit() and int(length) > MAX_IMAGE_BYTES:
+        ) as resp:
+            if resp.status_code == 401:
+                raise AvdbError("AVDB 令牌无效（401）")
+            if resp.status_code >= 400:
+                raise AvdbError(f"AVDB HTTP {resp.status_code}")
+            length = resp.headers.get("content-length")
+            if length and length.isdigit() and int(length) > MAX_IMAGE_BYTES:
+                raise AvdbError("AVDB 返回内容过大，已拒绝")
+            chunks: list[bytes] = []
+            total = 0
+            for chunk in resp.iter_bytes():
+                total += len(chunk)
+                if total > MAX_IMAGE_BYTES:
                     raise AvdbError("AVDB 返回内容过大，已拒绝")
-                chunks: list[bytes] = []
-                total = 0
-                for chunk in resp.iter_bytes():
-                    total += len(chunk)
-                    if total > MAX_IMAGE_BYTES:
-                        raise AvdbError("AVDB 返回内容过大，已拒绝")
-                    chunks.append(chunk)
+                chunks.append(chunk)
     except AvdbError:
         raise
     except Exception as e:
@@ -169,16 +164,13 @@ def probe(
             "message": "未配置 API 令牌",
         }
     try:
-        with httpx.Client(
+        client = shared_client(trust_env=False, follow_redirects=True)
+        resp = client.get(
+            f"{base}{TORRENTS_PATH}",
+            params={"keyword": _PROBE_KEYWORD},
+            headers={"X-API-Key": key},
             timeout=float(timeout or DEFAULT_TIMEOUT_S),
-            trust_env=False,
-            follow_redirects=True,
-        ) as client:
-            resp = client.get(
-                f"{base}{TORRENTS_PATH}",
-                params={"keyword": _PROBE_KEYWORD},
-                headers={"X-API-Key": key},
-            )
+        )
     except Exception as e:
         return {
             "ok": False,

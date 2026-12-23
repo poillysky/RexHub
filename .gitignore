@@ -49,6 +49,7 @@ server/data/*.db
 server/data/*.db-shm
 server/data/*.db-wal
 server/data/*.json
+server/data/*.lock
 server/data/library/
 server/data/maker-fs/
 server/data/mirrors/

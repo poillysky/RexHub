@@ -4,10 +4,9 @@
 
 | 文件 | 用途 |
 |------|------|
-| `entrypoint.sh` | 容器入口；按 `APP_ROLE=ui\|worker` 选 supervisord 配置 |
-| `healthcheck.sh` | 健康检查（UI：web+api；Worker：仅 api） |
-| `supervisord.conf` | UI：同时拉起 web + api |
-| `supervisord-worker.conf` | Worker：仅 api（刮削/扫描重活） |
+| `entrypoint.sh` | 容器入口 |
+| `healthcheck.sh` | 健康检查（web + api） |
+| `supervisord.conf` | 同时拉起 web + api |
 
 **构建 / 编排入口在 `server/`**（勿挪进本目录，镜像内脚本留在这里）：
 

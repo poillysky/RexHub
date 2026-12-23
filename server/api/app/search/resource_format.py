@@ -35,10 +35,12 @@ PUBLIC_RESOURCE_FILTER = """
 """
 
 _META_LATERAL_BASE = """
-  SELECT a.title, a.description, COALESCE(a.detail_url, '') AS source_url,
+  SELECT a.tid AS tid, a.title, a.description, COALESCE(a.detail_url, '') AS source_url,
          COALESCE(a.board_fid, '') AS board_fid,
          COALESCE(NULLIF(a.section, ''), a.category, '') AS board_name,
          COALESCE(a.website, '') AS forum_id,
+         al.row_index AS row_index,
+         a.publish_date AS published_at,
          ARRAY(
            SELECT btrim(x)
            FROM unnest(string_to_array(COALESCE(a.preview_images, ''), ',')) AS x
@@ -52,6 +54,34 @@ _META_LATERAL_BASE = """
              AND COALESCE(l2.link, '') <> ''
            ORDER BY l2.is_primary DESC, l2.ordinal ASC, l2.id ASC
          ) AS ed2k_links,
+         ARRAY(
+           SELECT l2.link
+           FROM article_links l2
+           WHERE l2.tid = a.tid
+             AND COALESCE(l2.link, '') <> ''
+           ORDER BY l2.is_primary DESC, l2.row_index ASC, l2.ordinal ASC, l2.id ASC
+         ) AS post_ed2k_links,
+         ARRAY(
+           SELECT COALESCE(NULLIF(r2.resource_name, ''), l2.filename, '')
+           FROM article_resources r2
+           LEFT JOIN LATERAL (
+             SELECT l2.filename
+             FROM article_links l2
+             WHERE l2.tid = r2.tid
+               AND l2.row_index = r2.row_index
+               AND COALESCE(l2.link, '') <> ''
+             ORDER BY l2.is_primary DESC, l2.ordinal ASC, l2.id ASC
+             LIMIT 1
+           ) l2 ON true
+           WHERE r2.tid = a.tid
+           ORDER BY r2.row_index ASC
+           LIMIT 3
+         ) AS post_resource_names,
+         (
+           SELECT count(*)::int
+           FROM article_resources r2
+           WHERE r2.tid = a.tid
+         ) AS post_resource_count,
          COALESCE(a.extract_password, '') AS extract_password
   FROM article_links al
   JOIN article a ON a.tid = al.tid
@@ -98,7 +128,8 @@ FILTERED_CORE_COLS = """
     r.ed2k_link,
     r.extension,
     r.created_at,
-    r.updated_at
+    r.updated_at,
+    r.published_at
 """
 
 RESOURCE_SELECT = """
@@ -109,14 +140,20 @@ RESOURCE_SELECT = """
   r.extension,
   r.created_at,
   r.updated_at,
+  rs.tid,
   rs.title,
   rs.description,
   rs.source_url,
   rs.board_fid,
   rs.board_name,
   rs.forum_id,
+  rs.row_index,
+  rs.published_at,
   rs.preview_images,
   rs.ed2k_links,
+  rs.post_ed2k_links,
+  rs.post_resource_names,
+  rs.post_resource_count,
   rs.extract_password
 """
 
@@ -337,20 +374,66 @@ def format_resources(
                 log.debug("torrent prefetch skip: %s", e)
     # 与详情同口径：库内确认未拆分的合集行，链接全量返回
     unsplit_hashes = pack_unsplit_hashes(rows)
+    # 同一帖子合并为一张卡片：按 source_url 分组，缺省按 hash 独立
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    order: list[str] = []
+    for r in rows:
+        h = str(r.get("hash") or "").upper()
+        src = str(r.get("source_url") or "").strip()
+        key = src or f"hash:{h}"
+        if key not in grouped:
+            grouped[key] = []
+            order.append(key)
+        grouped[key].append(r)
+
     # 同一 hash 可能在多个帖子出现（跨帖转贴），列表按 hash 只保留第一条
     seen_hashes: set[str] = set()
     out: list[dict[str, Any]] = []
-    for r in rows:
-        h = str(r.get("hash") or "").upper()
+    for key in order:
+        group = grouped[key]
+        base = group[0]
+        keep_all = bool(base.get("_post_grouped"))
+        if keep_all:
+            merged = dict(base)
+            links = normalize_ed2k_links(
+                base.get("post_ed2k_links"), (base.get("ed2k_link") or "").strip()
+            )
+            if links:
+                merged["ed2k_links"] = links
+                merged["ed2k_link"] = links[0]
+                base = merged
+        elif len(group) > 1:
+            merged = dict(base)
+            links: list[str] = []
+            seen_links: set[str] = set()
+            for row in group:
+                row_link = (row.get("ed2k_link") or "").strip()
+                candidates = normalize_ed2k_links(row.get("ed2k_links"), row_link)
+                if (
+                    row_link
+                    and row_link not in candidates
+                    and is_public_download_link(row_link)
+                ):
+                    candidates.insert(0, row_link)
+                for link in candidates:
+                    if link not in seen_links:
+                        seen_links.add(link)
+                        links.append(link)
+            if links:
+                merged["ed2k_links"] = links
+                merged["ed2k_link"] = links[0]
+            base = merged
+            keep_all = True
+        h = str(base.get("hash") or "").upper()
         if h and h in seen_hashes:
             continue
         if h:
             seen_hashes.add(h)
         out.append(
             format_resource(
-                r,
+                base,
                 enrich_magnets=prefetch_torrents,
-                keep_all_links=h in unsplit_hashes,
+                keep_all_links=keep_all or h in unsplit_hashes,
             )
         )
     return out
@@ -493,7 +576,7 @@ def format_resource(
         previews_raw = []
 
     if pack_bleed:
-        title = filename or raw_title
+        title = raw_title or filename
         size_text = format_size_gb(display_size)
         description = "\n".join(
             x
@@ -511,7 +594,7 @@ def format_resource(
             previews_raw,
             raw_title,
         )
-        extract_password = None
+        extract_password = (row.get("extract_password") or "").strip() or None
     else:
         title = raw_title
         description = raw_desc
@@ -521,6 +604,12 @@ def format_resource(
     board = (row.get("board_name") or "").strip() or None
     if board and "-" in board and " · " not in board:
         board = board.replace("-", " · ", 1)
+
+    raw_published = row.get("published_at")
+    published_at = None
+    if raw_published is not None:
+        text = str(raw_published).strip()
+        published_at = text[:10] if text else None
 
     return {
         "hash": hash_,
@@ -542,4 +631,12 @@ def format_resource(
         "files": files,
         "created_at": to_epoch_seconds(row.get("created_at")),
         "updated_at": to_epoch_seconds(row.get("updated_at")),
+        "published_at": published_at,
+        "resource_names": [
+            str(x)
+            for x in (row.get("post_resource_names") or [])
+            if str(x).strip()
+        ],
+        "resource_count": int(row.get("post_resource_count") or 0),
+        "resources": row.get("resources") or [],
     }

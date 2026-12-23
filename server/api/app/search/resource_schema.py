@@ -30,8 +30,12 @@ ED2K_RESOURCES = """(
     COALESCE(al.size_bytes, a.size_bytes, 0) AS size,
     al.link AS ed2k_link,
     COALESCE(al.extension, '') AS extension,
+    al.tid AS tid,
+    al.row_index AS row_index,
+    al.is_primary AS is_primary,
     COALESCE(a.title, '') AS title,
     COALESCE(a.description, '') AS description,
+    a.publish_date AS published_at,
     concat_ws(
       ' ',
       COALESCE(NULLIF(al.filename, ''), ''),
@@ -46,9 +50,24 @@ ED2K_RESOURCES = """(
     AND COALESCE(al.link, '') <> ''
 )"""
 
+# 板块浏览取帖子：按板块名命中 idx_article_board_feed（板块名, COALESCE(update_time, create_time) DESC, tid DESC），
+# 先取最新帖子再关联链接，避免无索引的 board_fid 触发全表扫。
+BOARD_FEED_ARTICLES = """
+  SELECT a.tid
+  FROM article a
+  WHERE COALESCE(NULLIF(a.section, ''), a.category) = ANY(%s)
+    AND a.rejected = false
+  ORDER BY a.publish_date DESC NULLS LAST,
+           COALESCE(a.update_time, a.create_time) DESC NULLS LAST,
+           a.tid DESC
+  LIMIT %s
+"""
+
 RESOURCE_SOURCES = """(
   SELECT
     al.hash AS hash,
+    al.tid AS tid,
+    al.row_index AS row_index,
     a.title AS title,
     a.description AS description,
     COALESCE(a.detail_url, '') AS source_url,

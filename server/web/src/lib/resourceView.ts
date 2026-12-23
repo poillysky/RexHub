@@ -638,10 +638,6 @@ export function getDetailTitle(
     "title" | "name" | "description" | "hash" | "ed2k_link" | "ed2k_links"
   >,
 ): string {
-  const name = item.name?.trim() || "";
-  if (name && !isMissingSubName(name, item.hash) && isPackBleedItem(item)) {
-    return name;
-  }
   return getCardTitle(item);
 }
 
@@ -817,7 +813,7 @@ export function normalizeResourceView(item: ResourceItem): ResourceItem {
 
   return {
     ...item,
-    title: useName || item.title,
+    title: item.title || useName,
     name: name || item.name,
     description,
     preview_images: previews,

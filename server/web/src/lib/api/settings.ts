@@ -344,3 +344,57 @@ export async function testShortDrama(body: {
     privateCount: json.data?.privateCount,
   };
 }
+
+export type P2PSearchSettings = {
+  enabled: boolean;
+  baseUrl: string;
+  hasApiKey: boolean;
+  timeoutSec: number;
+  note: string;
+};
+
+export async function getP2PSearchSettings(): Promise<P2PSearchSettings> {
+  const res = await apiFetch('/settings/p2psearch');
+  if (!res.ok) throw new Error(await parseError(res));
+  return ((await res.json()) as Envelope<P2PSearchSettings>).data;
+}
+
+export async function putP2PSearchSettings(body: {
+  enabled: boolean;
+  baseUrl: string;
+  apiKey?: string;
+  timeoutSec?: number;
+}): Promise<P2PSearchSettings> {
+  const res = await apiFetch('/settings/p2psearch', {
+    method: 'PUT',
+    body: JSON.stringify({
+      enabled: body.enabled,
+      baseUrl: body.baseUrl,
+      apiKey: body.apiKey || '',
+      timeoutSec: body.timeoutSec ?? 30,
+    }),
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  return ((await res.json()) as Envelope<P2PSearchSettings>).data;
+}
+
+export async function testP2PSearch(body: {
+  baseUrl: string;
+  apiKey?: string;
+  timeoutSec?: number;
+}): Promise<{ ok: boolean; message: string }> {
+  const res = await apiFetch('/p2psearch/test', {
+    method: 'POST',
+    body: JSON.stringify({
+      baseUrl: body.baseUrl,
+      apiKey: body.apiKey || '',
+      timeoutSec: body.timeoutSec,
+    }),
+  });
+  if (!res.ok) throw new Error(await parseError(res));
+  const json = (await res.json()) as Envelope<{ ok?: boolean; message?: string }>;
+  return {
+    ok: Boolean(json.data?.ok),
+    message: json.data?.message || (json.data?.ok ? '连接成功' : '连接失败'),
+  };
+}

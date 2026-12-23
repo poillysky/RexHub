@@ -47,7 +47,7 @@ function folderFor(data: P115Config, source: P115SaveSource): FolderHint {
   };
 }
 
-/** 粘贴转存 115 — 全屏 push（首页入口：固定直存搜索目录） */
+/** 粘贴转存 115 — 全屏 push（首页入口：直存「转存」目录） */
 const LINK_KIND_LABEL: Record<string, string> = {
   magnet: '磁力',
   ed2k: 'ED2K',
@@ -63,8 +63,8 @@ export function P115PastePanel({ onBack }: { onBack: () => void }) {
   const [folder, setFolder] = useState<FolderHint | null>(null);
   const [configFailed, setConfigFailed] = useState(false);
   const [msg, setMsg] = useState('');
-  // 首页粘贴页只进搜索目录；影视/片商走详情页「转存 115」
-  const source: P115SaveSource = 'search';
+  // 首页粘贴页走「转存」目录；影视/片商走详情页「转存 115」
+  const source: P115SaveSource = 'paste';
 
   useEffect(() => {
     // 面板可能在其他 Tab 改完配置后仍保持挂载，切回首页时重新读取最新目录

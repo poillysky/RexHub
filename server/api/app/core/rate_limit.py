@@ -1,7 +1,6 @@
-"""滑动窗口限流（SQLite 元库共享，多实例一致）。
+"""滑动窗口限流（SQLite 元库共享）。
 
-登录 / 注册等限流窗口写入 `meta.db` 的 `rate_limit_hits` 表，
-`app` 与 `scrape-worker` 两个 API 实例共享同一份计数；
+登录 / 注册等限流窗口写入 `meta.db` 的 `rate_limit_hits` 表；
 数据库不可用时自动退回进程内内存实现，不影响登录可用性。
 """
 

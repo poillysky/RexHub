@@ -30,6 +30,7 @@ from app.ai.chat_preset_routes import router as ai_chat_preset_router
 from app.search.magnet_routes import router as magnet_router
 from app.search.scope_routes import router as scope_router
 from app.search.cloudsaver_routes import router as cloudsaver_router
+from app.search.p2psearch_routes import router as p2psearch_router
 from app.search.avdb_client import AvdbError
 from app.search.avdb_routes import router as avdb_router
 from app.core.moviepilot_routes import router as moviepilot_router
@@ -50,6 +51,7 @@ import app.auth.store as auth_store
 import app.rexhub as rexhub_pkg
 from app.mcp_api.server import mcp as rexhub_mcp
 from app.mcp_api.server import mcp_http_app
+from app.mcp_api.guide_routes import router as mcp_guide_router
 from app.rexhub.routes import include_rexhub
 
 logging.basicConfig(level=logging.INFO)
@@ -181,6 +183,7 @@ _BUSINESS_ROUTERS = [
     magnet_router,
     scope_router,
     cloudsaver_router,
+    p2psearch_router,
     avdb_router,
     moviepilot_router,
     moreplay_router,
@@ -227,6 +230,9 @@ app.include_router(_bitmagnet_db_router, prefix="/api")
 
 # RexHub 原生能力（原 RexHub/server 迁入）：/api/*、/plugins
 include_rexhub(app)
+
+# 设置页 MCP 工具指南（/api/mcp/guide），必须先于 /api 的 MCP mount 注册
+app.include_router(mcp_guide_router)
 
 # 原生 MCP 服务：/api/mcp（Streamable HTTP，Bearer 鉴权；只读资源检索）
 app.mount("/api", mcp_http_app)

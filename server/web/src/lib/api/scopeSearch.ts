@@ -12,7 +12,8 @@ export type ScopeSearchSource =
   | 'bitmagnet'
   | 'cloudsaver'
   | 'sehuatang'
-  | 'avdb';
+  | 'avdb'
+  | 'p2psearch';
 
 export type ScopeDetailKind = 'maker' | 'series' | 'director' | 'actor';
 
@@ -38,6 +39,12 @@ export type ScopeSearchItem = {
   thumbUrl: string | null;
   detailKind: ScopeDetailKind | null;
   detailId: string | null;
+  /** 色花堂来源的论坛板块 fid：转存时用于地区兜底分类 */
+  boardFid?: string | null;
+  /** 资源名称（色花堂按 article_resources 返回） */
+  resourceNames?: string[];
+  /** 资源数量 */
+  resourceCount?: number;
 };
 
 export type ScopeSearchResult = {

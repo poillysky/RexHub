@@ -8,8 +8,11 @@
 
 from __future__ import annotations
 
+import copy
 import logging
 import re
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from typing import Any
@@ -18,6 +21,7 @@ from fastapi import APIRouter, Depends, Query
 
 import app.search.bitmagnet_client as bitmagnet_client
 import app.search.cloudsaver_client as cloudsaver_client
+import app.search.p2psearch_client as p2psearch_client
 import app.search.resource_service as resource_service
 from app.auth.routes import require_user
 from app.makers.service import TORRENT_LIMIT_MAX, fetch_torrents
@@ -27,8 +31,8 @@ log = logging.getLogger(__name__)
 router = APIRouter(tags=["search"])
 
 SCOPE_SOURCES: dict[str, tuple[str, ...]] = {
-    "movie": ("bitmagnet", "cloudsaver"),
-    "maker": ("avdb", "bitmagnet", "sehuatang"),
+    "movie": ("bitmagnet", "cloudsaver", "p2psearch"),
+    "maker": ("avdb", "bitmagnet", "sehuatang", "p2psearch"),
 }
 
 SOURCE_LABELS: dict[str, str] = {
@@ -36,12 +40,24 @@ SOURCE_LABELS: dict[str, str] = {
     "cloudsaver": "CloudSaver",
     "sehuatang": "色花堂",
     "avdb": "AVDB",
+    "p2psearch": "P2P Search",
 }
 
 # 多源聚合总预算：到点未完成的源标记超时，保证请求按时返回。
 # 深翻页时单次要取的前缀更长，预算随页码线性放宽，避免深层结果被整体判超时。
 _SCOPE_BUDGET_S = 25.0
 _SCOPE_BUDGET_MAX_S = 60.0
+
+# 聚合搜索使用全局有界线程池，避免每个请求新建线程池导致超时线程累积
+_SCOPE_POOL = ThreadPoolExecutor(max_workers=32, thread_name_prefix="scope-search")
+# CloudSaver 多词拆词搜索使用独立小池，避免与 scope 池互相等待
+_TERM_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="scope-terms")
+
+# 聚合结果短缓存：同一关键词短时间内重复搜索不再打满所有上游
+_SCOPE_CACHE_TTL_S = 10.0
+_SCOPE_CACHE_MAX = 64
+_SCOPE_CACHE: dict[tuple[Any, ...], tuple[float, dict[str, Any]]] = {}
+_SCOPE_CACHE_LOCK = threading.Lock()
 
 _TIME_CUTOFF_SECONDS = {
     "gt-1day": 86400,
@@ -161,6 +177,9 @@ def _make_item(
     detail_kind: str | None = None,
     detail_id: str | None = None,
     info_hash: str | None = None,
+    board_fid: str | None = None,
+    resource_names: list[str] | None = None,
+    resource_count: int | None = None,
 ) -> dict[str, Any]:
     size = max(0, int(size_bytes or 0))
     return {
@@ -179,6 +198,11 @@ def _make_item(
         "thumbUrl": thumb_url or None,
         "detailKind": detail_kind,
         "detailId": detail_id,
+        "boardFid": board_fid or None,
+        "resourceNames": [
+            str(x).strip() for x in (resource_names or []) if str(x).strip()
+        ],
+        "resourceCount": int(resource_count or 0),
         "_published": published,
     }
 
@@ -250,10 +274,12 @@ def _cloudsaver_items(
     if len(terms) <= 1:
         datasets = [cloudsaver_client.search(t, min_items=fetch_want) for t in terms]
     else:
-        with ThreadPoolExecutor(max_workers=min(len(terms), 4)) as pool:
-            datasets = list(
-                pool.map(lambda t: cloudsaver_client.search(t, min_items=fetch_want), terms)
+        datasets = list(
+            _TERM_POOL.map(
+                lambda t: cloudsaver_client.search(t, min_items=fetch_want),
+                terms,
             )
+        )
     items: list[dict[str, Any]] = []
     seen_rows: set[str] = set()
     rows: list[dict[str, Any]] = []
@@ -378,6 +404,13 @@ def _sehuatang_items(
                     ed2k=link if link.startswith("ed2k://") else None,
                     thumb_url=str(previews[0]) if previews else None,
                     info_hash=str(row.get("hash") or "").strip(),
+                    board_fid=str(row.get("board_fid") or "").strip() or None,
+                    resource_names=[
+                        str(x)
+                        for x in (row.get("resource_names") or [])
+                        if str(x).strip()
+                    ],
+                    resource_count=int(row.get("resource_count") or 0),
                 )
             )
         if len(rows) < step:
@@ -453,11 +486,55 @@ def _avdb_items(
     return items[:want]
 
 
+def _p2psearch_items(
+    keyword: str,
+    want: int,
+    *,
+    sort_type: str,
+    filter_time: str,
+    filter_size: str,
+) -> list[dict[str, Any]]:
+    if len(keyword) < 2:
+        return []
+    limit = min(max(want * 2, 20), 200)
+    rows = p2psearch_client.search(
+        keyword,
+        limit=limit,
+        wait=p2psearch_client.DEFAULT_SEARCH_WAIT_S,
+    )
+    out: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for row in rows:
+        info_hash = str(row.get("hash") or "").strip().upper()
+        if not info_hash or info_hash in seen:
+            continue
+        seen.add(info_hash)
+        ed2k = str(row.get("ed2k") or "").strip()
+        item = _make_item(
+            source="p2psearch",
+            category="torrent",
+            item_id=info_hash,
+            title=str(row.get("filename") or row.get("title") or info_hash),
+            size_bytes=row.get("size"),
+            ed2k=ed2k or None,
+            info_hash=info_hash,
+        )
+        if not _passes_filters(
+            item, filter_time=filter_time, filter_size=filter_size
+        ):
+            continue
+        out.append(item)
+        if len(out) >= want:
+            break
+    return out
+
+
 _FETCHERS = {
     "bitmagnet": _bitmagnet_items,
     "cloudsaver": _cloudsaver_items,
     "sehuatang": _sehuatang_items,
     "avdb": _avdb_items,
+    "p2psearch": _p2psearch_items,
 }
 
 
@@ -490,12 +567,29 @@ def run_scope_search(
         sources = (source,)
     sort_key = sort_type if sort_type in ("relevance", "date", "size") else "relevance"
 
+    cache_key = (
+        scope_key,
+        kw.lower(),
+        page,
+        page_size,
+        sort_key,
+        filter_time,
+        filter_size,
+        source,
+    )
+    now = time.monotonic()
+    with _SCOPE_CACHE_LOCK:
+        cached = _SCOPE_CACHE.get(cache_key)
+        if cached and cached[0] > now:
+            return copy.deepcopy(cached[1])
+        if cached:
+            _SCOPE_CACHE.pop(cache_key, None)
+
     results: dict[str, list[dict[str, Any]]] = {}
     source_errors: dict[str, str] = {}
     offset = (page - 1) * page_size
-    pool = ThreadPoolExecutor(max_workers=len(sources))
     futures = {
-        pool.submit(
+        _SCOPE_POOL.submit(
             _FETCHERS[name],
             kw,
             want,
@@ -505,23 +599,19 @@ def run_scope_search(
         ): name
         for name in sources
     }
-    try:
-        done, pending = wait(futures, timeout=budget_s)
-        for future in done:
-            name = futures[future]
-            try:
-                results[name] = future.result()
-            except Exception as exc:  # 单源失败隔离
-                log.warning("scope search %s failed: %s", name, exc)
-                source_errors[name] = _error_text(exc)
-        for future in pending:
-            name = futures[future]
-            future.cancel()
-            log.warning("scope search %s timed out after %.0fs", name, budget_s)
-            source_errors[name] = "搜索超时"
-    finally:
-        # 不等未完成线程：到预算就返回，后端线程自行收尾
-        pool.shutdown(wait=False, cancel_futures=True)
+    done, pending = wait(futures, timeout=budget_s)
+    for future in done:
+        name = futures[future]
+        try:
+            results[name] = future.result()
+        except Exception as exc:  # 单源失败隔离
+            log.warning("scope search %s failed: %s", name, exc)
+            source_errors[name] = _error_text(exc)
+    for future in pending:
+        name = futures[future]
+        future.cancel()
+        log.warning("scope search %s timed out after %.0fs", name, budget_s)
+        source_errors[name] = "搜索超时"
 
     merged: list[dict[str, Any]] = []
     if sort_key == "relevance":
@@ -575,7 +665,7 @@ def run_scope_search(
     # 就说明它没取完，必须继续翻页。
     raw_more = any(len(results.get(name) or []) >= want for name in sources)
 
-    return {
+    response = {
         "scope": scope_key,
         "keyword": kw,
         "page": page,
@@ -583,6 +673,16 @@ def run_scope_search(
         "items": page_items,
         "hasMore": len(deduped) > offset + len(page_items) or raw_more,
     }
+    if not source_errors:
+        with _SCOPE_CACHE_LOCK:
+            if len(_SCOPE_CACHE) >= _SCOPE_CACHE_MAX:
+                oldest = min(_SCOPE_CACHE, key=lambda k: _SCOPE_CACHE[k][0])
+                _SCOPE_CACHE.pop(oldest, None)
+            _SCOPE_CACHE[cache_key] = (
+                time.monotonic() + _SCOPE_CACHE_TTL_S,
+                copy.deepcopy(response),
+            )
+    return response
 
 
 @router.get("/search/scope")

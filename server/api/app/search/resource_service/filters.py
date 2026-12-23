@@ -50,10 +50,13 @@ _BM_ARM_ORDER = {
 _ILIKE_ESC = "ESCAPE '\\'"
 
 
-def _list_enrich_sql(from_filtered: str = "filtered") -> str:
+def _list_enrich_sql(
+    from_filtered: str = "filtered", *, post_grouped: bool = False
+) -> str:
     """Bitmagnet 的 CTE 结果接 LIST_META 以补齐列表字段。"""
+    extra = ", TRUE AS _post_grouped" if post_grouped else ""
     return f"""
-SELECT {RESOURCE_SELECT}
+SELECT {RESOURCE_SELECT}{extra}
 FROM {from_filtered} r
 {LIST_META_JOIN}
 """

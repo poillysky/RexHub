@@ -21,6 +21,7 @@ export function AppCenterModal({
   children,
   footer,
   cardClassName,
+  headAction,
 }: {
   open: boolean;
   title: string;
@@ -28,6 +29,8 @@ export function AppCenterModal({
   children: ReactNode;
   footer?: ReactNode;
   cardClassName?: string;
+  /** 标题右侧、关闭按钮左侧的操作区 */
+  headAction?: ReactNode;
 }) {
   // 客户端首帧即解析挂载点；SSR 下为 null，且此时 open 必为 false，不会产生水合差异
   const [root] = useState<HTMLElement | null>(resolveModalRoot);
@@ -59,6 +62,9 @@ export function AppCenterModal({
       >
         <header className="app-modal-card__head modal-header">
           <h2 className="app-modal-card__title modal-title">{title}</h2>
+          {headAction ? (
+            <div className="app-modal-card__head-action">{headAction}</div>
+          ) : null}
           <button
             type="button"
             className="app-modal-card__close modal-close"

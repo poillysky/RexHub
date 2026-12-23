@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 import httpx
 
 import app.core.settings_store as settings_store
+from app.core.http_pool import shared_client
 from app.core.service_config import normalize_base, read_service
 
 log = logging.getLogger("app.cloudsaver")
@@ -132,11 +133,12 @@ def _login_request(base: str, username: str, password: str, timeout: float) -> s
     """用给定凭据换 token；不写库，供登录与「测试登录」共用。"""
     url = f"{base}/api/user/login"
     try:
-        with httpx.Client(timeout=min(timeout, 20.0), trust_env=False) as client:
-            resp = client.post(
-                url,
-                json={"username": username, "password": password},
-            )
+        client = shared_client(trust_env=False, follow_redirects=False)
+        resp = client.post(
+            url,
+            json={"username": username, "password": password},
+            timeout=min(timeout, 20.0),
+        )
     except httpx.TimeoutException as e:
         raise CloudSaverError("CloudSaver 登录超时") from e
     except httpx.HTTPError as e:
@@ -212,12 +214,13 @@ def _request_search(
     if last_message_id:
         params["lastMessageId"] = last_message_id
     url = f"{base}/api/search"
-    with httpx.Client(timeout=timeout, trust_env=False, follow_redirects=True) as client:
-        resp = client.get(
-            url,
-            params=params,
-            headers={"Authorization": f"Bearer {token}"},
-        )
+    client = shared_client(trust_env=False, follow_redirects=True)
+    resp = client.get(
+        url,
+        params=params,
+        headers={"Authorization": f"Bearer {token}"},
+        timeout=timeout,
+    )
     try:
         body = resp.json() if resp.content else {}
     except Exception:

@@ -182,6 +182,10 @@ export async function runP115Save(opts: {
   titleHint?: string;
   /** 入口：仓库 / 影视 / 分区 → 对应保存目录 */
   source?: P115SaveSource;
+  /** 分类提示（片商页面分类：有码/无码/欧美/FC2 等） */
+  kindHint?: string;
+  /** 论坛板块 fid：后端按板块地区兜底分类 */
+  boardFid?: string;
   /** 分批进度回调（多批时 UI 可显示「第 N/M 批」） */
   onProgress?: (p: P115SaveProgress) => void;
 }): Promise<P115SaveResult> {
@@ -229,6 +233,9 @@ export async function runP115Save(opts: {
         urls: shareBatches[i],
         password: password || undefined,
         source,
+        titleHint: i === 0 ? opts.titleHint || undefined : undefined,
+        kindHint: opts.kindHint || undefined,
+        boardFid: opts.boardFid || undefined,
       });
       done += 1;
       if (outcome.fatal) {
@@ -256,6 +263,8 @@ export async function runP115Save(opts: {
           // 命名提示只给第一批，避免重复标注同一标题
           titleHint: i === 0 ? opts.titleHint || undefined : undefined,
           source,
+          kindHint: opts.kindHint || undefined,
+          boardFid: opts.boardFid || undefined,
         });
         done += 1;
         if (outcome.fatal) {

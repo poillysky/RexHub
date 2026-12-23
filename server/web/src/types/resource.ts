@@ -5,6 +5,23 @@ export type ResourceFile = {
   extension?: string;
 };
 
+export type ResourceLinkEntry = {
+  link: string;
+  hash?: string;
+  filename?: string;
+};
+
+export type ResourceEntry = {
+  name: string;
+  filename?: string;
+  link?: string;
+  links?: ResourceLinkEntry[];
+  link_count?: number;
+  size_bytes?: number;
+  hash?: string;
+  images: string[];
+};
+
 export type ResourceItem = {
   hash: string;
   name: string;
@@ -26,6 +43,10 @@ export type ResourceItem = {
   files: ResourceFile[];
   created_at: number;
   updated_at: number;
+  published_at?: string | null;
+  resource_names?: string[];
+  resource_count?: number;
+  resources?: ResourceEntry[];
 };
 
 export type BrowseResult = {

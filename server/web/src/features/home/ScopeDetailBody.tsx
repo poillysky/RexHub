@@ -8,6 +8,7 @@ import { AppMsg } from '@/components/ui/AppMsg';
 import {
   scopeCopyTarget,
   scopeLinkRows,
+  scopeResourceItem,
   scopeSaveItem,
   scopeUrls,
 } from './ScopeResultList';
@@ -35,6 +36,7 @@ export function ScopeDetailBody({
   const [coverGone, setCoverGone] = useState(false);
   const rows = scopeLinkRows(item);
   const allCopy = scopeCopyTarget(item);
+  const resourceName = scopeResourceItem(item).name || item.title;
   // AVDB 封面 CDN 为加扰字节流，必须走服务端 img-proxy 解码
   const coverSrc = item.thumbUrl
     ? `/api/makers/image?${new URLSearchParams({
@@ -57,13 +59,13 @@ export function ScopeDetailBody({
       <h1 className="bm-detail__title allow-select">{item.title}</h1>
       <div className="bm-detail__stack">
         <section className="bm-card">
-          <header className="bm-card__head bm-card__head--static">详情</header>
+          <header className="bm-card__head bm-card__head--static">帖子信息</header>
           <div className="bm-card__body">
             <div className="bm-kv">
               <Kv label="来源">{item.sourceLabel}</Kv>
-              <Kv label="大小">{item.sizeLabel}</Kv>
+              {item.sizeBytes ? <Kv label="大小">{item.sizeLabel}</Kv> : null}
               {item.publishedAt ? (
-                <Kv label="日期">{item.publishedAt}</Kv>
+                <Kv label="发布时间">{item.publishedAt}</Kv>
               ) : null}
               {item.category === 'pan' ? <Kv label="类型">网盘</Kv> : null}
               {item.hash ? (
@@ -75,81 +77,112 @@ export function ScopeDetailBody({
           </div>
         </section>
 
-        <section className="bm-card">
-          <header className="bm-card__head bm-card__head--static bm-card__head--actions">
-            <span>下载链接</span>
-            <div className="bm-card__actions">
-              {allCopy ? (
-                <button
-                  type="button"
-                  className="bm-action-btn"
-                  onClick={() => void onCopy(allCopy)}
-                >
-                  <Copy size={13} strokeWidth={2.25} aria-hidden />
-                  复制链接
-                </button>
-              ) : null}
-              <P115SaveButton
-                item={scopeSaveItem(item)}
-                urls={scopeUrls(item)}
-                source={source}
-                className="bm-action-btn bm-action-btn--save"
-                onToast={setMsg}
-              />
-            </div>
+        <article className="bm-card bm-resource-card">
+          <header className="bm-card__head bm-card__head--static bm-resource-card__head">
+            <span className="bm-resource-card__title">资源 01</span>
+            <span className="bm-card__chip bm-resource-card__count">
+              链接 {scopeUrls(item).length}
+            </span>
           </header>
-          <div className="bm-card__body">
-            {rows.length === 0 ? (
-              <p className="detail-stub-hint">暂无下载链接</p>
-            ) : (
-              <div className="detail-link-list">
-                {rows.map((row, index) => (
-                  <div
-                    key={`${row.url}-${index}`}
-                    className="detail-link-row"
-                  >
-                    {rows.length > 1 ? (
-                      <span className="detail-link-row__idx">{index + 1}</span>
-                    ) : null}
-                    <span className="detail-link-row__url allow-select">
-                      {row.url}
-                    </span>
+          <div className="bm-card__body bm-resource-card__body">
+            <section className="bm-resource-subcard">
+              <header className="bm-resource-subcard__head">信息</header>
+              <div className="bm-resource-subcard__body">
+                <div className="bm-kv">
+                  <Kv label="资源名称">
+                    <span className="allow-select">{resourceName}</span>
+                  </Kv>
+                  {item.sizeBytes ? (
+                    <Kv label="资源大小">{item.sizeLabel}</Kv>
+                  ) : null}
+                </div>
+              </div>
+            </section>
+
+            <section className="bm-resource-subcard">
+              <header className="bm-resource-subcard__head bm-resource-subcard__head--actions">
+                <span>链接</span>
+                <div className="bm-card__actions">
+                  <P115SaveButton
+                    item={scopeSaveItem(item)}
+                    urls={scopeUrls(item)}
+                    source={source}
+                    className="bm-action-btn bm-action-btn--save"
+                    onToast={setMsg}
+                  />
+                  {allCopy ? (
                     <button
                       type="button"
-                      className="detail-link-row__copy"
-                      aria-label={`复制链接 ${index + 1}`}
-                      onClick={() => void onCopy(row.url, '已复制')}
+                      className="bm-action-btn"
+                      onClick={() => void onCopy(allCopy)}
                     >
                       <Copy size={13} strokeWidth={2.25} aria-hidden />
+                      复制全部 ({rows.length})
                     </button>
-                  </div>
-                ))}
+                  ) : null}
+                </div>
+              </header>
+              <div className="bm-resource-subcard__body">
+                {rows.length === 0 ? (
+                  <p className="detail-stub-hint">暂无链接</p>
+                ) : (
+                  <ul className="bm-card__links">
+                    {rows.map((row, index) => (
+                      <li
+                        key={`${row.url}-${index}`}
+                        className="bm-card__link-row"
+                      >
+                        <span className="bm-card__link-idx" aria-hidden>
+                          {String(index + 1).padStart(2, '0')}.
+                        </span>
+                        <div className="bm-card__link-main">
+                          <span className="bm-card__link-code allow-select">
+                            {row.url}
+                          </span>
+                          {row.password ? (
+                            <span className="bm-card__link-note">
+                              提取码 {row.password}
+                            </span>
+                          ) : null}
+                          <button
+                            type="button"
+                            className="bm-card__link-copy"
+                            aria-label={`复制链接 ${index + 1}`}
+                            onClick={() => void onCopy(row.url, '已复制')}
+                          >
+                            复制代码
+                          </button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
-            )}
-          </div>
-        </section>
+            </section>
 
-        {coverSrc && !coverGone ? (
-          <section className="bm-card">
-            <header className="bm-card__head bm-card__head--static">
-              内容预览
-            </header>
-            <div className="bm-card__body bm-card__body--preview">
-              <div className="detail-preview-grid detail-preview-grid--single">
-                <span className="detail-preview-grid__slot detail-preview-grid__slot--full">
-                  <img
-                    className="detail-preview-grid__img"
-                    src={coverSrc}
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    onError={() => setCoverGone(true)}
-                  />
-                </span>
+            <section className="bm-resource-subcard">
+              <header className="bm-resource-subcard__head">图片</header>
+              <div className="bm-resource-subcard__body">
+                {coverSrc && !coverGone ? (
+                  <div className="detail-preview-grid detail-preview-grid--single">
+                    <span className="detail-preview-grid__slot detail-preview-grid__slot--full">
+                      <img
+                        className="detail-preview-grid__img"
+                        src={coverSrc}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        onError={() => setCoverGone(true)}
+                      />
+                    </span>
+                  </div>
+                ) : (
+                  <p className="detail-stub-hint">暂无图片</p>
+                )}
               </div>
-            </div>
-          </section>
-        ) : null}
+            </section>
+          </div>
+        </article>
       </div>
       <AppMsg onDismiss={() => setMsg('')}>{msg}</AppMsg>
     </div>
