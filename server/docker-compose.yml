@@ -17,7 +17,7 @@ name: rexhub
 
 services:
   app:
-    image: poillysky/rexhub:1.0.6
+    image: poillysky/rexhub:1.0.7
     container_name: rexhub
     restart: always
     ports:
