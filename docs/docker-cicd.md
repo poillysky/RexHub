@@ -5,7 +5,7 @@
 ## 镜像
 
 - 名称：`poillysky/rexhub`
-- 当前版本：`1.0.12`
+- 当前版本：`1.0.13`
 - 架构：`linux/amd64`（仅原生构建验证该架构，arm64 未实测）
 - 构建上下文：`server/`（`server/Dockerfile`，单镜像含 web 3020 + api 8020，supervisord 托管）
 
@@ -26,12 +26,12 @@
 1. **推 main**：`git push origin main` 自动构建。
 2. **打 tag（推荐按版本）**：
    ```bash
-   git tag v1.0.12 && git push origin v1.0.12
+   git tag v1.0.13 && git push origin v1.0.13
    ```
-   生成的镜像 tag：`1.0.12` / `v1.0.12` / `latest` / `main`。
+   生成的镜像 tag：`1.0.13` / `v1.0.13` / `latest` / `main`。
 3. **手动**：Actions → Build & Push Image → Run workflow，可填额外 tag。
 
-> 发版时记得同时把 `server/docker-compose.yml` 里的 `image: …:1.0.12` 版本号与 `DEFAULT_VERSION`（workflow 里）一起改。
+> 发版时记得同时把 `server/docker-compose.yml` 里的 `image: …:1.0.13` 版本号与 `DEFAULT_VERSION`（workflow 里）一起改。
 
 ## NAS 部署
 

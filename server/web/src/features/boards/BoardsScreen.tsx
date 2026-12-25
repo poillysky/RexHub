@@ -36,11 +36,14 @@ const PAGE_SIZE = 15;
 
 function BoardCard({
   name,
+  mark,
   meta,
   tone = 0,
   onClick,
 }: {
   name: string;
+  /** 图标首字，默认取名称第一个字 */
+  mark?: string;
   meta?: string;
   tone?: number;
   onClick: () => void;
@@ -53,7 +56,7 @@ function BoardCard({
       onClick={onClick}
     >
       <span className="sht-board-card__mark" aria-hidden>
-        {name.slice(0, 1)}
+        {(mark || name).slice(0, 1)}
       </span>
       <span className="sht-board-card__title">{name}</span>
       {meta ? <span className="sht-board-card__meta">{meta}</span> : null}
@@ -74,6 +77,8 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
   const [boardDraft, setBoardDraft] = useState('');
   const [boardQuery, setBoardQuery] = useState('');
   const [listHint, setListHint] = useState('');
+  const listKey =
+    view.kind === 'list' ? `${view.boardFid || 'main'}|${view.boardName}` : '';
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const hubRef = useRef<HTMLDivElement | null>(null);
   const listCoverRef = useRef<HTMLDivElement | null>(null);
@@ -218,7 +223,7 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
   // 列表拉取（含板内搜索）：无限滚动交给 useInfiniteQuery
   const kw = view.kind === 'list' ? boardQuery.trim() : '';
   const listQuery = useInfiniteQuery({
-    queryKey: ['boards', 'list', view.kind === 'list' ? view.boardFid : '', kw],
+    queryKey: ['boards', 'list', listKey, kw],
     queryFn: ({ signal, pageParam }) =>
       fetchBrowse({
         page: pageParam,
@@ -312,7 +317,7 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
             <p className="sht-section__label">
               {view.board.name}
               <span className="sht-section__count">
-                {view.board.types.length + 1}
+                {view.board.types.length + 2}
               </span>
             </p>
             <div className="sht-board-grid sht-board-grid--push">
@@ -327,11 +332,24 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
                   })
                 }
               />
+              {/* 主板块：只取板块自身分区，不含子板 type 帖子（按板块名精确匹配） */}
+              <BoardCard
+                name={`${view.board.name} · 主板块`}
+                mark="主"
+                tone={1}
+                onClick={() =>
+                  openList({
+                    title: `${view.board.name} · 主板块`,
+                    boardFid: '',
+                    boardName: view.board.name,
+                  })
+                }
+              />
               {view.board.types.map((t, i) => (
                 <BoardCard
                   key={t.key}
                   name={t.type_name}
-                  tone={i + 1}
+                  tone={i + 2}
                   onClick={() =>
                     openList({
                       title: t.name,
@@ -349,7 +367,7 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
       {view.kind === 'list' ? (
         <AppPush
           title={view.title}
-          scrollKey={`boards-list-${view.boardFid}`}
+          scrollKey={`boards-list-${listKey}`}
           onBack={onLayerBack}
           skipEnterAnimation={embedded}
           restoreOnBackOnly

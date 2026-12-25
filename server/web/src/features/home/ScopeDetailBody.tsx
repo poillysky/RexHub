@@ -14,6 +14,7 @@ import {
   scopeUrls,
 } from './ScopeResultList';
 import { P115SaveButton } from './P115SaveButton';
+import { PreviewPlaceholder } from './ResourceDetailBody';
 
 function Kv({ label, children }: { label: string; children: ReactNode }) {
   return (
@@ -188,7 +189,7 @@ export function ScopeDetailBody({
                     </span>
                   </div>
                 ) : (
-                  <p className="detail-stub-hint">暂无图片</p>
+                  <PreviewPlaceholder single hint="暂无图片" />
                 )}
               </div>
             </section>

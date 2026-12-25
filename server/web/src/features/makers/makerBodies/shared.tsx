@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Star } from 'lucide-react';
 import { SoftImg } from '@/components/SoftImg';
 import { linkKindOf } from '@/lib/resourceView';
@@ -40,7 +39,6 @@ export function MakerMovieCard({
   const poster =
     makerImageUrl(movie.coverUrl || movie.thumbUrl, 480) ||
     makerImageUrl(movie.previewUrl, 480);
-  const [gone, setGone] = useState(false);
   return (
     <button
       type="button"
@@ -52,14 +50,8 @@ export function MakerMovieCard({
         <span className="media-poster__ph" aria-hidden>
           {(movie.number || movie.title || '影').slice(0, 1)}
         </span>
-        {poster && !gone ? (
-          <SoftImg
-            src={poster}
-            alt=""
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => setGone(true)}
-          />
+        {poster ? (
+          <SoftImg src={poster} alt="" loading="lazy" referrerPolicy="no-referrer" />
         ) : null}
         {movie.hasCnsub ? (
           <span className="media-poster__type" aria-hidden>

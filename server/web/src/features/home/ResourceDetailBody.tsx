@@ -59,6 +59,30 @@ export function CopyableCode({
 
 type PreviewOrient = 'landscape' | 'portrait';
 
+/** 无图 / 图片全部失败时的占位：按一张预览图的尺寸撑住高度，避免「图片」子卡片塌陷 */
+export function PreviewPlaceholder({
+  single = false,
+  hint = '',
+}: {
+  single?: boolean;
+  hint?: string;
+}) {
+  return (
+    <div
+      className={`detail-preview-grid${single ? ' detail-preview-grid--single' : ''}`}
+      aria-hidden={!hint}
+    >
+      <span
+        className={`detail-preview-grid__slot detail-preview-grid__slot--pending${
+          single ? ' detail-preview-grid__slot--full' : ''
+        }`}
+      >
+        {hint ? <span className="detail-preview-grid__empty">{hint}</span> : null}
+      </span>
+    </div>
+  );
+}
+
 /** 详情预览：一行 4 槽，竖图 1 / 横图 2，同高；加载全部图 */
 export function PreviewGrid({ images, bare = false }: { images: string[]; bare?: boolean }) {
   const MIN_PREVIEW_PX = 48;
@@ -135,8 +159,10 @@ export function PreviewGrid({ images, bare = false }: { images: string[]; bare?:
   const stillLoading = proxied.some(
     (_, i) => !failed[i] && !orientations[i],
   );
-  if (!proxied.length) return null;
-  if (!slots.length && !stillLoading) return null;
+  if (!proxied.length) return bare ? <PreviewPlaceholder /> : null;
+  if (!slots.length && !stillLoading) {
+    return bare ? <PreviewPlaceholder /> : null;
+  }
 
   const grid = (
     <div className="detail-preview-grid">
@@ -304,7 +330,7 @@ function ResourceBlock({
             {res.images.length > 0 ? (
               <PreviewGrid images={res.images} bare />
             ) : (
-              <p className="detail-stub-hint">暂无图片</p>
+              <PreviewPlaceholder hint="暂无图片" />
             )}
           </div>
         </section>

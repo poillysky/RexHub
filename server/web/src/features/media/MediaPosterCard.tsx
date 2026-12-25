@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import type { MediaCategoryId, MediaItem } from '@/lib/api';
 import { proxiedCoverUrl } from '@/lib/api';
 import { LazyImg } from '@/components/SoftImg';
@@ -27,7 +26,6 @@ export function MediaPosterCard({
   onClick: () => void;
   size?: 'sm' | 'md' | 'lg';
 }) {
-  const [gone, setGone] = useState(false);
   const poster = proxiedCoverUrl(item.posterUrl, { w: 342 });
   const title = (item.title || '').trim();
   const rating =
@@ -46,13 +44,7 @@ export function MediaPosterCard({
         <span className="media-poster__ph" aria-hidden>
           {title.slice(0, 1) || '影'}
         </span>
-        {poster && !gone ? (
-          <LazyImg
-            src={poster}
-            loading="lazy"
-            onError={() => setGone(true)}
-          />
-        ) : null}
+        {poster ? <LazyImg src={poster} loading="lazy" /> : null}
         <span className="media-poster__type" aria-hidden>
           {mark}
         </span>

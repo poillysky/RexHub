@@ -17,7 +17,7 @@ name: rexhub
 
 services:
   app:
-    image: poillysky/rexhub:1.0.12
+    image: poillysky/rexhub:1.0.13
     container_name: rexhub
     restart: always
     stop_grace_period: 30s

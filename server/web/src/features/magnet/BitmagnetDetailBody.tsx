@@ -17,6 +17,7 @@ import {
   CopyableCode,
   KvRow,
   PreviewGrid,
+  PreviewPlaceholder,
 } from '@/features/home/ResourceDetailBody';
 import { BitmagnetFileList } from './BitmagnetFileList';
 
@@ -189,11 +190,11 @@ export function BitmagnetDetailBody({
               <header className="bm-resource-subcard__head">图片</header>
               <div className="bm-resource-subcard__body">
                 {previewQuery.isPending ? (
-                  <p className="detail-stub-hint">加载中…</p>
+                  <PreviewPlaceholder hint="加载中…" />
                 ) : previewImages.length > 0 ? (
                   <PreviewGrid images={previewImages} bare />
                 ) : (
-                  <p className="detail-stub-hint">暂无图片</p>
+                  <PreviewPlaceholder hint="暂无图片" />
                 )}
               </div>
             </section>

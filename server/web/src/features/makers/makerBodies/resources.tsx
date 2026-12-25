@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { SoftImg } from '@/components/SoftImg';
 import { P115SaveButton } from '@/features/home/P115SaveButton';
 import { linkKindOf } from '@/lib/resourceView';
@@ -150,7 +149,6 @@ export function TorrentRow({
   makerHint?: string;
 }) {
   const { toast } = useOverlay();
-  const [gone, setGone] = useState(false);
   const link = torrent.downloadUrl || '';
   const isMagnet = link.startsWith('magnet:');
   const copy = async () => {
@@ -167,14 +165,13 @@ export function TorrentRow({
 
   return (
     <div className="maker-magnet maker-torrent">
-      {cover && !gone ? (
+      {cover ? (
         <span className="maker-torrent__cover">
           <SoftImg
             src={cover}
             alt=""
             loading="lazy"
             referrerPolicy="no-referrer"
-            onError={() => setGone(true)}
           />
         </span>
       ) : null}

@@ -278,7 +278,6 @@ function HotReviewRow({
   onOpenMovie: (movie: MakerMovie) => void;
 }) {
   const poster = makerImageUrl(review.movie.thumbUrl, 320);
-  const [gone, setGone] = useState(false);
   return (
     <div className="maker-review">
       <button
@@ -300,13 +299,12 @@ function HotReviewRow({
         }
       >
         <span className="maker-review__thumb">
-          {poster && !gone ? (
+          {poster ? (
             <SoftImg
               src={poster}
               alt=""
               loading="lazy"
               referrerPolicy="no-referrer"
-              onError={() => setGone(true)}
             />
           ) : null}
         </span>

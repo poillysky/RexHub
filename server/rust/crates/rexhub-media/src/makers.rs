@@ -819,16 +819,26 @@ impl crate::MediaInner {
         } else {
             json!({"url": target, "w": ""})
         };
-        let raw = self
-            .avdb
-            .request_bytes("/api/v1/img-proxy/", Some(&params))
-            .await
-            .map_err(avdb_err)?;
-        if raw.is_empty() {
-            return Err(ApiError::bad_gateway("图片拉取失败"));
+        // AVDB img-proxy 高并发拉图时偶发 502 / 超时，补一次重试再判定失败
+        let mut last_err = ApiError::bad_gateway("图片拉取失败");
+        for attempt in 0..2 {
+            match self
+                .avdb
+                .request_bytes("/api/v1/img-proxy/", Some(&params))
+                .await
+            {
+                Ok(raw) if !raw.is_empty() => {
+                    let ct = sniff_image(&raw).to_string();
+                    return Ok((raw, ct));
+                }
+                Ok(_) => last_err = ApiError::bad_gateway("图片拉取失败"),
+                Err(e) => last_err = avdb_err(e),
+            }
+            if attempt == 0 {
+                tokio::time::sleep(std::time::Duration::from_millis(300)).await;
+            }
         }
-        let ct = sniff_image(&raw).to_string();
-        Ok((raw, ct))
+        Err(last_err)
     }
 
     pub async fn fetch_search(&self, q: &str, search_type: &str) -> rexhub_core::ApiResult<Value> {

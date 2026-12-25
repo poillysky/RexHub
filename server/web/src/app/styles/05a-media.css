@@ -422,7 +422,7 @@
 }
 
 .media-shelf__title {
-  font-size: 32px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: var(--media-title-track);
   line-height: 1.2;
