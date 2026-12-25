@@ -69,7 +69,22 @@ jobs:
 
       - name: Rust workspace tests
         working-directory: server/rust
-        run: cargo test --workspace --locked
+        run: |
+          set +e
+          cargo test --workspace --locked > /tmp/rust-test.log 2>&1
+          status=$?
+          if [ "$status" -ne 0 ]; then
+            python3 - <<'PY'
+          import re
+          lines = open('/tmp/rust-test.log', errors='replace').read().splitlines()
+          picks = [l for l in lines if re.search(r'FAILED|panicked at|^failures:|^---- |^error(\[|:)', l)]
+          if not picks:
+              picks = lines[-40:]
+          for l in picks[:25]:
+              print('::error title=rust-test::' + l.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A'))
+          PY
+          fi
+          exit "$status"
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
