@@ -95,7 +95,8 @@ jobs:
 
       - name: Frontend typecheck
         working-directory: server/web
-        run: npm ci && npx tsc --noEmit
+        # maps/ 已被 gitignore，需要先从 server/maps 生成后再做类型检查
+        run: npm ci && npm run sync-maps && npx tsc --noEmit
 
   build:
     needs: verify
