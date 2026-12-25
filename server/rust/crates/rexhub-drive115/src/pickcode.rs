@@ -63,7 +63,7 @@ fn py_slice(chars: &[char], start: isize, stop: Option<isize>) -> Vec<char> {
 }
 
 fn is_file_prefix_char(c: char) -> bool {
-    matches!(c, 'a' | 'b' | 'c' | 'd' | 'e')
+    matches!(c, 'a'..='e')
 }
 
 fn is_dir_prefix_2(p: &str) -> bool {
@@ -333,7 +333,7 @@ pub fn to_id(pickcode: &str) -> Result<BigInt, PickcodeError> {
         return Ok(BigInt::zero());
     }
     let first = pickcode.chars().next().unwrap_or('\0');
-    if matches!(first, 'a' | 'b' | 'c' | 'd' | 'e' | 'f') {
+    if matches!(first, 'a'..='f') {
         pickcode_to_id(pickcode)
     } else {
         parse_py_int(pickcode, 10)
@@ -356,7 +356,7 @@ pub fn to_pickcode(value: &str, stable_point: &str, prefix: &str) -> Result<Stri
         return Ok(String::new());
     }
     let first = value.chars().next().unwrap_or('\0');
-    if matches!(first, 'a' | 'b' | 'c' | 'd' | 'e' | 'f') {
+    if matches!(first, 'a'..='f') {
         return Ok(value.to_owned());
     }
     let n = parse_py_int(value, 10)?;
