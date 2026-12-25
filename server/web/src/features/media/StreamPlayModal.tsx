@@ -111,7 +111,7 @@ export function StreamPlayModal({
       const contentType = (res.headers.get('content-type') || '').toLowerCase();
       if (
         contentType &&
-        !/^(video\/|audio\/|application\/octet-stream|binary\/octet-stream)/.test(
+        !/^(video\/|audio\/|application\/octet-stream|binary\/octet-stream|application\/vnd\.apple\.mpegurl|application\/x-mpegurl)/.test(
           contentType,
         )
       ) {
@@ -134,10 +134,8 @@ export function StreamPlayModal({
   const src = playing
     ? playing.kind === 'moreplay'
       ? playing.url
-      : isHls
-        ? NATIVE_HLS
-          ? playing.url
-          : ''
+      : isHls && !NATIVE_HLS
+        ? ''
         : mediaStreamProxyUrl(playing.url)
     : '';
 
@@ -155,7 +153,7 @@ export function StreamPlayModal({
         if (!data.fatal) return;
         setPlayError('视频流解析失败，可换一条片源或外部打开。');
       });
-      hls.loadSource(playing.url);
+      hls.loadSource(mediaStreamProxyUrl(playing.url));
       hls.attachMedia(video);
     });
     return () => {
@@ -167,7 +165,7 @@ export function StreamPlayModal({
   return (
     <AppCenterModal
       open={open}
-      title={playing ? '在线播放' : `${title}${total ? ` · ${total}` : ''}`}
+      title={playing ? '在线播放' : `${title}${total ? `（${total}）` : ''}`}
       onClose={onClose}
       cardClassName={playing ? 'stream-modal stream-modal--player' : 'stream-modal'}
     >
@@ -252,7 +250,7 @@ export function StreamPlayModal({
           <LoaderCircle size={22} strokeWidth={2.2} className="media-detail__cta-spin" />
           <span>正在拉取片源…</span>
         </div>
-      ) : error ? (
+      ) : error && visible.length === 0 ? (
         <div className="stream-modal__state">
           <span className="stream-modal__error">{error}</span>
           {onRetry ? (
@@ -284,6 +282,7 @@ export function StreamPlayModal({
         </div>
       ) : (
         <>
+          {error ? <p className="stream-modal__error">{error}</p> : null}
           {hint ? <p className="stream-modal__hint">{hint}</p> : null}
           <ul className="stream-list">
             {visible.map((stream, index) => (
@@ -335,7 +334,7 @@ export function StreamPlayModal({
                     {kindLabel(stream.kind)}
                   </span>
                   <span className="stream-item__meta">
-                    {[stream.name, formatSize(stream.size)].filter(Boolean).join(' · ')}
+                    {[stream.name, formatSize(stream.size)].filter(Boolean).join(' ')}
                   </span>
                 </div>
               </li>

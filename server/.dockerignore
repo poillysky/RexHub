@@ -26,3 +26,6 @@ backups
 api/.env
 config/app.local.json
 docker-compose*.yml
+
+# Rust build artifacts
+rust/target

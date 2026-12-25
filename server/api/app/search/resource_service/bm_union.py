@@ -47,14 +47,16 @@ def search_count(
     *,
     meta_where: str = "",
     meta_params: list[Any] | None = None,
+    source_sql: str | None = None,
 ) -> int:
     """命中数（封顶 1000）；扫到 cap 即停，冷门词最多一次全表扫描。"""
     meta_params = meta_params or []
+    source = source_sql or ED2K_RESOURCES
     if meta_where.strip():
         sql = f"""
 WITH cand AS MATERIALIZED (
   SELECT r.hash, r.filename
-  FROM {ED2K_RESOURCES} r
+  FROM {source} r
   WHERE ({where_sql})
   {PUBLIC_RESOURCE_FILTER}
   {extra_where}
@@ -69,7 +71,7 @@ WHERE ({meta_where})
     else:
         sql = f"""
 SELECT COUNT(DISTINCT hash)::int AS total FROM (
-  SELECT r.hash FROM {ED2K_RESOURCES} r
+  SELECT r.hash FROM {source} r
   WHERE ({where_sql})
   {PUBLIC_RESOURCE_FILTER}
   {extra_where}
@@ -98,6 +100,8 @@ def search_list(
     meta_where: str = "",
     meta_params: list[Any] | None = None,
     with_total: bool = False,
+    order_override: str | None = None,
+    source_sql: str | None = None,
 ) -> list[dict[str, Any]]:
     """单表命中列表；排序走 created_at / size 索引，翻页只读窗口内行。
 
@@ -109,14 +113,15 @@ def search_list(
     窗口计数免费），省掉一次独立的全表计数扫描。
     """
     meta_params = meta_params or []
-    order = _BM_ARM_ORDER.get(sort_key, _BM_ARM_ORDER["default"])
+    source = source_sql or ED2K_RESOURCES
+    order = order_override or _BM_ARM_ORDER.get(sort_key, _BM_ARM_ORDER["default"])
     if meta_where.strip():
         if with_total:
             # 同一 hash 可能跨帖重复：先按 hash 去重，再过滤/分页/计数
             sql = f"""
 WITH cand AS MATERIALIZED (
   SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
-  FROM {ED2K_RESOURCES} r
+  FROM {source} r
   WHERE ({where_sql})
   {PUBLIC_RESOURCE_FILTER}
   {extra_where}
@@ -142,7 +147,7 @@ FROM filtered r
             sql = f"""
 WITH cand AS MATERIALIZED (
   SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
-  FROM {ED2K_RESOURCES} r
+  FROM {source} r
   WHERE ({where_sql})
   {PUBLIC_RESOURCE_FILTER}
   {extra_where}
@@ -166,7 +171,7 @@ filtered AS (
             sql = f"""
 WITH matched AS MATERIALIZED (
   SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
-  FROM {ED2K_RESOURCES} r
+  FROM {source} r
   WHERE ({where_sql})
   {PUBLIC_RESOURCE_FILTER}
   {extra_where}
@@ -187,7 +192,7 @@ FROM filtered r
             sql = f"""
 WITH deduped AS (
   SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
-  FROM {ED2K_RESOURCES} r
+  FROM {source} r
   WHERE ({where_sql})
   {PUBLIC_RESOURCE_FILTER}
   {extra_where}

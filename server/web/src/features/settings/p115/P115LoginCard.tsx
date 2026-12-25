@@ -1,7 +1,6 @@
 'use client';
 
 import { KeyRound, QrCode } from 'lucide-react';
-import { useRef } from 'react';
 import type { P115PanelState } from './useP115Panel';
 
 /** 115 登录卡片：扫码 / Cookie 登录，未登录时展示在概览页顶部 */
@@ -26,8 +25,6 @@ export function P115LoginCard({ p }: { p: P115PanelState }) {
     onTest,
     onSave,
   } = p;
-  /** 点「取消更换」时失焦不应触发自动保存 */
-  const skipBlurSave = useRef(false);
 
   return (
     <section className="p115-console__block">
@@ -130,13 +127,6 @@ export function P115LoginCard({ p }: { p: P115PanelState }) {
               placeholder="UID=…; CID=…; SEID=…; KID=…"
               value={cookie}
               onChange={(e) => setCookie(e.target.value)}
-              onBlur={() => {
-                if (skipBlurSave.current) {
-                  skipBlurSave.current = false;
-                  return;
-                }
-                if (!settingsLocked && cookie.trim()) void onSave();
-              }}
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
@@ -149,11 +139,7 @@ export function P115LoginCard({ p }: { p: P115PanelState }) {
               type="button"
               className="settings-text-link"
               disabled={settingsLocked}
-              onPointerDown={() => {
-                skipBlurSave.current = true;
-              }}
               onClick={() => {
-                skipBlurSave.current = false;
                 setCookie('');
                 setShowCookieEdit(false);
                 cancelQrLogin();
@@ -174,6 +160,15 @@ export function P115LoginCard({ p }: { p: P115PanelState }) {
             onClick={() => void onTest()}
           >
             测试
+          </button>
+          <button
+            type="button"
+            className="app-btn-primary"
+            style={{ flex: 1 }}
+            disabled={settingsLocked || !cookie.trim()}
+            onClick={() => void onSave()}
+          >
+            保存
           </button>
         </div>
       )}

@@ -94,7 +94,9 @@ async def service_media(
     """代理内容源的相对资源（封面 / logo），避免 App 直接拼接上游地址。"""
     require_session(request)
     row = services_store.get_service(service_id)
-    base = str((row or {}).get("api_base") or "").strip().rstrip("/")
+    base = str(
+        (row or {}).get("api_base") or (row or {}).get("url") or ""
+    ).strip().rstrip("/")
     if not base:
         raise HTTPException(status_code=404, detail="服务不存在")
     if (

@@ -1,5 +1,6 @@
-"""Meta API — 应用装配入口。
+"""Meta API — 应用装配入口（已遗弃，不再维护）。
 
+Python FastAPI 实现仅作为历史留档保留，生产与日常开发只使用 ``server/rust``。
 这里**只做装配**：建 app、挂中间件、include 各域路由、启动/关闭生命周期。
 具体端点实现请到对应域模块，例如 DB 设置端点在 ``app.core.db_settings_routes``。
 """
@@ -10,7 +11,7 @@ import os
 from contextlib import asynccontextmanager
 from typing import Any
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -23,10 +24,7 @@ from app.search.bitmagnet_pg import close_pool as close_bitmagnet_pool
 
 from app.search.resource_routes import router as resource_router
 from app.core.conn_settings_routes import router as conn_settings_router
-from app.ai.settings_routes import router as ai_settings_router
-from app.ai.chat_routes import router as ai_chat_router
-from app.ai.assistant_routes import router as ai_assistant_router
-from app.ai.chat_preset_routes import router as ai_chat_preset_router
+from app.search.web_search_routes import router as web_search_router
 from app.search.magnet_routes import router as magnet_router
 from app.search.scope_routes import router as scope_router
 from app.search.cloudsaver_routes import router as cloudsaver_router
@@ -36,7 +34,6 @@ from app.search.avdb_routes import router as avdb_router
 from app.core.moviepilot_routes import router as moviepilot_router
 from app.core.moreplay_routes import router as moreplay_router
 from app.makers.router import router as makers_router
-from app.translate.routes import router as translate_router
 
 # DB 连接设置端点：resource-db / bitmagnet-db 由同一个参数化工厂生成。
 from app.core.db_settings_routes import (
@@ -163,6 +160,37 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def api_token_scope_guard(request: Request, call_next):
+    """只读 API Key 只允许 GET/HEAD/OPTIONS 与只读 MCP 端点。"""
+    if request.method not in {"GET", "HEAD", "OPTIONS"}:
+        path = request.url.path
+        public_or_mcp = (
+            path == "/api/mcp"
+            or path.startswith("/api/mcp/")
+            or path
+            in {
+                "/health",
+                "/api/auth/login",
+                "/api/auth/register",
+                "/api/auth/logout",
+                "/api/auth/status",
+            }
+        )
+        if not public_or_mcp and not request.cookies.get(auth_store.COOKIE_NAME):
+            auth = request.headers.get("authorization", "")
+            if auth.lower().startswith("bearer "):
+                token = auth[7:].strip()
+                if token.startswith(auth_store.API_TOKEN_PREFIX):
+                    scope = auth_store.api_token_scope(token)
+                    if scope and scope != auth_store.API_TOKEN_SCOPE_FULL:
+                        return JSONResponse(
+                            status_code=403,
+                            content={"detail": "只读令牌无权执行此操作"},
+                        )
+    return await call_next(request)
+
 # ---------------------------------------------------------------------------
 # 路由挂载约定（唯一标准：一切对外接口都在 /api 下）
 #
@@ -176,10 +204,7 @@ app.add_middleware(
 _BUSINESS_ROUTERS = [
     resource_router,
     conn_settings_router,
-    ai_settings_router,
-    ai_chat_router,
-    ai_assistant_router,
-    ai_chat_preset_router,
+    web_search_router,
     magnet_router,
     scope_router,
     cloudsaver_router,
@@ -188,7 +213,6 @@ _BUSINESS_ROUTERS = [
     moviepilot_router,
     moreplay_router,
     makers_router,
-    translate_router,
 ]
 
 # auth router 前缀已是 /api/auth，直接挂载

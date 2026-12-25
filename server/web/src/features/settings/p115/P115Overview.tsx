@@ -13,27 +13,47 @@ function SourceRow({
   cid,
   disabled,
   onChange,
+  onClear,
 }: {
   label: string;
   name: string;
   cid?: string;
   disabled: boolean;
   onChange: () => void;
+  onClear?: () => void;
 }) {
   return (
     <li>
-      <button type="button" className="settings-nav" onClick={onChange} disabled={disabled}>
-        <span className="settings-nav__icon settings-nav__icon--orange" aria-hidden>
-          <FolderOpen size={14} strokeWidth={2.25} />
-        </span>
-        <span className="settings-nav__main">
-          <span className="settings-nav__title">{label}</span>
-          <span className="settings-nav__desc allow-select">
-            {cid != null ? `${name} · CID ${cid || '0'}` : name}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <button
+          type="button"
+          className="settings-nav"
+          style={{ flex: 1, minWidth: 0 }}
+          onClick={onChange}
+          disabled={disabled}
+        >
+          <span className="settings-nav__icon settings-nav__icon--orange" aria-hidden>
+            <FolderOpen size={14} strokeWidth={2.25} />
           </span>
-        </span>
-        <span className="settings-inline-action">更改</span>
-      </button>
+          <span className="settings-nav__main">
+            <span className="settings-nav__title">{label}</span>
+            <span className="settings-nav__desc allow-select">
+              {cid != null ? `${name}（CID ${cid || '0'}）` : name}
+            </span>
+          </span>
+          <span className="settings-inline-action">更改</span>
+        </button>
+        {onClear ? (
+          <button
+            type="button"
+            className="settings-inline-action p115-clear-link"
+            disabled={disabled}
+            onClick={onClear}
+          >
+            清除
+          </button>
+        ) : null}
+      </div>
     </li>
   );
 }
@@ -52,13 +72,14 @@ export function P115Overview({ p }: { p: P115PanelState }) {
     spaceRatio,
     spaceUsedText,
     spaceTotalText,
-    hint,
     targets,
     makerTargets,
     makerKinds,
     account,
     configured,
     browseFolders,
+    onClearMakerTarget,
+    onClearTarget,
   } = p;
 
   const vipLabel = account?.vip_forever
@@ -83,15 +104,17 @@ export function P115Overview({ p }: { p: P115PanelState }) {
           )}
           aria-hidden
         >
+          {/* 头像加载/刷新期间保留首字母占位，避免圆形头像区域闪空 */}
+          <span className="p115-account__avatar-fallback">
+            {account?.username ? account.username.slice(0, 1).toUpperCase() : '115'}
+          </span>
           {account?.avatar ? (
             // 115 CDN 头像
             <img src={account.avatar} alt="" referrerPolicy="no-referrer" />
-          ) : (
-            (account?.username || '1').slice(0, 1).toUpperCase()
-          )}
+          ) : null}
         </span>
         <div className="p115-account__main">
-          <div className="p115-account__name">{account?.username || hint || '115 账号'}</div>
+          <div className="p115-account__name">{account?.username || '115 账号'}</div>
           <div className="p115-account__meta">
             <span className={cn('p115-chip', account?.vip_active ? 'p115-chip--vip' : null)}>
               {vipLabel}
@@ -106,7 +129,7 @@ export function P115Overview({ p }: { p: P115PanelState }) {
           type="button"
           className="p115-account__refresh"
           disabled={quotaLoading || locked}
-          onClick={() => void refreshStatus()}
+          onClick={() => void refreshStatus({ reloadAccount: true })}
           aria-label="刷新 115 状态"
         >
           <RefreshCw
@@ -165,7 +188,7 @@ export function P115Overview({ p }: { p: P115PanelState }) {
           )}
           <p className="p115-stat__hint allow-select">
             {spaceUsedText && spaceTotalText
-              ? `已用 ${spaceUsedText} · 共 ${spaceTotalText}`
+              ? `已用 ${spaceUsedText}，共 ${spaceTotalText}`
               : '容量占用'}
           </p>
         </div>
@@ -217,7 +240,7 @@ export function P115Overview({ p }: { p: P115PanelState }) {
             </div>
           )}
           <p className="p115-stat__hint allow-select">
-            {quota != null ? `已用任务额度 · 剩余 ${quota}` : '已用任务额度'}
+            {quota != null ? `已用任务额度，剩余 ${quota}` : '已用任务额度'}
           </p>
         </div>
       </div>
@@ -235,16 +258,17 @@ export function P115Overview({ p }: { p: P115PanelState }) {
             {group.keys.map((key) => {
               const src = SAVE_SOURCES.find((s) => s.key === key);
               if (!src) return null;
+              const target = targets[src.key];
+              const hasTarget = target.folderCid !== '0' || Boolean(target.folderName);
               return (
                 <SourceRow
                   key={src.key}
                   label={src.label}
-                  name={folderDisplayName(targets[src.key])}
-                  cid={targets[src.key].folderCid}
+                  name={folderDisplayName(target)}
+                  cid={target.folderCid}
                   disabled={settingsLocked}
-                  onChange={() =>
-                    void browseFolders(src.key, targets[src.key].folderCid || '0')
-                  }
+                  onChange={() => void browseFolders(src.key, target.folderCid || '0')}
+                  onClear={hasTarget ? () => void onClearTarget(src.key) : undefined}
                 />
               );
             })}
@@ -268,6 +292,11 @@ export function P115Overview({ p }: { p: P115PanelState }) {
                           `kind:${kind.id}`,
                           configured ? t.folderCid || '0' : '0',
                         )
+                      }
+                      onClear={
+                        configured
+                          ? () => void onClearMakerTarget(kind.id)
+                          : undefined
                       }
                     />
                   );

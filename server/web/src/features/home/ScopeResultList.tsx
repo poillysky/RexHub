@@ -1,7 +1,7 @@
 'use client';
 
 import { formatByteSize } from '@/lib/format';
-import { parseEd2kLink } from '@/lib/resourceView';
+import { linkKindOf, parseEd2kLink } from '@/lib/resourceView';
 import type { P115SaveSource, ScopeSearchItem } from '@/lib/api';
 import type { ResourceItem } from '@/types/resource';
 import { ResourceCard } from './ResourceCard';
@@ -37,61 +37,86 @@ function decodeEd2kName(raw: string): string {
 }
 
 export function scopeLinkRows(item: ScopeSearchItem): LinkRow[] {
+  const links = item.links || [];
   const rows: LinkRow[] = [];
-  if (item.magnet) {
-    rows.push({
-      kind: 'magnet',
-      primary: item.magnet,
-      secondary: '',
-      url: item.magnet,
-    });
-  }
-  if (item.ed2k) {
-    const parsed = parseEd2kLink(item.ed2k);
-    rows.push({
-      kind: 'ed2k',
-      primary: parsed?.filename ? decodeEd2kName(parsed.filename) : item.ed2k,
-      secondary: [
-        parsed?.size ? formatByteSize(Number(parsed.size)) : '',
-        parsed?.hash ? shortHash(parsed.hash) : '',
-      ]
-        .filter(Boolean)
-        .join(' · '),
-      url: item.ed2k,
-    });
-  }
-  for (const link of item.links) {
-    const url = link.url.trim();
-    if (!url || rows.some((r) => r.url === url)) continue;
-    rows.push({
-      kind: 'link',
-      primary: link.label || '链接',
-      secondary: link.password ? `${url} · 提取码 ${link.password}` : url,
-      url,
-      password: link.password || undefined,
-    });
+  for (const url of scopeUrls(item)) {
+    const link = links.find((l) => l.url.trim() === url);
+    const kind = linkKindOf(url);
+    if (kind === 'magnet') {
+      rows.push({
+        kind: 'magnet',
+        primary: link?.label || url,
+        secondary: '',
+        url,
+        password: link?.password || undefined,
+      });
+    } else if (kind === 'ed2k') {
+      const parsed = parseEd2kLink(url);
+      rows.push({
+        kind: 'ed2k',
+        primary: parsed?.filename
+          ? decodeEd2kName(parsed.filename)
+          : link?.label || url,
+        secondary: [
+          parsed?.size ? formatByteSize(Number(parsed.size)) : '',
+          parsed?.hash ? shortHash(parsed.hash) : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
+        url,
+        password: link?.password || undefined,
+      });
+    } else {
+      rows.push({
+        kind: 'link',
+        primary: link?.label || '链接',
+        secondary: link?.password ? `${url} 提取码 ${link.password}` : url,
+        url,
+        password: link?.password || undefined,
+      });
+    }
   }
   return rows;
 }
 
+export function scopeLinkKind(
+  item: ScopeSearchItem,
+): 'magnet' | 'ed2k' | '115share' | 'other' {
+  const kind = linkKindOf(scopeUrls(item)[0]);
+  if (kind === 'magnet' || kind === 'ed2k' || kind === '115share') return kind;
+  return 'other';
+}
+
 export function scopeSaveItem(item: ScopeSearchItem) {
+  const urls = scopeUrls(item);
   return {
     hash: item.hash ?? '',
-    ed2k_link: item.ed2k ?? '',
-    ed2k_links: [] as string[],
-    extract_password: item.links.find((l) => l.password)?.password ?? null,
+    ed2k_link: urls[0] || '',
+    ed2k_links: urls,
+    extract_password: (item.links || []).find((l) => l.password)?.password ?? null,
     description: '',
     name: item.title,
     title: item.title,
-    link_kind: item.magnet ? 'magnet' : item.ed2k ? 'ed2k' : '115share',
+    link_kind: scopeLinkKind(item),
     board_fid: item.boardFid ?? null,
   };
 }
 
 export function scopeUrls(item: ScopeSearchItem): string[] {
-  return [item.magnet, item.ed2k, ...item.links.map((l) => l.url)].filter(
-    (u): u is string => Boolean(u),
-  );
+  const candidates = [
+    ...(item.links || []).map((l) => l?.url),
+    item.magnet,
+    item.ed2k,
+  ];
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of candidates) {
+    const u = String(raw || '').trim();
+    if (!u || u.toLowerCase().startsWith('unavailable://') || seen.has(u)) continue;
+    seen.add(u);
+    out.push(u);
+  }
+  return out;
 }
 
 export function scopeResourceItem(item: ScopeSearchItem): ResourceItem {
@@ -101,17 +126,6 @@ export function scopeResourceItem(item: ScopeSearchItem): ResourceItem {
     .map((x) => String(x || '').trim())
     .filter(Boolean);
   const resourceName = names[0] || item.title;
-  const kind = item.magnet
-    ? 'magnet'
-    : item.ed2k
-      ? 'ed2k'
-      : primary.startsWith('magnet:')
-        ? 'magnet'
-        : primary.startsWith('ed2k://')
-          ? 'ed2k'
-          : item.category === 'pan'
-            ? '115share'
-            : 'other';
   return {
     hash: item.hash || item.id,
     name: resourceName,
@@ -123,12 +137,12 @@ export function scopeResourceItem(item: ScopeSearchItem): ResourceItem {
     forum_id: null,
     forum_name: null,
     extract_password:
-      item.links.find((l) => l.password)?.password ?? null,
+      (item.links || []).find((l) => l.password)?.password ?? null,
     preview_images: item.thumbUrl ? [item.thumbUrl] : [],
     ed2k_links: urls,
     size: item.sizeBytes,
     ed2k_link: primary,
-    link_kind: item.category === 'pan' ? '115share' : kind,
+    link_kind: scopeLinkKind(item),
     single_file: urls.length <= 1,
     files_count: urls.length,
     files: [],
@@ -147,6 +161,7 @@ export function ScopeResultList({
   loadingMore,
   loadError,
   saveSource,
+  kindHint,
   onLoadMore,
   onOpenDetail,
 }: {
@@ -157,17 +172,20 @@ export function ScopeResultList({
   loadError?: string;
   /** 当前搜索范围对应的转存目录：电影 → movie，电视剧 → tv，片商 → maker */
   saveSource: P115SaveSource;
+  kindHint?: string;
   onLoadMore: () => void;
   onOpenDetail?: (item: ScopeSearchItem) => void;
 }) {
   return (
     <>
       <div className="bm-result-list">
-        {items.map((item) => (
+        {items.map((item, index) => (
           <ResourceCard
-            key={item.id}
+            key={`${item.id}-${item.hash || item.source}-${index}`}
             item={scopeResourceItem(item)}
+            downloadUrls={scopeUrls(item)}
             saveSource={saveSource}
+            kindHint={kindHint}
             badge={item.sourceLabel}
             badgeSource={item.source}
             onOpen={() => onOpenDetail?.(item)}
@@ -175,7 +193,7 @@ export function ScopeResultList({
         ))}
       </div>
       <div className="home-infinite">
-        {loadingMore ? <p className="app-loading">加载更多…</p> : null}
+        {loadingMore ? <p className="app-loading app-loading--more">加载更多…</p> : null}
         {loadError ? (
           <>
             <p className="app-footnote">{loadError}</p>
@@ -185,7 +203,7 @@ export function ScopeResultList({
                 className="app-btn-secondary"
                 onClick={onLoadMore}
               >
-                继续加载
+                重新加载
               </button>
             </div>
           </>

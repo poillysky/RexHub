@@ -168,7 +168,13 @@ def browse(
     except ResourceDbUnavailable as e:
         raise HTTPException(status_code=503, detail=e.message) from e
     except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e)) from e
+        s = str(e)
+        detail = (
+            "浏览查询超时，请稍后重试或缩小范围"
+            if ("statement timeout" in s or "canceling statement" in s)
+            else s
+        )
+        raise HTTPException(status_code=500, detail=detail) from e
 
 
 @router.get("/resources/search")

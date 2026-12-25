@@ -1,8 +1,9 @@
 'use client';
 
+import { useState } from 'react';
 import { LazyImg } from '@/components/SoftImg';
 import type { DramaCard } from '@/lib/api';
-import { useDramaRank } from './useDramaScreen';
+import { useDramaRank, useDramaRankFilters } from './useDramaScreen';
 
 export function DramaRankBody({
   site,
@@ -15,14 +16,60 @@ export function DramaRankBody({
   rank: string;
   onOpen: (card: DramaCard) => void;
 }) {
+  const [filter, setFilter] = useState('');
+  const filterGroups = useDramaRankFilters(site, group, rank);
   const { items, loading, loadingMore, error, sentinelRef } = useDramaRank(
     site,
     group,
     rank,
+    filter,
   );
 
   return (
     <div className="drama-catalog">
+      {filterGroups.length > 0 ? (
+        <div className="drama-filter-panel">
+          {filterGroups.map((fg, gi) => (
+            <div key={`${fg.title}-${gi}`} className="drama-filter-dim">
+              {fg.title ? (
+                <span className="drama-filter-dim__name">{fg.title}</span>
+              ) : null}
+              <div className="drama-filter-row">
+                <button
+                  type="button"
+                  aria-pressed={!filter}
+                  className={
+                    filter ? 'drama-filter-chip' : 'drama-filter-chip is-active'
+                  }
+                  onClick={() => setFilter('')}
+                >
+                  全部
+                </button>
+                {fg.items.map((option) =>
+                  option.id ? (
+                    <button
+                      key={option.id}
+                      type="button"
+                      aria-pressed={filter === option.id}
+                      className={
+                        filter === option.id
+                          ? 'drama-filter-chip is-active'
+                          : 'drama-filter-chip'
+                      }
+                      onClick={() =>
+                        setFilter(filter === option.id ? '' : option.id)
+                      }
+                    >
+                      {option.title}
+                    </button>
+                  ) : null,
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
       {loading ? (
         <div className="drama-grid">
           {Array.from({ length: 9 }).map((_, i) => (

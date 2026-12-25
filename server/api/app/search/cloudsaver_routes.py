@@ -108,4 +108,5 @@ def put_cloudsaver_settings(
         }
 
     settings_store.update_setting(cloudsaver_client.CLOUDSAVER_KEY, _merged)
+    cloudsaver_client.clear_cache()
     return _wrap(cloudsaver_client.get_config(include_secrets=False), "saved")

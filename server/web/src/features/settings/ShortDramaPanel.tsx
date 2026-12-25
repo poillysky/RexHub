@@ -54,7 +54,7 @@ export function ShortDramaPanel({ onBack }: { onBack: () => void }) {
     await run('测试失败', async () => {
       const r = await testShortDrama({ baseUrl: base });
       const detail = r.ok
-        ? `连接成功${r.siteCount ? ` · ${r.siteCount} 个片源（常规 ${r.seriousCount ?? 0} / 私密 ${r.privateCount ?? 0}）` : ''}${r.version ? ` · v${r.version}` : ''}`
+        ? `连接成功${r.siteCount ? `，${r.siteCount} 个片源（常规 ${r.seriousCount ?? 0}，私密 ${r.privateCount ?? 0}）` : ''}${r.version ? `，v${r.version}` : ''}`
         : '连接失败';
       // 成功时展示完整片源统计；失败时优先用后端具体错误
       setMsg(r.ok ? detail : testResultText(r, detail, '连接失败'));
@@ -118,7 +118,7 @@ export function ShortDramaPanel({ onBack }: { onBack: () => void }) {
               </span>
               <span className="settings-nav__main">
                 <span className="settings-nav__title">启用短剧服务</span>
-                <span className="settings-nav__desc">聚合短剧 · 常规 / 私密片源</span>
+                <span className="settings-nav__desc">聚合短剧（常规 / 私密片源）</span>
               </span>
               <Switch
                 checked={enabled}
@@ -173,9 +173,6 @@ export function ShortDramaPanel({ onBack }: { onBack: () => void }) {
             )}
           </div>
         </section>
-        <p className="app-hint">
-          短剧内容由独立的 drama-hub 服务提供；保存后短剧页按「常规 / 私密」展示片源。
-        </p>
       </div>
     </ConnectionPanelShell>
   );

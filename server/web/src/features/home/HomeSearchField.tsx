@@ -1,9 +1,7 @@
 'use client';
 
-import { Languages, Search, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-import { useOverlay } from '@/components/overlay/OverlayContext';
-import { fetchTranslate } from '@/lib/api';
+import { Search, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
 import { SourceSwitch, type SearchScope } from './SourceSwitch';
 
 /** 聚焦并全选输入内容，供快捷键与清空复用 */
@@ -13,7 +11,7 @@ function focusAndSelect(input: HTMLInputElement | null) {
   input.select();
 }
 
-/** 色花一体式搜索框：hero 居中 / compact 顶栏 + 译英 */
+/** 色花一体式搜索框：hero 居中 / compact 顶栏 */
 export function HomeSearchField({
   draft,
   size,
@@ -35,8 +33,6 @@ export function HomeSearchField({
   onSubmit: () => void;
   onClear: () => void;
 }) {
-  const { toast } = useOverlay();
-  const [translating, setTranslating] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const sourceVisible =
     showSource && source != null && typeof onSourceChange === 'function';
@@ -63,34 +59,6 @@ export function HomeSearchField({
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
-
-  async function handleTranslate() {
-    const text = draft.trim();
-    if (!text) {
-      toast('请输入要翻译的文字', 'info');
-      return;
-    }
-    if (text.length < 2) {
-      toast('请输入至少 2 个字符', 'info');
-      return;
-    }
-    setTranslating(true);
-    try {
-      const data = await fetchTranslate(text);
-      onDraftChange(String(data.text || text));
-      if (data.alreadyEnglish) {
-        toast('内容已是英文', 'info');
-      } else if (data.engine === 'tmdb') {
-        toast('已匹配 TMDB 英文片名，请点击搜索', 'success');
-      } else {
-        toast('已翻译为英文，请点击搜索', 'success');
-      }
-    } catch (e) {
-      toast(e instanceof Error ? e.message : '翻译失败，请稍后重试', 'error');
-    } finally {
-      setTranslating(false);
-    }
-  }
 
   // 空输入点搜索时把焦点交还输入框，避免按钮点了没反应
   function handleSubmit() {
@@ -167,23 +135,6 @@ export function HomeSearchField({
               }}
             >
               <X size={16} strokeWidth={2.25} aria-hidden />
-            </button>
-          ) : null}
-          {draft ? (
-            <button
-              type="button"
-              className="home-search__translate"
-              title="翻译为英文"
-              aria-label="翻译为英文"
-              aria-busy={translating || undefined}
-              disabled={translating}
-              onClick={() => void handleTranslate()}
-            >
-              {translating ? (
-                <span className="home-search__translate-spin" aria-hidden />
-              ) : (
-                <Languages size={17} strokeWidth={2} aria-hidden />
-              )}
             </button>
           ) : null}
           <button

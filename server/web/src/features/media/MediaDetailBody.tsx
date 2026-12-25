@@ -11,7 +11,7 @@ import { useTabNavigation } from '@/shell';
 import { SoftImg } from '@/components/SoftImg';
 import { AppCenterModal } from '@/components/ui/AppCenterModal';
 import { useOverlay } from '@/components/overlay/OverlayContext';
-import { openHomeSearchFromItem } from './mediaUi';
+import { mediaItemKey, openHomeSearchFromItem } from './mediaUi';
 import { MediaPosterCard } from './MediaPosterCard';
 import { MediaStreamsButton } from './MediaStreamsButton';
 import { useMediaRelated } from './useMediaQueries';
@@ -86,14 +86,14 @@ export function MediaDetailBody({
     const seen = new Set<string>();
     const uniq: MediaItem[] = [];
     for (const row of merged) {
-      const k = `${row.source}-${row.id}`;
-      if (seen.has(k) || row.id === item.id) continue;
+      const k = mediaItemKey(row);
+      if (seen.has(k) || k === mediaItemKey(item)) continue;
       seen.add(k);
       uniq.push(row);
       if (uniq.length >= 12) break;
     }
     return uniq;
-  }, [relatedQuery.data, item.id]);
+  }, [relatedQuery.data, item]);
   const relatedLoading = Boolean(onOpenRelated) && relatedQuery.isPending;
   const showRelatedSkel = relatedLoading && related.length === 0;
 
@@ -149,7 +149,7 @@ export function MediaDetailBody({
           </h2>
           {akaLine.length > 0 ? (
             <p className="media-detail__aka allow-select">
-              {akaLine.join(' · ')}
+              {akaLine.join('、')}
             </p>
           ) : null}
 
@@ -162,7 +162,7 @@ export function MediaDetailBody({
                   item.runtime ? `${item.runtime} 分钟` : '',
                 ]
                   .filter(Boolean)
-                  .join(' · ')}
+                  .join('，')}
               </p>
               {(item.genres?.length || item.countries?.length) ? (
                 <div className="media-detail__tags" aria-label="类型与地区">

@@ -5,6 +5,7 @@ import { SoftImg } from '@/components/SoftImg';
 import type { DramaSite } from '@/lib/api';
 import { useState, type CSSProperties } from 'react';
 import { useDramaSites } from './useDramaScreen';
+import { sanitizeSvgIcon } from './sanitizeSvg';
 
 type TierId = 'serious' | 'private';
 
@@ -56,7 +57,7 @@ function SiteCard({
         ) : ui?.icon ? (
           <span
             className="drama-site-card__glyph"
-            dangerouslySetInnerHTML={{ __html: ui.icon }}
+            dangerouslySetInnerHTML={{ __html: sanitizeSvgIcon(ui.icon) }}
           />
         ) : (
           <Clapperboard size={22} strokeWidth={1.9} aria-hidden />
@@ -69,9 +70,11 @@ function SiteCard({
             <span className="drama-site-card__badge">{ui.badge}</span>
           ) : null}
         </span>
-        <span className="drama-site-card__desc">
-          {ui?.subtitle || '短剧片单 · 可直接播放'}
-        </span>
+        {ui?.subtitle ? (
+          <span className="drama-site-card__desc">
+            {ui.subtitle.replace(/\s*·\s*/g, ' ')}
+          </span>
+        ) : null}
       </span>
       <ChevronRight
         size={18}
@@ -165,7 +168,7 @@ export function DramaHub({ onOpen }: { onOpen: (site: DramaSite) => void }) {
                   <div className="drama-sites">
                     {tab.items.map((site, index) => (
                       <SiteCard
-                        key={site.id}
+                        key={site.routeId || site.id}
                         site={site}
                         index={index}
                         onOpen={onOpen}

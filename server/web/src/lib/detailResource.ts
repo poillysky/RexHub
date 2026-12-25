@@ -72,7 +72,7 @@ export function shortSourceLabel(url: string): string {
   try {
     const u = new URL(url);
     const tid = u.pathname.match(/thread-(\d+)/)?.[1];
-    if (tid) return `${u.hostname} · 帖子 ${tid}`;
+    if (tid) return `${u.hostname} 帖子 ${tid}`;
     return u.hostname + (u.pathname === "/" ? "" : u.pathname);
   } catch {
     return url.length > 42 ? `${url.slice(0, 40)}…` : url;

@@ -7,6 +7,7 @@ import type { P115SaveSource, ScopeSearchItem } from '@/lib/api';
 import { AppMsg } from '@/components/ui/AppMsg';
 import {
   scopeCopyTarget,
+  scopeLinkKind,
   scopeLinkRows,
   scopeResourceItem,
   scopeSaveItem,
@@ -24,13 +25,22 @@ function Kv({ label, children }: { label: string; children: ReactNode }) {
 }
 
 /** 范围搜索结果详情：AVDB / CloudSaver 等无本地 hash 的条目展示自身信息与链接。 */
+const SCOPE_LINK_KIND_LABEL: Record<ReturnType<typeof scopeLinkKind>, string> = {
+  magnet: '磁力',
+  ed2k: 'ED2K',
+  '115share': '115 分享',
+  other: 'HTTP/FTP 离线',
+};
+
 export function ScopeDetailBody({
   item,
   source,
+  kindHint,
 }: {
   item: ScopeSearchItem;
   /** 转存目录：影视 → media，片商 → maker */
   source: P115SaveSource;
+  kindHint?: string;
 }) {
   const [msg, setMsg] = useState('');
   const [coverGone, setCoverGone] = useState(false);
@@ -67,7 +77,7 @@ export function ScopeDetailBody({
               {item.publishedAt ? (
                 <Kv label="发布时间">{item.publishedAt}</Kv>
               ) : null}
-              {item.category === 'pan' ? <Kv label="类型">网盘</Kv> : null}
+              <Kv label="类型">{SCOPE_LINK_KIND_LABEL[scopeLinkKind(item)]}</Kv>
               {item.hash ? (
                 <Kv label="Hash">
                   <span className="allow-select">{item.hash}</span>
@@ -107,6 +117,7 @@ export function ScopeDetailBody({
                     item={scopeSaveItem(item)}
                     urls={scopeUrls(item)}
                     source={source}
+                    kindHint={kindHint}
                     className="bm-action-btn bm-action-btn--save"
                     onToast={setMsg}
                   />

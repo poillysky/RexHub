@@ -82,8 +82,14 @@ export function HomeResultsBody({ h, scrollBodyRef, sentinelRef }: Props) {
               loadingMore={h.scopeFetching}
               loadError={h.scopeLoadMoreError}
               saveSource={h.resultSaveSource}
+              kindHint={h.resultKindHint}
               onLoadMore={h.scopeLoadMore}
               onOpenDetail={h.openScopeDetail}
+            />
+            <div
+              ref={sentinelRef}
+              className="home-infinite__sentinel"
+              aria-hidden
             />
             {sourceErrorText ? (
               <p className="app-footnote" style={{ marginTop: 8 }}>
@@ -131,7 +137,7 @@ export function HomeResultsBody({ h, scrollBodyRef, sentinelRef }: Props) {
               aria-hidden
             />
             {h.activeLoadingMore ? (
-              <p className="app-loading">加载更多…</p>
+              <p className="app-loading app-loading--more">加载更多…</p>
             ) : null}
             {!h.activeHasMore ? (
               <p className="home-infinite__end">已全部加载</p>

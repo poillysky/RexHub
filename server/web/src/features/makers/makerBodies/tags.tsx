@@ -8,7 +8,7 @@ import { MakerMovieCard, Pager, WallSkeleton } from './shared';
 /* ── 分类浏览（标签） ─────────────────────────────── */
 
 /** 单选组：基本 / 年份 / 月份 / 时长 */
-const SINGLE_GROUPS = new Set(['main', 'year', 'month', 'duration']);
+const SINGLE_GROUPS = new Set(['year', 'duration']);
 
 /** 分类浏览的分组顺序（对齐 AVDB / JavDB 标准筛选面板） */
 const TAG_GROUP_ORDER = [
@@ -264,18 +264,25 @@ export function MakerTagsBody({
     else apply({ group, tagId: '', tagIds: ids });
   };
 
+  const mainCategory = (data?.categories || []).find((c) => c.id === 'main');
+  const mainTags: MakerTag[] = mainCategory?.tags?.length
+    ? [...mainCategory.tags]
+    : [...RESOURCE_TAGS];
+  for (const t of RESOURCE_TAGS) {
+    if (!mainTags.some((u) => u.id === t.id)) mainTags.push(t);
+  }
   const rows: TagRow[] = [
     {
-      key: 'resource',
+      key: 'main',
       name: '资源',
-      tags: RESOURCE_TAGS,
-      kind: 'resource',
+      tags: mainTags,
+      kind: 'tag',
       browseGroup: 'main',
-      single: true,
+      single: false,
     },
     { key: 'type', name: '类型', tags: TYPE_TAGS, kind: 'type', single: true },
     ...(data?.categories || [])
-      .filter((c) => c.id !== 'month')
+      .filter((c) => c.id !== 'month' && c.id !== 'main')
       .slice()
       .sort((a, b) => tagGroupRank(a.id) - tagGroupRank(b.id))
       .map<TagRow>((c) => ({

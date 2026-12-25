@@ -86,7 +86,9 @@ function buildPostgresDsn(
 ): string {
   const user = encodeURIComponent(parts.user.trim() || 'postgres');
   const pass = encodeURIComponent(parts.password || '');
-  const host = parts.host.trim() || '127.0.0.1';
+  const rawHost = parts.host.trim() || '127.0.0.1';
+  // 裸 IPv6 地址必须加方括号，否则 host:port 会被解析错位
+  const host = rawHost.includes(':') && !rawHost.startsWith('[') ? `[${rawHost}]` : rawHost;
   const port = parts.port.trim() || defaults.port;
   const database = encodeURIComponent(
     (parts.database.trim() || defaults.database).replace(/^\/+/, ''),
@@ -388,7 +390,7 @@ export function PostgresDbPanel({
             </span>
             <span className="settings-nav__main">
               <span className="settings-nav__title">启用查询</span>
-              <span className="settings-nav__desc">{spec.title} · 资源检索</span>
+              <span className="settings-nav__desc">{spec.title}、资源检索</span>
             </span>
             <Switch
               checked={enabled}

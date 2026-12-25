@@ -160,13 +160,13 @@ def search_hash_clause(
         )
         params.extend([grams, like])
         parts.append(
-            "SELECT al.hash FROM article a JOIN article_links al ON al.tid = a.tid "
+            "SELECT al.hash FROM article a JOIN article_links al ON al.forum_id = a.forum_id AND al.tid = a.tid "
             f"WHERE a.rejected = false AND cjk_bigrams(a.title) @> %s::text[] AND a.title ILIKE %s {_ILIKE_ESC} "
         )
         params.extend([grams, like])
         if include_description:
             parts.append(
-                "SELECT al.hash FROM article a JOIN article_links al ON al.tid = a.tid "
+                "SELECT al.hash FROM article a JOIN article_links al ON al.forum_id = a.forum_id AND al.tid = a.tid "
                 f"WHERE a.rejected = false AND cjk_bigrams(a.description) @> %s::text[] AND a.description ILIKE %s {_ILIKE_ESC}"
             )
             params.extend([grams, like])
@@ -177,13 +177,13 @@ def search_hash_clause(
         )
         params.append(like)
         parts.append(
-            "SELECT al.hash FROM article a JOIN article_links al ON al.tid = a.tid "
+            "SELECT al.hash FROM article a JOIN article_links al ON al.forum_id = a.forum_id AND al.tid = a.tid "
             f"WHERE a.rejected = false AND a.title ILIKE %s {_ILIKE_ESC} "
         )
         params.append(like)
         if include_description:
             parts.append(
-                "SELECT al.hash FROM article a JOIN article_links al ON al.tid = a.tid "
+                "SELECT al.hash FROM article a JOIN article_links al ON al.forum_id = a.forum_id AND al.tid = a.tid "
                 f"WHERE a.rejected = false AND a.description ILIKE %s {_ILIKE_ESC}"
             )
             params.append(like)
@@ -421,6 +421,58 @@ def build_cjk_bigram_clause(
     return "(" + (" OR " if alias_mode else " AND ").join(parts) + ")", params
 
 
+def _search_source_branch_sql(cond: str) -> str:
+    return f"""SELECT
+    al.hash AS hash,
+    al.filename AS filename,
+    COALESCE(al.size_bytes, a.size_bytes, 0) AS size,
+    al.link AS ed2k_link,
+    COALESCE(al.extension, '') AS extension,
+    al.tid AS tid,
+    al.row_index AS row_index,
+    al.is_primary AS is_primary,
+    COALESCE(a.title, '') AS title,
+    a.publish_date AS published_at,
+    a.create_time AS created_at,
+    COALESCE(a.update_time, al.updated_at) AS updated_at
+  FROM article_links al
+  JOIN article a ON a.forum_id = al.forum_id AND a.tid = al.tid
+  WHERE a.rejected = false AND COALESCE(al.link, '') <> '' AND {cond}"""
+
+
+def build_search_source_sql(
+    keywords: list[dict[str, Any]],
+    match_mode: str,
+    *,
+    full_keyword: str | None = None,
+    use_bigram: bool = False,
+) -> tuple[str, list[Any]] | None:
+    """单关键词精确搜索的直达行集：三分支 UNION ALL，避免 hash 二次回查大表。"""
+    if match_mode != "exact" or len(keywords) != 1:
+        return None
+    if len(split_alias_query_terms(full_keyword or "")) > 1:
+        return None
+    item_kw = str(keywords[0].get("keyword") or "")
+    cleaned = item_kw.strip().strip(".,;:!?，、；")
+    if not cleaned:
+        return None
+    if len(cleaned) < 3 and cleaned.isascii() and cleaned.isalpha() and cleaned.isupper():
+        return None
+    like = _like_contains(cleaned)
+    grams = list(dict.fromkeys(_cjk_run_bigrams(item_kw))) if use_bigram else []
+    params: list[Any] = []
+    parts: list[str] = []
+    for col in ("al.filename", "a.title", "a.description"):
+        conds: list[str] = []
+        if grams:
+            params.append(grams)
+            conds.append(f"cjk_bigrams({col}) @> %s::text[]")
+        params.append(like)
+        conds.append(f"{col} ILIKE %s {_ILIKE_ESC}")
+        parts.append(_search_source_branch_sql(" AND ".join(conds)))
+    return "(" + " UNION ALL ".join(parts) + ")", params
+
+
 def build_exact_keyword_clause(
     keywords: list[dict[str, Any]],
     *,
@@ -567,6 +619,7 @@ def build_relevance_order_by(
     full_keyword: str,
     *,
     use_trgm: bool,
+    title_expr: str = "rs.title",
 ) -> tuple[str, list[Any]]:
     """相关性：命中语义越高越前（档位优先，token 权重/相似度次之）。
 
@@ -631,5 +684,7 @@ def build_relevance_order_by(
         " length(r.filename) ASC,"
         " r.size DESC NULLS LAST, r.created_at DESC, r.hash ASC"
     )
+    if title_expr != "rs.title":
+        order = order.replace("rs.title", title_expr)
     # file_rank 在 tier 与字段权重中各出现一次，占位符要按文本顺序重复给参
     return order, [*title_ps, *file_ps, *file_ps, *score_ps]

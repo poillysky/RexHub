@@ -52,7 +52,7 @@ export function MakerListDetailBody({
               info.collectionsCount ? `${info.collectionsCount} 次收藏` : '',
             ]
               .filter(Boolean)
-              .join(' · ')}
+              .join('，')}
           </p>
           {info.description ? (
             <p className="maker-desc allow-select">{info.description}</p>
@@ -126,7 +126,7 @@ export function MakerRelatedLists({
             <span className="maker-list__name allow-select">{l.name}</span>
             <span className="maker-list__meta">
               {l.moviesCount ? `${l.moviesCount} 部` : ''}
-              {l.collectionsCount ? ` · ${l.collectionsCount} 收藏` : ''}
+              {l.collectionsCount ? ` ${l.collectionsCount} 收藏` : ''}
             </span>
           </button>
         ))}

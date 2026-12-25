@@ -256,9 +256,22 @@ def init_db() -> None:
                   name TEXT NOT NULL,
                   token_hash TEXT NOT NULL UNIQUE,
                   token_prefix TEXT NOT NULL,
+                  scope TEXT NOT NULL DEFAULT 'read',
+                  expires_at TEXT NOT NULL DEFAULT (datetime('now', '+90 days')),
                   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
                   last_used_at TEXT
                 )
+                """
+            )
+            _ensure_column(
+                conn, "api_tokens", "scope", "TEXT NOT NULL DEFAULT 'read'"
+            )
+            _ensure_column(conn, "api_tokens", "expires_at", "TEXT")
+            conn.execute(
+                """
+                UPDATE api_tokens
+                SET expires_at = datetime('now', '+90 days')
+                WHERE expires_at IS NULL OR expires_at = ''
                 """
             )
             conn.execute(

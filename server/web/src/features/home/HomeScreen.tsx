@@ -3,7 +3,6 @@
 import { useRef } from 'react';
 import { AppPush } from '@/components/ui/AppPush';
 import { P115PastePanel } from './P115PastePanel';
-import { AiSearchChatPanel } from './AiSearchChatPanel';
 import { BoardsScreen } from '@/features/boards/BoardsScreen';
 import { ResourceDetailBody } from './ResourceDetailBody';
 import { ScopeDetailBody } from './ScopeDetailBody';
@@ -40,9 +39,17 @@ export function HomeScreen() {
           onBack={h.closeDetail}
         >
           {h.detailSource === 'bitmagnet' ? (
-            <BitmagnetDetailBody hash={h.detailHash} source={h.detailSaveSource} />
+            <BitmagnetDetailBody
+              hash={h.detailHash}
+              source={h.detailSaveSource}
+              kindHint={h.resultKindHint}
+            />
           ) : (
-            <ResourceDetailBody hash={h.detailHash} source={h.detailSaveSource} />
+            <ResourceDetailBody
+              hash={h.detailHash}
+              source={h.detailSaveSource}
+              kindHint={h.resultKindHint}
+            />
           )}
         </AppPush>
       ) : null}
@@ -55,12 +62,15 @@ export function HomeScreen() {
           scrollMode="top"
           onBack={h.closeScopeDetail}
         >
-          <ScopeDetailBody item={h.scopeItem} source={h.detailSaveSource} />
+          <ScopeDetailBody
+            item={h.scopeItem}
+            source={h.detailSaveSource}
+            kindHint={h.resultKindHint}
+          />
         </AppPush>
       ) : null}
 
       {h.pasteOpen ? <P115PastePanel onBack={() => h.setPasteOpen(false)} /> : null}
-      {h.chatOpen ? <AiSearchChatPanel onBack={() => h.setChatOpen(false)} /> : null}
       {h.boardsOpen ? (
         <BoardsScreen onClose={() => h.setBoardsOpen(false)} />
       ) : null}

@@ -224,7 +224,7 @@ export function DbDataBackupSection({
           </div>
           <p className="settings-backup-progress__text">
             {pending === 'export' ? '导出' : '导入'}
-            {progress?.message ? ` · ${progress.message}` : '中'}
+            {progress?.message ? `：${progress.message}` : '中'}
             {progress && progress.percent > 0 ? ` ${progress.percent}%` : ''}
           </p>
         </div>
@@ -239,7 +239,7 @@ export function DbDataBackupSection({
                     {b.filename}
                   </div>
                   <div className="settings-nav__status" style={{ marginTop: 2 }}>
-                    {formatBytes(b.bytes)} · {b.mtime.replace('T', ' ').replace('Z', ' UTC')}
+                    {formatBytes(b.bytes)}，{b.mtime.replace('T', ' ').replace('Z', ' UTC')}
                   </div>
                 </div>
               </div>
@@ -247,7 +247,7 @@ export function DbDataBackupSection({
           ))}
         </ul>
       ) : (
-        <AppFootnote>尚无备份。导出或导入后会出现在 {dirHint}。</AppFootnote>
+        <AppFootnote>暂无备份</AppFootnote>
       )}
     </>
   );

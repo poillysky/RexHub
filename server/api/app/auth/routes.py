@@ -49,6 +49,7 @@ class AdminResetPasswordBody(BaseModel):
 
 class CreateApiTokenBody(BaseModel):
     name: str = Field(min_length=1, max_length=40)
+    scope: str = Field(default="read", max_length=16)
 
 
 def _cookie_secure(request: Request) -> bool:
@@ -86,25 +87,59 @@ def _clear_session_cookie(request: Request, response: Response) -> None:
     )
 
 
-def _client_key(request: Request) -> str:
-    """限流键：仅当直连方是内网/回环（反向代理）时才信任 X-Forwarded-For。
+def _normalize_ip(value: str | None) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+    if not value:
+        return None
+    try:
+        ip = ipaddress.ip_address(value.strip())
+    except ValueError:
+        return None
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+        return ip.ipv4_mapped
+    return ip
 
-    取 XFF 最右一跳 —— 它由最近的反向代理追加，客户端无法伪造；
-    直连公网时一律用连接地址，避免用 XFF 绕过限流。
+
+def _trusted_proxy_networks() -> list[ipaddress.IPv4Network | ipaddress.IPv6Network]:
+    raw = os.environ.get("SNS_TRUSTED_PROXIES", "")
+    nets: list[ipaddress.IPv4Network | ipaddress.IPv6Network] = []
+    for item in raw.split(","):
+        item = item.strip()
+        if not item:
+            continue
+        try:
+            nets.append(ipaddress.ip_network(item, strict=False))
+        except ValueError:
+            continue
+    return nets
+
+
+def _is_trusted_proxy(ip: ipaddress.IPv4Address | ipaddress.IPv6Address | None) -> bool:
+    if ip is None:
+        return False
+    if ip.is_loopback:
+        return True
+    return any(ip.version == net.version and ip in net for net in _trusted_proxy_networks())
+
+
+def _client_key(request: Request) -> str:
+    """限流键：仅当直连方是回环或 SNS_TRUSTED_PROXIES 配置的代理时才信任 XFF。
+
+    从 XFF 右侧取第一个非可信代理地址；未配置时只信任本机回环（Next 代理），
+    避免局域网直连伪造 X-Forwarded-For 绕过限流。
     """
     peer = request.client.host if request.client else ""
-    if peer:
-        try:
-            trusted = ipaddress.ip_address(peer).is_private or ipaddress.ip_address(
-                peer
-            ).is_loopback
-        except ValueError:
-            trusted = False
-        if trusted:
-            forwarded = request.headers.get("x-forwarded-for", "")
-            hops = [h.strip() for h in forwarded.split(",") if h.strip()]
-            if hops:
-                return hops[-1]
+    peer_ip = _normalize_ip(peer)
+    if _is_trusted_proxy(peer_ip):
+        forwarded = request.headers.get("x-forwarded-for", "")
+        hops = [h.strip() for h in forwarded.split(",") if h.strip()]
+        fallback: str | None = None
+        for raw in reversed(hops):
+            fallback = raw
+            ip = _normalize_ip(raw)
+            if ip is not None and not _is_trusted_proxy(ip):
+                return str(ip)
+        if fallback:
+            return fallback
     return peer or "unknown"
 
 
@@ -332,7 +367,7 @@ def create_api_token(
 ) -> Envelope:
     """生成 API Key：明文只在创建响应里返回一次。"""
     try:
-        created = auth_store.create_api_token(int(user["id"]), body.name)
+        created = auth_store.create_api_token(int(user["id"]), body.name, body.scope)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
     response.status_code = 201

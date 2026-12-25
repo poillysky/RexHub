@@ -16,7 +16,10 @@ export function P115FolderBrowser({ p }: { p: P115PanelState }) {
     folderPath,
     folders,
     browsing,
+    foldersHasMore,
+    loadingMoreFolders,
     browseFolders,
+    loadMoreFolders,
     selectFolder,
     targets,
     makerTargets,
@@ -137,6 +140,18 @@ export function P115FolderBrowser({ p }: { p: P115PanelState }) {
             })
           )}
         </div>
+        {foldersHasMore && !browsing ? (
+          <div style={{ padding: '8px 12px', textAlign: 'center' }}>
+            <button
+              type="button"
+              className="app-btn-secondary"
+              disabled={loadingMoreFolders}
+              onClick={() => void loadMoreFolders()}
+            >
+              {loadingMoreFolders ? '加载中…' : '加载更多'}
+            </button>
+          </div>
+        ) : null}
       </div>
     </AppCenterModal>
   );

@@ -23,6 +23,7 @@ import {
   useTabUrlSync,
 } from '@/shell/nav/useTabHistory';
 import { MediaChartBody } from './MediaChartBody';
+import { mediaItemKey } from './mediaUi';
 import { MediaDetailBody } from './MediaDetailBody';
 import { MediaExploreBody } from './MediaExploreBody';
 import { MediaPersonBody } from './MediaPersonBody';
@@ -318,7 +319,7 @@ export function MediaScreen() {
       .then((detail) => {
         if (cancelled) return;
         setStack((prev) =>
-          prev.kind === 'detail' && prev.item.id === item.id
+          prev.kind === 'detail' && mediaItemKey(prev.item) === mediaItemKey(item)
             ? { ...prev, detail }
             : prev,
         );
@@ -329,7 +330,7 @@ export function MediaScreen() {
         setMsg(text);
         toast(text, 'error');
         setStack((prev) =>
-          prev.kind === 'detail' && prev.item.id === item.id
+          prev.kind === 'detail' && mediaItemKey(prev.item) === mediaItemKey(item)
             ? { ...prev, detail: item }
             : prev,
         );
@@ -602,23 +603,23 @@ export function MediaScreen() {
     const show = stack.detail || stack.item;
     push = stack.ptOpen ? (
       <AppPush
-        key={`media-pt-${show.source}-${show.id}`}
-        title={`PT搜索 · ${stack.ptMode === 'imdbid' ? 'IMDb' : '标题'}`}
-        scrollKey={`media-pt-${show.source}-${show.id}`}
+        key={`media-pt-${mediaItemKey(show)}`}
+        title={`PT搜索（${stack.ptMode === 'imdbid' ? 'IMDb' : '标题'}）`}
+        scrollKey={`media-pt-${mediaItemKey(show)}`}
         onBack={() => nav.back()}
       >
         <MediaPtSearchBody item={show} mode={stack.ptMode || 'title'} />
       </AppPush>
     ) : (
       <AppPush
-        key={`media-detail-${show.source}-${show.id}`}
+        key={`media-detail-${mediaItemKey(show)}`}
         title={show.title}
-        scrollKey={`media-detail-${show.source}-${show.id}`}
+        scrollKey={`media-detail-${mediaItemKey(show)}`}
         scrollMode="top"
         onBack={() => nav.back()}
       >
         <MediaDetailBody
-          key={`${show.source}-${show.id}`}
+          key={mediaItemKey(show)}
           item={show}
           enriching={loadingDetail && !stack.detail}
           onPtSearch={(mode) =>

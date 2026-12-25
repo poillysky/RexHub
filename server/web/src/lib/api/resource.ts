@@ -1,5 +1,5 @@
 /**
- * 资源浏览 / 搜索 / 翻译
+ * 资源浏览 / 搜索
  *
  * 由 lib/api.ts 拆分而来；对外统一从 `@/lib/api` 导入，请不要直接引用本文件。
  */
@@ -28,36 +28,6 @@ export async function fetchBrowse(opts: {
   const res = await apiFetch(`/browse?${q}`, { signal: opts.signal });
   if (!res.ok) throw new Error(await parseError(res));
   return ((await res.json()) as Envelope<BrowseResult>).data;
-}
-
-export async function fetchTranslate(
-  text: string,
-  opts?: { target?: 'en' | 'zh' | string },
-): Promise<{
-  text: string;
-  alreadyEnglish: boolean;
-  alreadyChinese?: boolean;
-  engine?: string;
-  target?: string;
-}> {
-  const res = await apiFetch('/translate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      text,
-      target: opts?.target || 'en',
-    }),
-  });
-  if (!res.ok) throw new Error(await parseError(res));
-  return (
-    (await res.json()) as Envelope<{
-      text: string;
-      alreadyEnglish: boolean;
-      alreadyChinese?: boolean;
-      engine?: string;
-      target?: string;
-    }>
-  ).data;
 }
 
 export async function fetchResource(

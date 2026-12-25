@@ -241,7 +241,13 @@ def open_plugin_url(request: Request, timeout: float):
 
 
 def open_url(request: Request, timeout: float, target: str):
-    """按当前配置打开出站请求：该服务勾选了代理且代理已启用时走代理。"""
+    """按当前配置打开出站请求：本机/内网直连；其余按服务开关走面板代理。"""
+    try:
+        host = urlparse(request.full_url).hostname or ""
+    except Exception:  # noqa: BLE001
+        host = ""
+    if is_local_host(host):
+        return urlopen(request, timeout=timeout)
     settings = proxy_settings()
     if proxy_in_use(target):
         proxy_url = settings["url"]

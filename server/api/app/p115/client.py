@@ -430,18 +430,21 @@ def list_folders(
             "parentCid": "0",
             "path": [],
             "folders": [],
+            "hasMore": False,
         }
 
     cid = (parent_cid or "0").strip() or "0"
+    offset_clean = max(0, int(offset or 0))
+    limit_clean = max(1, min(1150, int(limit or 100)))
     qs = urlencode(
         {
             "aid": "1",
             "cid": cid,
             "o": "user_ptime",
             "asc": "1",
-            "offset": str(max(0, int(offset or 0))),
+            "offset": str(offset_clean),
             "show_dir": "1",
-            "limit": str(max(1, min(1150, int(limit or 100)))),
+            "limit": str(limit_clean),
             "type": "0",
             "format": "json",
             "star": "0",
@@ -465,6 +468,7 @@ def list_folders(
             "parentCid": cid,
             "path": [],
             "folders": [],
+            "hasMore": False,
         }
 
     if data.get("state") is False or data.get("errno"):
@@ -474,6 +478,7 @@ def list_folders(
             "parentCid": cid,
             "path": [],
             "folders": [],
+            "hasMore": False,
         }
 
     rows = data.get("data") if isinstance(data.get("data"), list) else []
@@ -504,11 +509,20 @@ def list_folders(
     ]
     if not path:
         path = [{"cid": "0", "name": "根目录"}]
-
+    try:
+        count_val = int(data.get("count") or data.get("total") or 0)
+    except (TypeError, ValueError):
+        count_val = 0
+    has_more = (
+        offset_clean + len(rows) < count_val
+        if count_val > 0
+        else len(rows) >= limit_clean
+    )
     return {
         "ok": True,
         "message": "ok",
         "parentCid": cid,
         "path": path,
         "folders": folders,
+        "hasMore": has_more,
     }

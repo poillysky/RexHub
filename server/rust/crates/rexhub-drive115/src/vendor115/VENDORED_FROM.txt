@@ -1,0 +1,28 @@
+Portions derived from driver115 v0.2.2 (MIT License).
+See LICENSE in this directory for the full MIT license text.
+
+Upstream package: driver115 0.2.2
+Upstream repository: https://github.com/dydydd/driver115
+crates.io page: https://crates.io/crates/driver115
+Upstream author: dydydd <admin@lidream.cn>
+Upstream git commit: 2b17904e42843d574db8b78c1ab6e4b109f082f9
+Vendored files: cipher.rs, client.rs (rewritten), error.rs (rewritten), types.rs,
+  open.rs, driver/{mod,account,manage,offline,qr,share,upload}.rs.
+
+Local RexHub fork modifications:
+- Integrated into rexhub-drive115::vendor115 without changing external crate versions.
+- Removed YAML config loading/saving, compat.rs and serde_yaml dependency; Config uses
+  serde_json::Value and cookie strings.
+- Replaced cbc AES-128-CBC with crate::crypto::aes_cbc_encrypt/aes_cbc_decrypt,
+  lz4_flex block decompression with crate::crypto::lz4_block_decompress, and md5 0.7
+  compute() with md5::Md5 from workspace md-5 0.10. num-bigint 0.4 is reused.
+- All HTTP calls go through vendor115::client::Client request builders and the shared
+  crate::client::ClientInner rate limit, concurrency semaphore, cooldown and errno=911
+  circuit breaker, plus CookieStore Set-Cookie merging. Redirect-sensitive downurl
+  requests also use that gate with a non-redirecting HTTP client.
+- Added P115Endpoints domain mapping and base_override rewriting so tests only hit
+  local mock origins. Added raw driver helpers aligned with Python p115client /
+  app/p115 endpoints and parameter shapes for P115Client delegation.
+- Upload_file in driver115 is a small in-memory reference helper only; RexHub's
+  production upload_file path remains crate::upload::P115Client::upload_file with
+  chunked/streaming OSS transfer and must not be replaced by the in-memory helper.

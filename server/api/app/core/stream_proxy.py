@@ -6,10 +6,11 @@
 
 import ipaddress
 import socket
-from urllib.parse import urljoin, urlparse
+import threading
+from urllib.parse import quote, urljoin, urlparse
 
 import httpx
-from fastapi import HTTPException, Request
+from fastapi import HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 
 REDIRECT_LIMIT = 3
@@ -24,6 +25,31 @@ ALLOWED_MEDIA_TYPES = (
     "binary/octet-stream",
 )
 _STRIPPED_HEADERS = ("Cookie", "cookie", "Referer", "referer")
+
+_shared_client: httpx.Client | None = None
+_shared_client_lock = threading.Lock()
+
+
+def get_shared_client() -> httpx.Client:
+    """进程级共享流式 httpx 客户端（复用连接池；请求结束只关闭响应）。"""
+    global _shared_client
+    with _shared_client_lock:
+        if _shared_client is None or _shared_client.is_closed:
+            _shared_client = httpx.Client(
+                follow_redirects=False,
+                timeout=httpx.Timeout(20.0, read=120.0),
+                trust_env=False,
+            )
+        return _shared_client
+
+
+def close_shared_client() -> None:
+    """关闭并重置共享客户端（供测试清理或进程退出使用）。"""
+    global _shared_client
+    with _shared_client_lock:
+        client, _shared_client = _shared_client, None
+    if client is not None:
+        client.close()
 
 
 def is_public_host(host: str) -> bool:
@@ -90,6 +116,37 @@ def open_stream(
     raise HTTPException(status_code=502, detail="片源重定向次数过多")
 
 
+def _wrap_child_proxy_url(base_url: str, target: str) -> str | None:
+    t = (target or "").strip()
+    if not t or t.startswith("data:"):
+        return None
+    abs_url = urljoin(base_url, t)
+    return f"/api/media/stream-proxy?url={quote(abs_url, safe='')}"
+
+
+def _rewrite_m3u8_playlist(base_url: str, text: str) -> str:
+    import re as _re
+
+    out: list[str] = []
+    uri_tags = ("#EXT-X-KEY", "#EXT-X-MAP", "#EXT-X-MEDIA", "#EXT-X-I-FRAME-STREAM-INF", "#EXT-X-SESSION-KEY")
+    for line in text.split("\n"):
+        s = line.strip()
+        if s.startswith("#"):
+            if s.startswith(uri_tags) and 'URI="' in line:
+                line = _re.sub(
+                    r'URI="([^"]*)"',
+                    lambda m: f'URI="{_wrap_child_proxy_url(base_url, m.group(1)) or m.group(1)}"',
+                    line,
+                    count=1,
+                )
+            out.append(line)
+        elif not s:
+            out.append(line)
+        else:
+            out.append(_wrap_child_proxy_url(base_url, s) or line)
+    return "\n".join(out)
+
+
 def proxy_media_stream(
     request: Request,
     url: str,
@@ -105,27 +162,22 @@ def proxy_media_stream(
     merged.setdefault("User-Agent", "RexHub-Media/1.0")
     merged.setdefault("Accept", "*/*")
     range_header = request.headers.get("range")
-    if range_header:
+    looks_hls_url = urlparse(url).path.lower().endswith(".m3u8")
+    allow_hls_rewrite = not fallback_content_type
+    if range_header and not (allow_hls_rewrite and looks_hls_url):
         merged["Range"] = range_header
 
-    client = httpx.Client(
-        follow_redirects=False,
-        timeout=httpx.Timeout(20.0, read=120.0),
-        trust_env=False,
-    )
+    client = get_shared_client()
     try:
         upstream = open_stream(client, url, merged)
     except HTTPException:
-        client.close()
         raise
     except httpx.HTTPError as exc:
-        client.close()
         raise HTTPException(status_code=502, detail="片源直链拉取失败") from exc
 
     if upstream.status_code >= 400:
         code = upstream.status_code
         upstream.close()
-        client.close()
         if code == 429:
             detail = "片源直链被上游限流（429），请稍后重试或换一条片源"
         elif code in (401, 403):
@@ -137,9 +189,36 @@ def proxy_media_stream(
     content_type = (
         (upstream.headers.get("content-type") or "").split(";")[0].strip().lower()
     )
+    if allow_hls_rewrite and ("mpegurl" in content_type or looks_hls_url):
+        try:
+            if upstream.status_code == 206:
+                upstream.close()
+                clean_m = {k: v for k, v in merged.items() if k.lower() != "range"}
+                upstream = open_stream(client, url, clean_m)
+            final_url = str(upstream.url)
+            raw_bytes = bytearray()
+            for chunk in upstream.iter_bytes(64 * 1024):
+                raw_bytes.extend(chunk)
+                if len(raw_bytes) > 16 * 1024 * 1024:
+                    raise HTTPException(status_code=502, detail="m3u8 清单过大")
+        finally:
+            upstream.close()
+        text = raw_bytes.decode("utf-8", "replace")
+        if text.lstrip("\ufeff").lstrip().startswith("#EXTM3U"):
+            rewritten = _rewrite_m3u8_playlist(final_url, text)
+            return Response(
+                content=rewritten.encode("utf-8"),
+                status_code=200,
+                headers={
+                    "Content-Type": "application/vnd.apple.mpegurl; charset=utf-8",
+                    "Cache-Control": "private, max-age=0",
+                    "X-Content-Type-Options": "nosniff",
+                },
+            )
+        return Response(content=bytes(raw_bytes), status_code=upstream.status_code)
+
     if content_type and not content_type.startswith(ALLOWED_MEDIA_TYPES):
         upstream.close()
-        client.close()
         raise HTTPException(
             status_code=502,
             detail=f"片源返回的不是音视频流（{content_type}），可外部打开",
@@ -151,7 +230,6 @@ def proxy_media_stream(
                 yield chunk
         finally:
             upstream.close()
-            client.close()
 
     passthrough = {
         "Cache-Control": "private, max-age=0",

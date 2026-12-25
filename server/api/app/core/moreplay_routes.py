@@ -280,6 +280,26 @@ def _episode_token(group: str, is_tv: bool, season: int, episode: int) -> str:
     # 有明确 SxxExx 但季节不匹配（如第 2 季的整季包），直接跳过
     if explicit:
         return ""
+    cn_season_re = re.compile(r"第\s*0*(\d{1,3})\s*季")
+    season_group_items = []
+    for item in items:
+        label = item.partition("$")[0]
+        sc = cn_season_re.search(label)
+        if sc and int(sc.group(1)) == season:
+            season_group_items.append(item)
+    has_cn_season_label = any(
+        cn_season_re.search(it.partition("$")[0]) for it in items
+    )
+    if has_cn_season_label:
+        if season_group_items:
+            for item in season_group_items:
+                label = item.partition("$")[0]
+                found = _EPISODE_RE.search(label)
+                if found and int(found.group(1)) == episode:
+                    return item.partition("$")[2]
+            if 0 < episode <= len(season_group_items):
+                return season_group_items[episode - 1].partition("$")[2]
+        return ""
     for item in items:
         label = item.partition("$")[0]
         found = _EPISODE_RE.search(label)
@@ -571,6 +591,7 @@ def get_moreplay_settings(request: Request) -> dict[str, Any]:
 
 @router.put("/settings/moreplay")
 def put_moreplay_settings(request: Request, body: MorePlayConfigBody) -> dict[str, Any]:
+    global _sites_cache
     require_admin(request)
     base = normalize_base(body.baseUrl)
     if not base:
@@ -590,6 +611,8 @@ def put_moreplay_settings(request: Request, body: MorePlayConfigBody) -> dict[st
         }
 
     settings_store.update_setting(MOREPLAY_KEY, _merge)
+    # 配置变更后清空站点缓存，确保立即切换到新地址/新站源（播放缓存保留）。
+    _sites_cache = None
     return _wrap(get_config(), "saved")
 
 

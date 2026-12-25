@@ -13,7 +13,7 @@ import { canSave115, makerImageUrl } from './shared';
 function magnetMeta(m: MakerMagnet): string {
   return [m.size, m.createdAt, m.filesCount > 1 ? `${m.filesCount} 个文件` : '']
     .filter(Boolean)
-    .join(' · ');
+    .join('，');
 }
 
 export function MagnetRow({
@@ -91,7 +91,7 @@ export function ResourceRow({
       <div className="maker-magnet__head">
         <span className="maker-magnet__name allow-select">
           {resource.type.toUpperCase()}
-          {resource.hd ? ' · HD' : ''} · {resource.name || '资源'}
+          {resource.hd ? 'HD ' : ''}{resource.name || '资源'}
         </span>
         <div className="maker-magnet__actions">
           <button type="button" className="maker-magnet__btn" onClick={copy}>
@@ -116,7 +116,7 @@ export function ResourceRow({
         </div>
       </div>
       <span className="maker-magnet__meta">
-        {[size, resource.sourceLabel, resource.hash].filter(Boolean).join(' · ')}
+        {[size, resource.sourceLabel, resource.hash].filter(Boolean).join('，')}
       </span>
     </div>
   );
@@ -229,7 +229,7 @@ export function TorrentRow({
             (torrent.tags || []).join(' '),
           ]
             .filter(Boolean)
-            .join(' · ')}
+            .join('，')}
         </span>
       </div>
     </div>

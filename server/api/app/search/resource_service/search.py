@@ -13,6 +13,7 @@ from app.search.av import (
 )
 from app.search.constants import (
     MAX_SEARCH_OFFSET,
+    escape_ilike,
     normalize_match_mode,
     normalize_sort_type,
     resolve_sort_type_for_query,
@@ -22,6 +23,7 @@ from app.search.keywords import (
     build_cjk_bigram_clause,
     build_keyword_filter,
     build_relevance_order_by,
+    build_search_source_sql,
     extract_keywords,
     has_cjk,
     trgm_usable,
@@ -49,11 +51,56 @@ from .cache import (
 )
 from .filters import (
     _BM_ARM_ORDER,
+    _ai_fast_search_sql,
     _list_enrich_sql,
+    ED2K_TIME_FILTERS,
     SIZE_FILTERS,
     SORT_SQL,
-    TIME_FILTERS,
 )
+
+
+def _ai_fast_search_payload(
+    kw_items: list[dict[str, Any]],
+    full_plain: str,
+    page: int,
+    page_size: int,
+    offset: int,
+    mode: str,
+    sort_key: str,
+    count_only: bool,
+) -> dict[str, Any]:
+    kws: list[str] = []
+    for item in kw_items:
+        t = str(item.get("keyword") or "").strip()
+        if t and t not in kws:
+            kws.append(t)
+        if len(kws) >= 4:
+            break
+    if not kws and full_plain:
+        kws.append(full_plain)
+    patterns = [f"%{escape_ilike(s)}%" for s in kws] or ["%"]
+    order = SORT_SQL["size"] if sort_key == "size" else SORT_SQL["date"]
+    sql = _ai_fast_search_sql(len(patterns), order)
+    rows = pg.query(
+        sql,
+        [*patterns, page_size, offset],
+        statement_timeout_ms=8000,
+    )
+    total = int(rows[0]["__total"]) if rows and "__total" in rows[0] else 0
+    for r in rows:
+        r.pop("__total", None)
+    has_more = offset + len(rows) < total
+    if total < offset + len(rows):
+        total = offset + len(rows)
+    return {
+        "keywords": [x["keyword"] for x in kw_items],
+        "resources": [] if count_only else format_resources(rows, prefetch_torrents=False),
+        "total_count": total,
+        "has_more": has_more and not count_only,
+        "page": page,
+        "page_size": page_size,
+        "match_mode": mode,
+    }
 
 
 def _page_params(p: int, ps: int) -> tuple[int, int, int, bool]:
@@ -70,22 +117,25 @@ def _page_params(p: int, ps: int) -> tuple[int, int, int, bool]:
     )
 
 
-def _search_count_sql(where_sql: str, *, meta_sql: str = "") -> str:
+def _search_count_sql(
+    where_sql: str, *, meta_sql: str = "", source_sql: str | None = None
+) -> str:
     """meta_sql 依赖 rs.*：先单表筛候选，再 JOIN meta 过滤。
 
     直接拼在一层会让 LATERAL meta join 对 74 万行逐行执行
     （中文关键词 + 中文字幕偏好实测 31s）。
     """
+    source = source_sql or ED2K_RESOURCES
     if not meta_sql.strip():
         return f"""
 SELECT COUNT(DISTINCT r.hash)::int AS total_count
-FROM {ED2K_RESOURCES} r
+FROM {source} r
 WHERE {where_sql}
 """
     return f"""
 WITH cand AS MATERIALIZED (
   SELECT r.hash, r.filename
-  FROM {ED2K_RESOURCES} r
+  FROM {source} r
   WHERE {where_sql}
 )
 SELECT COUNT(DISTINCT r.hash)::int AS total_count
@@ -103,17 +153,38 @@ def _search_list_sql(
     meta_sql: str = "",
     with_meta: bool = False,
     with_total: bool = False,
+    source_sql: str | None = None,
 ) -> str:
     """候选先单表扫（where_sql）；meta 过滤/排序只跑候选行，再 enrich 10 行。
 
     with_total：排序本就要物化全部命中，顺带 count(*) OVER () 带出总数，
     省掉一次独立的候选全扫（中文查询每次全扫 ~1.5s）。
     """
-    if not with_meta:
+    source = source_sql or ED2K_RESOURCES
+    meta_needed = with_meta and (bool(meta_sql.strip()) or "rs." in order)
+    if not meta_needed:
+        if with_total:
+            return f"""
+WITH matched AS MATERIALIZED (
+  SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
+  FROM {source} r
+  WHERE {where_sql}
+  ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
+),
+filtered AS (
+  SELECT {FILTERED_CORE_COLS}
+  FROM matched r
+  ORDER BY {order}
+  LIMIT %s OFFSET %s
+)
+SELECT {RESOURCE_SELECT}, (SELECT count(*)::int FROM matched) AS __total
+FROM filtered r
+{LIST_META_JOIN}
+"""
         return f"""
 WITH deduped AS (
   SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
-  FROM {ED2K_RESOURCES} r
+  FROM {source} r
   WHERE {where_sql}
   ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
 ),
@@ -130,7 +201,7 @@ filtered AS (
         return f"""
 WITH cand AS MATERIALIZED (
   SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
-  FROM {ED2K_RESOURCES} r
+  FROM {source} r
   WHERE {where_sql}
   ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
 ),
@@ -155,7 +226,7 @@ FROM filtered r
     return f"""
 WITH cand AS MATERIALIZED (
   SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
-  FROM {ED2K_RESOURCES} r
+  FROM {source} r
   WHERE {where_sql}
   ORDER BY r.hash, r.created_at DESC, r.updated_at DESC NULLS LAST
 ),
@@ -202,6 +273,7 @@ def search_resources(
     japan_censored: bool = False,
     region: str | None = None,
     include_optional_boards: bool = True,
+    ai_fast: bool = False,
 ) -> dict[str, Any]:
     kw = (keyword or "").strip()
     if len(kw) < 2:
@@ -240,6 +312,7 @@ def search_resources(
             "yc": japan_censored,
             "region": region or "",
             "optb": include_optional_boards,
+            "aif": ai_fast,
         },
         ensure_ascii=False,
         sort_keys=True,
@@ -306,12 +379,18 @@ def search_resources(
             }
         )
 
-    time_sql = TIME_FILTERS.get(filter_time, "")
+    ed2k_time_sql = ED2K_TIME_FILTERS.get(filter_time, "")
     size_sql = SIZE_FILTERS.get(filter_size, "")
 
     extra_filters = "\n".join(
-        x for x in (time_sql, size_sql) if x
+        x for x in (ed2k_time_sql, size_sql) if x
     )
+    use_bigram = cjk_kw and cjk_bigram_index_available()
+    fast_source = build_search_source_sql(
+        kw_items, mode, full_keyword=full_plain, use_bigram=use_bigram
+    )
+    source_sql = fast_source[0] if fast_source else ED2K_RESOURCES
+    fast_params = fast_source[1] if fast_source else None
 
     # search_string 已含文件名/标题/正文：番号也走这条单表快路径（边界正则防 SSIS-0012）
     # 地区/偏好过滤依赖 rs.*：留在单表路径只能「先取一屏再筛」，页码与总数都会失真
@@ -320,12 +399,21 @@ def search_resources(
         not prefer_sql.strip() and not region_sql and sort_key in _BM_ARM_ORDER
     )
 
+    if use_bitmagnet and ai_fast and not cjk_kw:
+        return _cached(
+            _ai_fast_search_payload(
+                kw_items, full_plain, page, page_size, offset, mode, sort_key, count_only
+            )
+        )
+
     if use_bitmagnet:
         # 中文候选已直接命中 search_string（文件名+标题+正文），无需再精判；
         # 纯 ASCII 下走 trgm 索引 + 边扫边停，同样一次判定。
-        if cjk_kw:
+        precise_sql, precise_params = "", []
+        if fast_params is not None:
+            cand_sql, cand_params = "TRUE", fast_params
+        elif cjk_kw:
             cand_sql, cand_params = _candidate_clause(kw, kw_items, full_plain)
-            precise_sql, precise_params = "", []
         else:
             cand_sql, cand_params, _ = build_keyword_filter(
                 kw_items,
@@ -333,7 +421,6 @@ def search_resources(
                 full_keyword=full_plain,
                 field="search",
             )
-            precise_sql, precise_params = "", []
 
         if count_only:
             try:
@@ -343,6 +430,7 @@ def search_resources(
                     extra_filters,
                     meta_where=precise_sql,
                     meta_params=precise_params,
+                    source_sql=source_sql,
                 )
             except Exception as e:
                 msg = str(e).lower()
@@ -382,6 +470,8 @@ def search_resources(
             meta_where=precise_sql,
             meta_params=precise_params,
             with_total=need_count,
+            order_override=(SORT_SQL["date"] if sort_key == "date" else None),
+            source_sql=source_sql,
         )
         window_full = len(rows) >= fetch_n
         rows = _filter_rows_by_region(
@@ -406,6 +496,7 @@ def search_resources(
                         extra_filters,
                         meta_where=precise_sql,
                         meta_params=precise_params,
+                        source_sql=source_sql,
                     )
                 except Exception as e:
                     msg = str(e).lower()
@@ -435,9 +526,10 @@ def search_resources(
         )
 
     order_params: list[Any] = []
+    rel_title_expr = "rs.title" if (prefer_sql.strip() or region_sql) else "r.title"
     if sort_key == "relevance":
         order, order_params = build_relevance_order_by(
-            kw_items, full_plain, use_trgm=use_trgm
+            kw_items, full_plain, use_trgm=use_trgm, title_expr=rel_title_expr
         )
     else:
         order = SORT_SQL.get(sort_key, SORT_SQL["default"])
@@ -454,7 +546,9 @@ def search_resources(
     if need_meta:
         # relevance/count/prefer/region 需要 JOIN meta，但命中范围仍按 search_string 判定，
         # 与非 meta 路径完全同一口径（meta 只用于排序与偏好/地区过滤）。
-        if cjk_kw:
+        if fast_params is not None:
+            cand_sql, cand_params = "TRUE", fast_params
+        elif cjk_kw:
             cand_sql, cand_params = _candidate_clause(kw, kw_items, full_plain)
         else:
             cand_sql, cand_params, _ = build_keyword_filter(
@@ -464,7 +558,9 @@ def search_resources(
         all_params: list[Any] = [*cand_params]
     else:
         # 纯单表：search_string 覆盖文件名+标题+正文，无需 JOIN
-        if cjk_kw:
+        if fast_params is not None:
+            cand_sql, cand_params = "TRUE", fast_params
+        elif cjk_kw:
             cand_sql, cand_params = _candidate_clause(kw, kw_items, full_plain)
         else:
             cand_sql, cand_params, _ = build_keyword_filter(
@@ -478,15 +574,16 @@ def search_resources(
         PUBLIC_RESOURCE_FILTER.strip(),
         f"AND ({cand_sql})",
     ]
-    if time_sql:
-        where.append(time_sql)
+    if ed2k_time_sql:
+        where.append(ed2k_time_sql)
     if size_sql:
         where.append(size_sql)
     where_sql = "\n".join(where)
 
     if count_only:
         count_rows = pg.query(
-            _search_count_sql(where_sql, meta_sql=meta_sql), all_params
+            _search_count_sql(where_sql, meta_sql=meta_sql, source_sql=source_sql),
+            all_params,
         )
         total = int(count_rows[0]["total_count"]) if count_rows else 0
         return _cached(
@@ -515,6 +612,7 @@ def search_resources(
         meta_sql=meta_sql,
         with_meta=need_meta,
         with_total=want_win_total,
+        source_sql=source_sql,
     )
     try:
         rows = pg.query(
@@ -526,7 +624,7 @@ def search_resources(
             cache._trgm_ok = False
             if sort_key == "relevance":
                 order, order_params = build_relevance_order_by(
-                    kw_items, full_plain, use_trgm=False
+                    kw_items, full_plain, use_trgm=False, title_expr=rel_title_expr
                 )
                 list_sql = _search_list_sql(
                     where_sql,
@@ -534,6 +632,7 @@ def search_resources(
                     meta_sql=meta_sql,
                     with_meta=need_meta,
                     with_total=want_win_total,
+                    source_sql=source_sql,
                 )
                 rows = pg.query(
                     list_sql, [*all_params, *order_params, fetch_n, offset]
@@ -551,7 +650,8 @@ def search_resources(
             total = 0  # 首页空结果即全库无命中
         elif total < 0:
             count_rows = pg.query(
-                _search_count_sql(where_sql, meta_sql=meta_sql), all_params
+                _search_count_sql(where_sql, meta_sql=meta_sql, source_sql=source_sql),
+                all_params,
             )
             total = int(count_rows[0]["total_count"]) if count_rows else 0
         has_more = offset + min(len(rows), page_size) < total

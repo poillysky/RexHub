@@ -29,16 +29,24 @@ export function SearchResultsLoading({
       </div>
       <div className="search-skeleton" aria-hidden>
         {Array.from({ length: skeletonCount }, (_, i) => (
-          <div
-            key={i}
-            className="search-skeleton__card"
-            style={{ animationDelay: `${i * 90}ms` }}
-          >
-            <div className="search-skeleton__cover" />
-            <div className="search-skeleton__body">
+          <div key={i} className="bm-card search-skeleton__card">
+            <div className="bm-card__head">
               <div className="search-skeleton__line search-skeleton__line--title" />
-              <div className="search-skeleton__line search-skeleton__line--meta" />
-              <div className="search-skeleton__line search-skeleton__line--short" />
+            </div>
+            <div className="bm-card__body bm-card__body--links">
+              <div className="search-skeleton__links">
+                {Array.from({ length: i % 2 === 0 ? 2 : 3 }, (_, row) => (
+                  <div className="search-skeleton__link-row" key={row}>
+                    <span className="search-skeleton__idx" />
+                    <span className="search-skeleton__link-text" />
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bm-card__foot">
+              <span className="search-skeleton__chip" />
+              <span className="search-skeleton__pill search-skeleton__pill--end" />
+              <span className="search-skeleton__pill" />
             </div>
           </div>
         ))}

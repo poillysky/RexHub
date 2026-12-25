@@ -219,10 +219,11 @@ select:focus-visible,
 /* 加载占位 */
 
 .app-loading {
-  color: transparent;
-  background: transparent;
-  border-color: transparent;
-  animation: app-loading-reveal 0s 200ms forwards;
+  color: var(--ink-muted);
+  background: color-mix(in srgb, var(--surface-elevated) 72%, transparent);
+  border-color: color-mix(in srgb, var(--hairline) 80%, transparent);
+  opacity: 0;
+  animation: app-loading-reveal 0.22s ease-out 0.2s forwards;
 
 }
 
@@ -232,12 +233,36 @@ select:focus-visible,
   height: 18px;
   margin-bottom: 2px;
   border-radius: 50%;
-  border: 2px solid rgba(60, 60, 67, 0.18);
+  border: 2px solid color-mix(in srgb, var(--ink-muted) 20%, transparent);
   border-top-color: var(--login-blue);
-  opacity: 0;
-  animation:
-    app-spin 0.7s linear 200ms infinite,
-    app-loading-fade 0s 200ms forwards;
+  opacity: 1;
+  animation: app-spin 0.7s linear infinite;
+
+}
+
+/* 列表底部「加载更多」：紧凑胶囊样式，避免大块占位打断列表 */
+.app-loading--more {
+  flex-direction: row;
+  width: fit-content;
+  margin: 14px auto 6px;
+  padding: 8px 14px;
+  gap: 7px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  background: color-mix(in srgb, var(--surface-elevated) 78%, transparent);
+  border-color: color-mix(in srgb, var(--hairline) 85%, transparent);
+  box-shadow: 0 2px 10px rgba(var(--shadow-color), 0.05);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+
+}
+
+.app-loading--more::before {
+  width: 13px;
+  height: 13px;
+  margin-bottom: 0;
+  border-width: 1.8px;
 
 }
 
@@ -250,21 +275,10 @@ select:focus-visible,
 
 }
 
-@keyframes app-loading-fade {
-
-  to {
-    opacity: 1;
-
-  }
-
-}
-
 @keyframes app-loading-reveal {
 
   to {
-    color: #8e8e93;
-    background: rgba(255, 255, 255, 0.55);
-    border-color: var(--hairline);
+    opacity: 1;
 
   }
 
@@ -628,9 +642,15 @@ html[data-keyboard='1'] .toast-stack {
 
   }
 
+  .app-loading {
+    animation: none;
+    opacity: 1;
+
+  }
+
   .app-loading::before {
     animation: none;
-    border-top-color: rgba(60, 60, 67, 0.35);
+    border-top-color: var(--login-blue);
 
   }
 
@@ -777,9 +797,13 @@ html[data-keyboard='1'] .toast-stack {
 html.theme-dark .app-search,
 html.theme-dark .app-section,
 html.theme-dark .app-btn-secondary,
-html.theme-dark .app-empty,
-html.theme-dark .app-loading {
+html.theme-dark .app-empty {
     background: rgba(28, 28, 30, 0.92);
+
+  }
+html.theme-dark .app-loading {
+    background: rgba(28, 28, 30, 0.72);
+    border-color: rgba(84, 84, 88, 0.42);
 
   }
 html.theme-dark .app-hint,
@@ -839,9 +863,13 @@ html.theme-dark .app-field input::placeholder {
 .dark .app-search,
 .dark .app-section,
 .dark .app-btn-secondary,
-.dark .app-empty,
-.dark .app-loading {
+.dark .app-empty {
   background: rgba(28, 28, 30, 0.92);
+
+}
+.dark .app-loading {
+  background: rgba(28, 28, 30, 0.72);
+  border-color: rgba(84, 84, 88, 0.42);
 
 }
 .dark .app-hint,

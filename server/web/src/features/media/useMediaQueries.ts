@@ -1,6 +1,5 @@
 'use client';
 
-import { useEffect } from 'react';
 import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query';
 import {
   fetchMpList,
@@ -40,8 +39,13 @@ export const mediaKeys = {
     ['media', 'person-works', source, personId] as const,
   mp: (path: string, params: MpListParams) =>
     ['media', 'mp', path, params] as const,
-  ptSearch: (keyword: string, page: number, mode: MpSearchMode = 'title') =>
-    ['media', 'pt-search', mode, keyword, page] as const,
+  ptSearch: (
+    keyword: string,
+    page: number,
+    mode: MpSearchMode = 'title',
+    source?: MediaSourceId,
+    mediaType?: 'movie' | 'tv',
+  ) => ['media', 'pt-search', mode, source ?? null, mediaType ?? null, keyword, page] as const,
 };
 
 type Opts = { enabled?: boolean };
@@ -121,17 +125,7 @@ export function useMpPersonWorks(opts: {
     staleTime: 10 * 60 * 1000,
   });
 
-  // 首屏只取第一页时按发行日期倒序多是最新/未上映作品，旧作全在后续页：
-  // 进入影人页后自动把剩余分页全部拉完；失败则停下，保留下方手动重试按钮
-  const shouldAutoLoad =
-    query.hasNextPage &&
-    !query.isFetchingNextPage &&
-    !query.isFetchNextPageError;
-  useEffect(() => {
-    if (!shouldAutoLoad) return;
-    void query.fetchNextPage();
-  }, [shouldAutoLoad, query.fetchNextPage]);
-
+  // TMDB 路径后端一次性返回全量（hasMore=false）；原源回退分页保留手动加载更多
   return query;
 }
 
@@ -168,7 +162,7 @@ export function useMpSearch(opts: {
   const byImdb = area === 'imdbid' && Boolean(opts.source && opts.id);
   const label = byImdb ? String(opts.id || '') : keyword;
   return useQuery<MpSearchResult>({
-    queryKey: mediaKeys.ptSearch(label, page, area),
+    queryKey: mediaKeys.ptSearch(label, page, area, opts.source, opts.mediaType),
     queryFn: ({ signal }) =>
       fetchMpSearch({
         keyword: keyword || undefined,

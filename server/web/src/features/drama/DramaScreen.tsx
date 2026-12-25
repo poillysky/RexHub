@@ -1,9 +1,17 @@
 'use client';
 
-import { startTransition, useEffect, useRef, useState } from 'react';
+import {
+  startTransition,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { AppPush } from '@/components/ui/AppPush';
 import { useTabNavigation, type TabRoute } from '@/shell';
 import { useStackCover } from '@/hooks/useStackCover';
+import { blurFocusedDescendant } from '@/lib/blurFocus';
 import { makeHref, type HashRoute } from '@/shell/nav/urlNav';
 import {
   usePageHistory,
@@ -121,6 +129,31 @@ function parseDramaLocation(route: HashRoute): Stack | null {
   }
 }
 
+function DramaPageLayer({
+  covered,
+  children,
+}: {
+  covered: boolean;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (covered) blurFocusedDescendant(ref.current);
+  }, [covered]);
+  return (
+    <div
+      ref={ref}
+      className={
+        covered ? 'drama-page-layer app-stack-covered' : 'drama-page-layer'
+      }
+      aria-hidden={covered || undefined}
+      {...(covered ? ({ inert: true } as Record<string, boolean>) : {})}
+    >
+      {children}
+    </div>
+  );
+}
+
 export function DramaScreen() {
   const tabCtx = useTabNavigation();
   const tabReselect = tabCtx?.tabReselect ?? 0;
@@ -166,120 +199,151 @@ export function DramaScreen() {
       <div className="app-hub__scroll">
         <DramaHub
           onOpen={(site) =>
-            pushPage({ kind: 'catalog', site: site.id, name: site.name })
+            pushPage({
+              kind: 'catalog',
+              site: site.routeId || site.id,
+              name: site.name,
+            })
           }
         />
       </div>
     </div>
   );
 
-  let push = null;
-  if (stack.kind === 'catalog') {
-    push = (
-      <AppPush
-        key={`drama-catalog-${stack.site}`}
-        title={stack.name}
-        scrollKey={`drama-catalog-${stack.site}`}
-        onBack={() => nav.back()}
-      >
-        <DramaCatalogBody
-          site={stack.site}
-          onSearch={(q) =>
-            pushPage({
-              kind: 'search',
-              site: stack.site,
-              name: stack.name,
-              q,
-            })
-          }
-          onOpenRank={(groupId, rankId, rankTitle) =>
-            pushPage({
-              kind: 'rank',
-              site: stack.site,
-              siteName: stack.name,
-              group: groupId,
-              rank: rankId,
-              title: rankTitle,
-            })
-          }
-          onOpen={(card) =>
-            pushPage({
-              kind: 'detail',
-              site: stack.site,
-              siteName: stack.name,
-              card,
-              back: stack,
-            })
-          }
-        />
-      </AppPush>
-    );
-  } else if (stack.kind === 'search') {
-    push = (
-      <AppPush
-        key={`drama-search-${stack.site}`}
-        title="搜索"
-        scrollKey={`drama-search-${stack.site}-${stack.q}`}
-        onBack={() => nav.back()}
-      >
-        <DramaSearchBody
-          site={stack.site}
-          initialQuery={stack.q}
-          onOpen={(card) =>
-            pushPage({
-              kind: 'detail',
-              site: stack.site,
-              siteName: stack.name,
-              card,
-              back: stack,
-            })
-          }
-        />
-      </AppPush>
-    );
-  } else if (stack.kind === 'rank') {
-    push = (
-      <AppPush
-        key={`drama-rank-${stack.site}-${stack.group}-${stack.rank}`}
-        title={stack.title}
-        scrollKey={`drama-rank-${stack.site}-${stack.group}-${stack.rank}`}
-        onBack={() => nav.back()}
-      >
-        <DramaRankBody
-          key={`${stack.site}-${stack.group}-${stack.rank}`}
-          site={stack.site}
-          group={stack.group}
-          rank={stack.rank}
-          onOpen={(card) =>
-            pushPage({
-              kind: 'detail',
-              site: stack.site,
-              siteName: stack.siteName,
-              card,
-              back: stack,
-            })
-          }
-        />
-      </AppPush>
-    );
-  } else if (stack.kind === 'detail') {
-    push = (
-      <AppPush
-        key={`drama-detail-${stack.site}-${stack.card.id}`}
-        title={stack.card.title || stack.siteName}
-        scrollKey={`drama-detail-${stack.site}-${stack.card.id}`}
-        scrollMode="top"
-        onBack={() => nav.back()}
-      >
-        <DramaDetailBody site={stack.site} card={stack.card} />
-      </AppPush>
-    );
+  const renderPage = (page: Stack, covered: boolean): ReactNode => {
+    if (page.kind === 'catalog') {
+      return (
+        <DramaPageLayer key={`drama-catalog-${page.site}`} covered={covered}>
+          <AppPush
+            title={page.name}
+            scrollKey={`drama-catalog-${page.site}`}
+            onBack={() => nav.back()}
+          >
+            <DramaCatalogBody
+              site={page.site}
+              onSearch={(q) =>
+                pushPage({
+                  kind: 'search',
+                  site: page.site,
+                  name: page.name,
+                  q,
+                })
+              }
+              onOpenRank={(groupId, rankId, rankTitle) =>
+                pushPage({
+                  kind: 'rank',
+                  site: page.site,
+                  siteName: page.name,
+                  group: groupId,
+                  rank: rankId,
+                  title: rankTitle,
+                })
+              }
+              onOpen={(card) =>
+                pushPage({
+                  kind: 'detail',
+                  site: page.site,
+                  siteName: page.name,
+                  card,
+                  back: page,
+                })
+              }
+            />
+          </AppPush>
+        </DramaPageLayer>
+      );
+    }
+    if (page.kind === 'search') {
+      return (
+        <DramaPageLayer key={`drama-search-${page.site}`} covered={covered}>
+          <AppPush
+            title="搜索"
+            scrollKey={`drama-search-${page.site}-${page.q}`}
+            onBack={() => nav.back()}
+          >
+            <DramaSearchBody
+              site={page.site}
+              initialQuery={page.q}
+              onQueryChange={(q) => {
+                if (q !== page.q) nav.replace(dramaHref({ ...page, q }));
+              }}
+              onOpen={(card) =>
+                pushPage({
+                  kind: 'detail',
+                  site: page.site,
+                  siteName: page.name,
+                  card,
+                  back: page,
+                })
+              }
+            />
+          </AppPush>
+        </DramaPageLayer>
+      );
+    }
+    if (page.kind === 'rank') {
+      return (
+        <DramaPageLayer
+          key={`drama-rank-${page.site}-${page.group}-${page.rank}`}
+          covered={covered}
+        >
+          <AppPush
+            title={page.title}
+            scrollKey={`drama-rank-${page.site}-${page.group}-${page.rank}`}
+            onBack={() => nav.back()}
+          >
+            <DramaRankBody
+              key={`${page.site}-${page.group}-${page.rank}`}
+              site={page.site}
+              group={page.group}
+              rank={page.rank}
+              onOpen={(card) =>
+                pushPage({
+                  kind: 'detail',
+                  site: page.site,
+                  siteName: page.siteName,
+                  card,
+                  back: page,
+                })
+              }
+            />
+          </AppPush>
+        </DramaPageLayer>
+      );
+    }
+    if (page.kind === 'detail') {
+      return (
+        <DramaPageLayer
+          key={`drama-detail-${page.site}-${page.card.id}`}
+          covered={covered}
+        >
+          <AppPush
+            title={page.card.title || page.siteName}
+            scrollKey={`drama-detail-${page.site}-${page.card.id}`}
+            scrollMode="top"
+            onBack={() => nav.back()}
+          >
+            <DramaDetailBody site={page.site} card={page.card} />
+          </AppPush>
+        </DramaPageLayer>
+      );
+    }
+    return null;
+  };
+
+  const layers: ReactNode[] = [];
+  if (stack.kind !== 'hub') {
+    // 详情页返回时保留上一页 DOM 与状态，避免重新挂载触发淡入动画、图片重载和列表重拉
+    if (stack.kind === 'detail' && stack.back.kind !== 'hub') {
+      layers.push(renderPage(stack.back, true));
+    }
+    layers.push(renderPage(stack, false));
   }
 
   return (
     <div className="app-stack-root drama-stack">
       {hub}
-      {push}
+      {layers}
     </div>
   );
 }

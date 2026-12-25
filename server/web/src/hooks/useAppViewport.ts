@@ -2,8 +2,6 @@
 
 import { useEffect, useLayoutEffect } from 'react';
 import {
-  applyChatKeyboardInset,
-  clearChatKeyboardInset,
   clearFormKeyboardInset,
   ensureFormFieldAboveKeyboard,
   isPinnedFormTyping,
@@ -64,7 +62,6 @@ export function useAppViewport() {
       root.dataset.keyboard = open ? '1' : '0';
       root.style.setProperty('--keyboard-inset', `${open ? inset : 0}px`);
       if (!open) {
-        clearChatKeyboardInset();
         clearFormKeyboardInset();
       }
     };
@@ -115,7 +112,6 @@ export function useAppViewport() {
           root.style.setProperty('--keyboard-inset', '0px');
           lockPinnedPage();
         }
-        applyChatKeyboardInset(gap);
         ensureFormFieldAboveKeyboard(gap);
         pinDocumentScroll();
         return;
@@ -129,7 +125,6 @@ export function useAppViewport() {
           stabilityTimer = null;
         }
         commitKeyboard(false, 0);
-        clearChatKeyboardInset();
         clearFormKeyboardInset();
         const stillPinned = Boolean(
           document.activeElement &&
@@ -143,7 +138,6 @@ export function useAppViewport() {
       }
 
       pendingInset = Math.min(gap, layoutH * 0.55);
-      applyChatKeyboardInset(gap);
       ensureFormFieldAboveKeyboard(gap);
 
       // 首次判定键盘打开：只写 flag；壳 inset 等稳定后再提交（钉页表单不消费壳 inset）
@@ -165,7 +159,6 @@ export function useAppViewport() {
         stabilityTimer = null;
         const stillSkipInset = shouldSkipViewportFight();
         commitKeyboard(true, stillSkipInset ? 0 : pendingInset);
-        applyChatKeyboardInset(measureGap());
         ensureFormFieldAboveKeyboard(measureGap());
         pinDocumentScroll();
         pinUnderlyingScrollers();
@@ -212,7 +205,6 @@ export function useAppViewport() {
 
     const clearStaleKeyboardState = () => {
       commitKeyboard(false, 0);
-      clearChatKeyboardInset();
       clearFormKeyboardInset();
       unlockPinnedPage();
       pinDocumentScroll();
@@ -255,11 +247,7 @@ export function useAppViewport() {
         return;
       }
       // 退后台时系统会收起键盘，先清掉键盘锁与位移，避免回来时底栏停在屏幕外
-      if (
-        root.dataset.keyboard === '1' ||
-        root.dataset.formKeyboard === '1' ||
-        root.dataset.chatKeyboard === '1'
-      ) {
+      if (root.dataset.keyboard === '1' || root.dataset.formKeyboard === '1') {
         clearStaleKeyboardState();
       }
     };
@@ -274,12 +262,10 @@ export function useAppViewport() {
       if (root.dataset.keyboard !== '1') return;
       const gap = measureGap();
       if (isPinnedFormTyping()) {
-        applyChatKeyboardInset(gap);
         ensureFormFieldAboveKeyboard(gap);
         pinDocumentScroll();
         return;
       }
-      applyChatKeyboardInset(gap);
       ensureFormFieldAboveKeyboard(gap);
       if (shouldSkipViewportFight()) {
         pinDocumentScroll();

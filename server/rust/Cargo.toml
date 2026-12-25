@@ -1,0 +1,104 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/rexhub-core",
+    "crates/rexhub-text",
+    "crates/rexhub-drive115",
+    "crates/rexhub-search",
+    "crates/rexhub-media",
+    "crates/rexhub-pan",
+    "crates/rexhub-auth",
+    "crates/rexhub-system",
+    "crates/rexhub-mcp",
+    "crates/rexhub-server",
+]
+
+[workspace.package]
+version = "1.0.12"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT"
+
+[workspace.dependencies]
+# internal
+rexhub-core = { path = "crates/rexhub-core" }
+rexhub-text = { path = "crates/rexhub-text" }
+rexhub-drive115 = { path = "crates/rexhub-drive115" }
+rexhub-search = { path = "crates/rexhub-search" }
+rexhub-media = { path = "crates/rexhub-media" }
+rexhub-pan = { path = "crates/rexhub-pan" }
+rexhub-auth = { path = "crates/rexhub-auth" }
+rexhub-system = { path = "crates/rexhub-system" }
+rexhub-mcp = { path = "crates/rexhub-mcp" }
+
+# web / async
+axum = { version = "0.8.9", features = ["multipart", "macros", "http2"] }
+axum-core = "0.5"
+http = "1"
+http-body = "1"
+http-body-util = "0.1"
+tower = { version = "0.5", features = ["util", "limit", "timeout"] }
+tower-http = { version = "0.6", features = ["cors", "trace", "request-id", "limit", "timeout"] }
+tokio = { version = "1", features = ["full"] }
+tokio-util = { version = "0.7", features = ["io", "codec", "rt"] }
+futures = "0.3"
+async-stream = "0.3"
+bytes = "1"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "stream", "json", "multipart", "socks", "gzip", "brotli", "zstd", "http2"] }
+
+# serialization / data
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+serde_urlencoded = "0.7"
+sqlx = { version = "0.8.6", default-features = false, features = ["runtime-tokio-rustls", "postgres", "sqlite", "json", "chrono", "migrate", "macros", "uuid"] }
+
+# concurrency / cache
+dashmap = "6"
+lru = "0.12"
+
+# text / parsing
+regex = "1"
+aho-corasick = "1"
+caseless = "0.2"
+jieba-rs = "0.12"
+url = "2"
+percent-encoding = "2"
+
+# crypto / encoding
+qrcode = { version = "0.14.1", default-features = false }
+sha2 = "0.10"
+sha1 = "0.10"
+md-5 = "0.10"
+hmac = "0.12"
+hex = "0.4"
+subtle = "2"
+bcrypt = "0.16"
+base64 = "0.22"
+crc32fast = "1"
+rand = "0.8"
+aes = "0.8"
+num-bigint = { version = "0.4", features = ["rand"] }
+num-traits = "0.2"
+p224 = { version = "=0.13.2", features = ["ecdh"] }
+
+# storage / files / archive
+zip = { version = "9", features = ["aes-crypto", "legacy-zip"] }
+sevenz-rust2 = { version = "0.30", features = ["aes256"] }
+tempfile = "3"
+fs2 = "0.4"
+
+# misc
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+thiserror = "2"
+anyhow = "1"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt"] }
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16

@@ -70,6 +70,7 @@ export function useP115Panel() {
   const { isAdmin } = useAuth();
   const cached = getP115PanelCache();
   const [tab, setTab] = useState<Tab>(() => cached?.tab ?? 'overview');
+  const effectiveTab: Tab = !isAdmin && tab === 'extract' ? 'overview' : tab;
   const [configured, setConfigured] = useState(() => Boolean(cached?.configured));
   /** Cookie 有效与否：false 时不进入工作台，只显示登录入口 */
   const [checking, setChecking] = useState(false);
@@ -103,6 +104,9 @@ export function useP115Panel() {
   const [browsing, setBrowsing] = useState(false);
   const [folderPath, setFolderPath] = useState<P115FolderItem[]>([]);
   const [folders, setFolders] = useState<P115FolderItem[]>([]);
+  const [foldersHasMore, setFoldersHasMore] = useState(false);
+  const [loadingMoreFolders, setLoadingMoreFolders] = useState(false);
+  const browseGenRef = useRef(0);
   const { msg, setMsg, busy, run } = usePanelAction();
   const [tasks, setTasks] = useState<P115Task[]>(() => cached?.tasks ?? []);
   const [tasksLoading, setTasksLoading] = useState(false);
@@ -118,16 +122,18 @@ export function useP115Panel() {
   /** 扫码端（客户端类型）：与老后端 QR_APPS 一致，默认支付宝小程序 */
   const [qrApp, setQrApp] = useState('alipaymini');
   const [qrApps, setQrApps] = useState<P115QrApp[]>([
-    { key: 'alipaymini', label: '115生活 · 支付宝小程序' },
-    { key: 'wechatmini', label: '115生活 · 微信小程序' },
+    { key: 'alipaymini', label: '115生活（支付宝小程序）' },
+    { key: 'wechatmini', label: '115生活（微信小程序）' },
     { key: 'web', label: '网页版（Cookie）' },
   ]);
   const qrGenRef = useRef(0);
   /** 并发保护：只接受最后一次请求的响应，旧响应直接丢弃 */
   const statusSeq = useRef(0);
   const tasksSeq = useRef(0);
-  /** 115 账号卡片：头像 / 用户名 / VIP（与 iOS App 一致） */
-  const [account, setAccount] = useState<Pan115Account | null>(null);
+  /** 任务轮询单飞：上一轮未返回时跳过后台刷新，避免慢响应下请求叠加 */
+  const tasksInFlightRef = useRef(false);
+  /** 115 账号卡片：头像 / 用户名 / VIP（与 iOS App 一致）；优先读面板缓存，避免每次进页都拉 */
+  const [account, setAccount] = useState<Pan115Account | null>(() => cached?.account ?? null);
   /** 解压配置与队列状态 */
   const [extractConfig, setExtractConfig] = useState<P115ExtractConfig>({
     folderCid: '0',
@@ -148,7 +154,9 @@ export function useP115Panel() {
 
   async function loadAccount() {
     try {
-      setAccount(await getPan115Snapshot());
+      const next = await getPan115Snapshot();
+      setAccount(next);
+      patchP115PanelCache({ account: next });
     } catch {
       // 保留已有账号信息，避免刷新抖动时卡片闪回默认占位
     }
@@ -239,6 +247,7 @@ export function useP115Panel() {
         spaceTotalText: '',
         spaceUsed: null,
         spaceTotal: null,
+        account: null,
         tasks: [],
         tasksLoaded: false,
         tasksError: '',
@@ -263,6 +272,7 @@ export function useP115Panel() {
     setTasks([]);
     setTasksLoaded(false);
     setShowBrowser(false);
+    setAccount(null);
     // 缓存也要一起退回登录态，否则下次进面板会先显示旧的工作台
     patchP115PanelCache({
       configured: false,
@@ -270,21 +280,23 @@ export function useP115Panel() {
       tasks: [],
       tasksLoaded: false,
       tasksError: '',
+      account: null,
     });
   }
 
   /** 依据 /p115/status 的 authOk 判定登录态（configured 只代表存过 Cookie） */
-  function applyStatusAuth(status: P115Config): boolean {
+  function applyStatusAuth(status: P115Config, opts?: { reloadAccount?: boolean }): boolean {
     if (status.authOk) {
       applyAuth(true);
-      void loadAccount();
+      // 账号快照走面板缓存：已有缓存不重复拉 115，仅缺失或点刷新按钮时再拉
+      if (opts?.reloadAccount || account == null) void loadAccount();
       return true;
     }
     applyAuthFailed(status.authError || 'Cookie 无效或已过期');
     return false;
   }
 
-  async function refreshStatus(opts?: { quiet?: boolean }) {
+  async function refreshStatus(opts?: { quiet?: boolean; reloadAccount?: boolean }) {
     const seq = ++statusSeq.current;
     const quiet = Boolean(opts?.quiet) && (quota != null || spaceUsed != null);
     if (!quiet) {
@@ -300,9 +312,7 @@ export function useP115Panel() {
         applyAuth(false, '');
         return;
       }
-      applyStatusAuth(status);
-      // 账号卡（头像/用户名/VIP）来自独立快照接口，刷新状态时一并更新
-      void loadAccount();
+      applyStatusAuth(status, { reloadAccount: opts?.reloadAccount });
     } catch (e) {
       if (seq !== statusSeq.current) return;
       const err = e instanceof Error ? e.message : '状态读取失败';
@@ -319,6 +329,8 @@ export function useP115Panel() {
 
   async function refreshTasks(opts?: { quiet?: boolean }) {
     if (!configured && !opts?.quiet) return;
+    if (tasksInFlightRef.current) return;
+    tasksInFlightRef.current = true;
     const seq = ++tasksSeq.current;
     if (!opts?.quiet) {
       setTasksLoading(true);
@@ -357,6 +369,7 @@ export function useP115Panel() {
       setTasksLoaded(true);
       patchP115PanelCache({ tasksLoaded: true, tasksError: err });
     } finally {
+      tasksInFlightRef.current = false;
       if (!opts?.quiet && seq === tasksSeq.current) setTasksLoading(false);
     }
   }
@@ -370,8 +383,6 @@ export function useP115Panel() {
       try {
         // 有新鲜且已登录的缓存：直接展示，后台静默刷配额
         if (fresh && cached?.configured && cached.authOk) {
-          // 账号卡走独立快照接口，缓存命中时必须补拉，否则头像/昵称停留在占位
-          void loadAccount();
           void refreshStatus({ quiet: true });
           setChecking(false);
           return;
@@ -390,9 +401,8 @@ export function useP115Panel() {
             if (!status.configured) {
               applyAuth(false, '');
             } else {
-              applyStatusAuth(status);
-              // 账号卡走独立快照接口，冷启动同样要拉一次
-              void loadAccount();
+              // 旧快照先展示，过期后后台静默刷新账号快照（头像/昵称/VIP）
+              applyStatusAuth(status, { reloadAccount: !fresh });
             }
           } catch (e) {
             if (cancelled) return;
@@ -464,6 +474,7 @@ export function useP115Panel() {
 
       let failures = 0;
       let expiredCount = 0;
+      let totalRefreshes = 0;
       for (;;) {
         if (gen !== qrGenRef.current) return;
         await new Promise((r) => window.setTimeout(r, 1400));
@@ -485,8 +496,10 @@ export function useP115Panel() {
         setQrStatusLabel(st.statusLabel || '');
         if (st.expired) {
           expiredCount += 1;
-          if (expiredCount > 2) {
-            setMsg(st.statusLabel || '二维码已失效，请重新扫码');
+          totalRefreshes += 1;
+          if (expiredCount > 2 || totalRefreshes > 10) {
+            setQrStatusLabel('二维码已过期，请点击下方「刷新二维码」重试');
+            setMsg(st.statusLabel || '二维码已过期，请刷新后重新扫码');
             break;
           }
           // 二维码过期自动换一张，不用用户重开弹窗
@@ -495,6 +508,9 @@ export function useP115Panel() {
           if (gen !== qrGenRef.current) return;
           setQrSession(session);
           if (session.apps?.length) setQrApps(session.apps);
+          // 成功换发新二维码后重置连续失败计数
+          expiredCount = 0;
+          setQrStatusLabel('请用 115 App 扫码');
           continue;
         }
         if (st.done) {
@@ -511,6 +527,9 @@ export function useP115Panel() {
           setQrOpen(false);
           setQrSession(null);
           setMsg(done.message || '扫码登录成功');
+          // 扫码登录换号：账号快照作废，重新拉一次（旧账号的头像/昵称不能残留）
+          setAccount(null);
+          patchP115PanelCache({ account: null });
           // 以 /p115/status 的实时校验为准，校验通过才进入工作台
           await refreshStatus({ quiet: true });
           if (getP115PanelCache()?.authOk) setTab('overview');
@@ -536,31 +555,81 @@ export function useP115Panel() {
   }
 
   async function browseFolders(source: BrowseTarget, cid = '0') {
+    const gen = ++browseGenRef.current;
     setBrowseSource(source);
     setBrowsing(true);
+    setFoldersHasMore(false);
+    setLoadingMoreFolders(false);
     setMsg('');
     try {
       const data = await listP115Folders({
         cid,
         cookie: cookie.trim() || undefined,
       });
+      if (gen !== browseGenRef.current) return;
       setFolderPath(data.path || []);
       setFolders(data.folders || []);
+      setFoldersHasMore(Boolean(data.hasMore));
       setShowBrowser(true);
     } catch (e) {
+      if (gen !== browseGenRef.current) return;
       setMsg(e instanceof Error ? e.message : '获取目录失败');
     } finally {
-      setBrowsing(false);
+      if (gen === browseGenRef.current) setBrowsing(false);
     }
   }
 
+  async function loadMoreFolders() {
+    if (browsing || loadingMoreFolders || !foldersHasMore) return;
+    const gen = browseGenRef.current;
+    const baseLen = folders.length;
+    const cid = folderPath.length ? folderPath[folderPath.length - 1].cid : '0';
+    setLoadingMoreFolders(true);
+    try {
+      const data = await listP115Folders({
+        cid,
+        cookie: cookie.trim() || undefined,
+        offset: baseLen,
+      });
+      if (gen !== browseGenRef.current) return;
+      setFolders((prev) => {
+        const seen = new Set(prev.map((f) => f.cid));
+        return [...prev, ...(data.folders || []).filter((f) => !seen.has(f.cid))];
+      });
+      setFoldersHasMore(Boolean(data.hasMore));
+    } catch (e) {
+      if (gen !== browseGenRef.current) return;
+      setMsg(e instanceof Error ? e.message : '加载更多目录失败');
+    } finally {
+      if (gen === browseGenRef.current) setLoadingMoreFolders(false);
+    }
+  }
+
+  async function onClearMakerTarget(kindId: string) {
+    const nextMakerTargets = {
+      ...makerTargets,
+      [kindId]: { folderCid: '', folderName: '' },
+    };
+    await onSave({
+      targets,
+      makerTargets: nextMakerTargets,
+      cookie: undefined,
+    });
+  }
+
+  async function onClearTarget(key: P115SaveSource) {
+    const nextTargets = { ...targets, [key]: emptyTargets()[key] };
+    await onSave({ targets: nextTargets, cookie: undefined });
+  }
+
   function selectFolder(item: P115FolderItem) {
+    const folderName = item.cid === '0' ? '' : item.name;
     if (browseSource === 'extract') {
-      const patch = { folderCid: item.cid, folderName: item.name };
+      const patch = { folderCid: item.cid, folderName };
       setShowBrowser(false);
       // 换了目录，旧目录的扫描结果作废，等用户手动「扫描」
       setExtractPreview(null);
-      setMsg(`已选择「${item.name || '根目录'}」作为解压目录`);
+      setMsg(`已选择「${folderName || '根目录'}」作为解压目录`);
       // 选完立即落库；失败时由 onSaveExtract 保留旧配置并提示
       void onSaveExtract(patch);
       return;
@@ -569,7 +638,7 @@ export function useP115Panel() {
       const kindId = browseSource.slice('kind:'.length);
       const nextMakerTargets = {
         ...makerTargets,
-        [kindId]: { folderCid: item.cid, folderName: item.name },
+        [kindId]: { folderCid: item.cid, folderName },
       };
       setShowBrowser(false);
       void onSave({
@@ -583,7 +652,7 @@ export function useP115Panel() {
       ...targets,
       [browseSource]: {
         folderCid: item.cid,
-        folderName: item.name,
+        folderName,
       },
     };
     setShowBrowser(false);
@@ -610,17 +679,14 @@ export function useP115Panel() {
       applyQuotaInfo(r);
       const q = formatQuota(r.quota, r.quotaTotal);
       setMsg(
-        [r.message || (r.ok ? '验证成功' : '验证失败'), q ? `云转存 ${q}` : '']
+        [
+          r.ok ? 'Cookie 可用，保存后生效' : r.message || '验证失败',
+          r.ok && q ? `云转存 ${q}` : '',
+        ]
           .filter(Boolean)
-          .join(' · '),
+          .join('，'),
       );
-      if (r.ok) {
-        // 目录可读 + 离线签名就绪：视为已登录
-        setConfigured(true);
-        applyAuth(true);
-        patchP115PanelCache({ configured: true });
-        void loadAccount();
-      }
+      // 草稿测试不写库、不改服务端 Cookie，未保存前保持原登录态与工作台状态
     });
   }
 
@@ -640,15 +706,19 @@ export function useP115Panel() {
         validate: true,
       });
       applyConfig(next);
+      // 手动填了新 Cookie：账号快照作废，下次刷新按新账号重新拉取
+      if (cookie.trim()) {
+        setAccount(null);
+        patchP115PanelCache({ account: null });
+      }
       // 以服务端实时校验结果为准：保存成功但 Cookie 失效时不进工作台
       await refreshStatus({ quiet: true });
       setShowCookieEdit(false);
       const q = formatQuota(next.quota, next.quotaTotal);
       setMsg(
-        [next.message || '已保存', q ? `云转存 ${q}` : ''].filter(Boolean).join(' · '),
+        [next.message || '已保存', q ? `云转存 ${q}` : ''].filter(Boolean).join('，'),
       );
       if (getP115PanelCache()?.authOk) setTab('overview');
-      void loadAccount();
     });
   }
 
@@ -746,7 +816,7 @@ export function useP115Panel() {
   }
 
   useEffect(() => {
-    if (tab !== 'extract' || !configured || !authOk) return;
+    if (!isAdmin || tab !== 'extract' || !configured || !authOk) return;
     let cancelled = false;
     /** 上一轮请求未返回时跳过，避免慢响应下定时器越叠越多 */
     let ticking = false;
@@ -793,7 +863,7 @@ export function useP115Panel() {
       cancelled = true;
       window.clearInterval(timer);
     };
-  }, [tab, configured, authOk]);
+  }, [tab, configured, authOk, isAdmin]);
 
   async function onSaveExtract(patch?: Partial<P115ExtractConfig>) {
     setExtractBusy(true);
@@ -873,8 +943,9 @@ export function useP115Panel() {
       : null;
 
   return {
-    tab,
+    tab: effectiveTab,
     setTab,
+    isAdmin,
     configured: Boolean(configured && authOk),
     authOk,
     authError,
@@ -924,6 +995,11 @@ export function useP115Panel() {
     startQrLogin,
     cancelQrLogin,
     browseFolders,
+    loadMoreFolders,
+    foldersHasMore,
+    loadingMoreFolders,
+    onClearMakerTarget,
+    onClearTarget,
     selectFolder,
     extractConfig,
     setExtractConfig,

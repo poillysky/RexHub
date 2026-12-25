@@ -8,9 +8,13 @@ import type {
   SortType,
 } from '@/types/resource';
 import type { FeedSource } from '@/lib/mixedSearch';
+import type { P115SaveSource } from '@/lib/api';
+import { writeSaveParams } from '@/lib/p115SaveParam';
 import type { SearchScope } from './SourceSwitch';
 
 export type HomeMode = 'landing' | 'results';
+
+export { parseMakerKindParam, parseSaveSourceParam } from '@/lib/p115SaveParam';
 
 export function syncDetailUrl(hash: string | null, source?: FeedSource) {
   try {
@@ -35,6 +39,23 @@ export function syncDetailUrl(hash: string | null, source?: FeedSource) {
   }
 }
 
+export function syncSaveSourceUrl(
+  saveSource: P115SaveSource,
+  kindHint?: string | null,
+) {
+  try {
+    const url = new URL(window.location.href);
+    writeSaveParams(url.searchParams, saveSource, kindHint);
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${url.pathname}${url.search}${url.hash}`,
+    );
+  } catch {
+    /* ignore */
+  }
+}
+
 export function syncSearchUrl(opts: {
   mode: HomeMode;
   keyword: string;
@@ -46,6 +67,8 @@ export function syncSearchUrl(opts: {
   region?: string | null;
   searchScope?: SearchScope;
   searchSource?: string;
+  saveSource?: P115SaveSource;
+  kindHint?: string | null;
 }) {
   try {
     const url = new URL(window.location.href);
@@ -71,6 +94,7 @@ export function syncSearchUrl(opts: {
       } else {
         url.searchParams.delete('ss');
       }
+      writeSaveParams(url.searchParams, opts.saveSource, opts.kindHint);
     } else if (opts.browsing) {
       url.searchParams.set('browse', '1');
     }

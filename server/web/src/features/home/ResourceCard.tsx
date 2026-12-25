@@ -84,6 +84,8 @@ function ResourceCardInner({
   badge,
   badgeSource,
   saveSource,
+  kindHint,
+  downloadUrls,
 }: {
   item: ResourceItem;
   keywords?: string[];
@@ -92,6 +94,9 @@ function ResourceCardInner({
   badgeSource?: string;
   /** 115 转存目录来源，按入口显式传入 */
   saveSource: P115SaveSource;
+  kindHint?: string;
+  /** 聚合条目完整下载链接（含 HTTP 离线链接） */
+  downloadUrls?: string[];
   /** 保留兼容；列表不再展示预览图 */
   cropRegion?: string;
 }) {
@@ -102,7 +107,7 @@ function ResourceCardInner({
     useMemo(() => {
       const v = normalizeResourceView(item);
       const k = normalizeLinkKind(v.link_kind);
-      const linkList = linksForResource(v);
+      const linkList = downloadUrls?.length ? downloadUrls : linksForResource(v);
       const names = (
         v.resource_names?.length
           ? v.resource_names
@@ -134,11 +139,11 @@ function ResourceCardInner({
         title: v.title || v.name || v.hash,
         kind: k,
         links: linkList,
-        copyTextAll: getEd2kCopyText(v),
+        copyTextAll: downloadUrls?.length ? linkList.join('\n') : getEd2kCopyText(v),
         resourceNames: fallbackNames,
         resourceCount: total,
       };
-    }, [item]);
+    }, [item, downloadUrls]);
 
   const cardRef = useLongPress<HTMLElement>(() => {
     haptics.trigger('nudge');
@@ -257,6 +262,7 @@ function ResourceCardInner({
           item={view}
           urls={links}
           source={saveSource}
+          kindHint={kindHint}
           className="bm-card__magnet bm-card__magnet--primary"
           onToast={setMsg}
         />

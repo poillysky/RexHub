@@ -39,6 +39,8 @@ type Envelope = {
     ok?: boolean;
     message?: string;
     renameScheduled?: boolean;
+    received?: number;
+    tagged?: number;
     added?: number;
     failed?: { url?: string; message?: string }[];
     destName?: string;
@@ -193,20 +195,34 @@ export async function runP115Save(opts: {
     new Set((opts.urls || []).map((u) => u.trim()).filter(Boolean)),
   );
   const password = (opts.password || "").trim();
-  const source = resolveP115SaveSource(opts.source);
+  const source = opts.source ?? resolveP115SaveSource();
   if (!urls.length) {
-    return { ok: false, message: "没有可转存的磁力 / ED2K / 115 分享链接" };
+    return { ok: false, message: "没有可转存的链接" };
   }
 
   const shareUrls = urls.filter((u) => linkKindOf(u) === "115share");
-  // 离线只收磁力 / ED2K；普通网页链接与 stub 不应进入云下载队列
+  // 与后端 is_offline_url 对齐：磁力、ED2K、非 115 分享的 HTTP/HTTPS/FTP 链接
   const offlineUrls = urls.filter((u) => {
     const kind = linkKindOf(u);
-    return kind === "magnet" || kind === "ed2k";
+    if (kind === "magnet" || kind === "ed2k") return true;
+    if (kind !== "other") return false;
+    const lower = u.toLowerCase();
+    if (
+      lower.startsWith("unavailable://") ||
+      lower.includes("115.com/s/") ||
+      lower.includes("115cdn.com/s/")
+    ) {
+      return false;
+    }
+    return (
+      lower.startsWith("http://") ||
+      lower.startsWith("https://") ||
+      lower.startsWith("ftp://")
+    );
   });
 
   if (!shareUrls.length && !offlineUrls.length) {
-    return { ok: false, message: "仅支持磁力 / ED2K / 115 分享链接" };
+    return { ok: false, message: "仅支持磁力、ED2K、HTTP/FTP 离线与 115 分享链接" };
   }
 
   const shareBatches = chunk(shareUrls, SHARE_CHUNK_SIZE);
@@ -243,7 +259,12 @@ export async function runP115Save(opts: {
         break;
       }
       if (outcome.ok) {
-        shareReceived += shareBatches[i].length - outcome.failed.length;
+        // 后端按 host/shareCode 去重，重复链接静默跳过不计 failed；实际转存数以响应 received 为准
+        const received = outcome.data?.received;
+        shareReceived +=
+          typeof received === "number"
+            ? received
+            : shareBatches[i].length - outcome.failed.length;
         if (outcome.data?.destName) destName = String(outcome.data.destName);
         if (outcome.data?.destCid) destCid = String(outcome.data.destCid);
         if (outcome.message) batchMessages.push(outcome.message);
@@ -272,7 +293,12 @@ export async function runP115Save(opts: {
           break;
         }
         if (outcome.ok) {
-          offlineAdded += offlineBatches[i].length - outcome.failed.length;
+          // 后端 offline_add_tasks 会静默过滤非法链接（不计 failed），实际条数以响应 added 为准
+          const added = outcome.data?.added;
+          offlineAdded +=
+            typeof added === "number"
+              ? added
+              : offlineBatches[i].length - outcome.failed.length;
           if (outcome.data?.renameScheduled) renameScheduled = true;
           if (outcome.data?.destName) destName = String(outcome.data.destName);
           if (outcome.data?.destCid) destCid = String(outcome.data.destCid);
@@ -320,7 +346,7 @@ export async function runP115Save(opts: {
       failed: failedRows,
       destName,
       destCid,
-      message: parts.filter(Boolean).join(" · "),
+      message: parts.filter(Boolean).join("；"),
     };
   }
 

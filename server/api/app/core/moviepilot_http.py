@@ -38,6 +38,15 @@ _DOUBAN_MAP_TTL_S = 86400.0
 _douban_personage_cache: dict[str, tuple[float, str | None]] = {}
 
 
+def clear_caches() -> None:
+    """MoviePilot 配置变更后清空实例缓存，避免继续展示旧实例内容。"""
+    _cache.clear()
+    _detail_cache.clear()
+    _person_cache.clear()
+    _search_cache.clear()
+    _download_cache.clear()
+
+
 def _guard_path(path: str) -> str:
     """拒绝路径段穿越（``..`` / ``.`` / 空段 / 反斜杠），返回清理后的路径。"""
     text = (path or "").strip().strip("/")

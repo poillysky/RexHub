@@ -369,9 +369,7 @@ function FileRow({
           className={`bm-file__name${node.type === 'folder' ? ' is-folder' : ''}`}
           title={node.path}
           dangerouslySetInnerHTML={{
-            __html: highlight
-              ? parseHighlight(node.name, highlight)
-              : node.name,
+            __html: parseHighlight(node.name, highlight ?? ''),
           }}
         />
         {missingExt ? (

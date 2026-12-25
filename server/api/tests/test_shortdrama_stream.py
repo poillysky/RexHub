@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 
 from fastapi import HTTPException
 
@@ -33,6 +34,22 @@ class StreamTokenTest(unittest.TestCase):
         self.assertIn(b"#EXT-X-PLAYLIST-TYPE:VOD", out)
         already = b"#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:1.0,\nseg.ts\n#EXT-X-ENDLIST\n"
         self.assertIsNone(drama_hub.hls_with_vod_type(already, str(len(already))))
+
+    def test_hls_target_suffix(self):
+        self.assertTrue(drama_hub._is_hls_target("http://x/a/index.m3u8?t=1"))
+        self.assertTrue(drama_hub._is_hls_target("http://x/list.M3U"))
+        self.assertFalse(drama_hub._is_hls_target("http://x/a/seg.ts"))
+
+    def test_legacy_route_id_lookup_strips_prefix(self):
+        def get_service(sid):
+            if sid in {"leg", "exact"}:
+                return {"id": sid, "source_kind": "shortdrama"}
+            return None
+
+        with patch.object(shortdrama.services_store, "get_service", side_effect=get_service):
+            self.assertEqual(shortdrama._service_for_site("legacy:leg")["id"], "leg")
+            self.assertEqual(shortdrama._service_for_site("exact")["id"], "exact")
+            self.assertIsNone(shortdrama._service_for_site("legacy:missing"))
 
 
 if __name__ == "__main__":

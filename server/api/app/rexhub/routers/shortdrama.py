@@ -145,6 +145,7 @@ class SiteCard(BaseModel):
     capabilities: list[str]
     tier: str = "serious"
     ui: dict = Field(default_factory=dict)
+    routeId: str = ""
 
 
 class DramaCard(BaseModel):
@@ -397,8 +398,17 @@ async def _fetch_json(path: str, base: str) -> dict:
     return await asyncio.to_thread(_get_json, path, base)
 
 
-def _row(site: str) -> dict:
+def _service_for_site(site: str) -> dict | None:
     row = services_store.get_service(site)
+    if row is None and site.startswith("legacy:"):
+        rest = site[len("legacy:"):]
+        if rest:
+            row = services_store.get_service(rest)
+    return row
+
+
+def _row(site: str) -> dict:
+    row = _service_for_site(site)
     if not row or str(row.get("source_kind") or "") != SOURCE_KIND:
         raise HTTPException(status_code=404, detail="短剧站点不存在")
     if not bool(row.get("enabled", True)):
@@ -418,11 +428,14 @@ def _visible_rows() -> list[dict]:
 
 
 async def _hub_site(site: str) -> drama_hub.HubSite | None:
+    # 冲突消歧后的 legacy 复合 routeId 直接走旧站点逻辑，避免 hub 不可达时把错误盖住
+    if site.startswith("legacy:") and _service_for_site(site) is not None:
+        return None
     try:
         return await asyncio.to_thread(drama_hub.resolve_site, site)
     except HTTPException:
         # hub 不可达时，若请求的是 legacy 服务继续走旧逻辑，不把 hub 错误盖过去
-        if services_store.get_service(site):
+        if _service_for_site(site) is not None:
             return None
         raise
 
@@ -617,6 +630,7 @@ async def list_sites(request: Request) -> SiteListResponse:
         return_exceptions=True,
     )
     items: list[SiteCard] = []
+    owners: list[str] = []
     # drama-hub 服务会展开成多个站点（每个内容源一张卡片），tier 交给前端分区展示
     hub_error: HTTPException | None = None
     for row in hub_rows:
@@ -625,7 +639,9 @@ async def list_sites(request: Request) -> SiteListResponse:
         except HTTPException as error:
             hub_error = hub_error or error
             continue
-        items.extend(SiteCard(**card) for card in cards)
+        for card in cards:
+            items.append(SiteCard(**card))
+            owners.append(str(row.get("id") or ""))
     for row, base in zip(legacy_rows, bases):
         if isinstance(base, BaseException):
             continue
@@ -639,6 +655,19 @@ async def list_sites(request: Request) -> SiteListResponse:
                 ui=_site_ui(row),
             )
         )
+        owners.append("")
+    counts: dict[str, int] = {}
+    for it in items:
+        counts[it.id] = counts.get(it.id, 0) + 1
+    for i, it in enumerate(items):
+        if counts.get(it.id, 0) > 1:
+            it.routeId = (
+                f"hub:{owners[i]}:{it.id}"
+                if owners[i]
+                else f"legacy:{it.id}"
+            )
+        else:
+            it.routeId = it.id
     # 全部来源都不可用时把上游错误交给前端展示，避免误报「暂无可用的短剧片源」
     if not items and hub_error is not None:
         raise hub_error
@@ -844,6 +873,7 @@ async def search_all(
     if first_payload is not None:
         return DramaPage(**first_payload)
     rows = [row for row in _visible_rows() if not drama_hub.is_hub(row)]
+    first_legacy: dict | None = None
     for row in rows:
         site_id, name = _site_meta(row)
         params: dict[str, object] = {"q": q, "page": page}
@@ -854,7 +884,14 @@ async def search_all(
                 last_error = error
                 continue
             raise
-        return DramaPage(**_page(payload, page, site_id, name, limit))
+        page_data = _page(payload, page, site_id, name, limit)
+        if not page_data.get("items"):
+            if first_legacy is None:
+                first_legacy = page_data
+            continue
+        return DramaPage(**page_data)
+    if first_legacy is not None:
+        return DramaPage(**first_legacy)
     if last_error:
         raise last_error
     raise HTTPException(status_code=503, detail="暂无可用的短剧服务源")
@@ -1075,7 +1112,7 @@ async def series(
             disabled=bool(item.get("disabled")),
         )
         for index, item in enumerate(raw_episodes)
-        if isinstance(item, dict)
+        if isinstance(item, dict) and item.get("id")
     ]
     raw_seasons = payload.get("seasons")
     seasons = [
@@ -1180,9 +1217,9 @@ async def stream(
         raise HTTPException(status_code=404, detail="服务未声明播放接口")
     base = await _base_async(row)
     url = f"{base}{_fill(spec['path'], {'id': episode_id})}"
-    headers = {}
     range_header = request.headers.get("range")
-    if range_header:
+    headers = {}
+    if range_header and not _is_hls_target(url):
         headers["Range"] = range_header
 
     def open_upstream():
@@ -1198,16 +1235,18 @@ async def stream(
             if not target:
                 raise
             target = urllib.parse.urljoin(url, target)
+            follow_headers = {
+                "User-Agent": (
+                    "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) "
+                    "AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1"
+                ),
+                "Accept": "*/*",
+            }
+            if range_header and not _is_hls_target(target):
+                follow_headers["Range"] = range_header
             follow = urllib.request.Request(
                 target,
-                headers={
-                    "User-Agent": (
-                        "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) "
-                        "AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1"
-                    ),
-                    "Accept": "*/*",
-                    **headers,
-                },
+                headers=follow_headers,
                 method="GET",
             )
             return network_store.open_plugin_url(follow, 30)

@@ -11,8 +11,6 @@ export * from './magnet';
 export * from './scopeSearch';
 export * from './settings-db';
 export * from './settings';
-export * from './ai';
-export * from './ai-chat';
 export * from './p115';
 export * from './media';
 export * from './makers';

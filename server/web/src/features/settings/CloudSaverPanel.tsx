@@ -26,47 +26,77 @@ export function CloudSaverPanel({ onBack }: { onBack: () => void }) {
   const locked = loading || busy || !isAdmin;
 
   useEffect(() => {
+    let alive = true;
     void (async () => {
       try {
         const d = await getCloudSaverSettings();
+        if (!alive) return;
         setEnabled(d.enabled !== false);
         setBaseUrl(d.baseUrl || '');
         setUsername(d.username || '');
         setHasPassword(Boolean(d.hasPassword));
         setTimeoutSec(String(d.timeoutSec ?? 60));
       } catch (e) {
-        setMsg(e instanceof Error ? e.message : '读取失败');
+        if (alive) setMsg(e instanceof Error ? e.message : '读取失败');
       } finally {
-        setLoading(false);
+        if (alive) setLoading(false);
       }
     })();
+    return () => {
+      alive = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function onTest() {
-    if (!baseUrl.trim()) {
+  const base = baseUrl.trim().replace(/\/+$/, '');
+  const validBase = /^https?:\/\//i.test(base);
+  const configured = enabled && validBase && Boolean(username.trim()) && hasPassword;
+
+  function precheck(): { url: string; timeout: number } | null {
+    const url = baseUrl.trim();
+    if (!url) {
       setMsg('请填写服务地址');
-      return;
+      return null;
     }
+    try {
+      const u = new URL(url);
+      if ((u.protocol !== 'http:' && u.protocol !== 'https:') || !u.hostname) {
+        setMsg('请填写 http(s):// 完整服务地址');
+        return null;
+      }
+    } catch {
+      setMsg('请填写 http(s):// 完整服务地址');
+      return null;
+    }
+    const rawT = timeoutSec.trim();
+    const timeout = /^\d+$/.test(rawT) ? Number(rawT) : NaN;
+    if (!Number.isInteger(timeout) || timeout < 8 || timeout > 180) {
+      setMsg('超时需在 8 到 180 秒之间');
+      return null;
+    }
+    return { url, timeout };
+  }
+
+  async function onTest() {
+    const checked = precheck();
+    if (!checked) return;
     await run('测试失败', async () => {
       // 只验证登录，不落库；密码留空时后端沿用已存密码
       const r = await testCloudSaver({
-        baseUrl: baseUrl.trim(),
+        baseUrl: checked.url,
         username: username.trim(),
         password: password.trim() ? password : undefined,
-        timeoutSec: Number(timeoutSec) || 60,
+        timeoutSec: checked.timeout,
       });
       setMsg(r.ok ? '登录成功' : r.message || '登录失败');
     });
   }
 
   async function onSave() {
-    const url = baseUrl.trim();
+    const checked = precheck();
+    if (!checked) return;
+    const url = checked.url;
     const user = username.trim();
-    if (!url) {
-      setMsg('请填写服务地址');
-      return;
-    }
     if (!user) {
       setMsg('请填写用户名');
       return;
@@ -81,7 +111,7 @@ export function CloudSaverPanel({ onBack }: { onBack: () => void }) {
         baseUrl: url,
         username: user,
         password: password,
-        timeoutSec: Number(timeoutSec) || 60,
+        timeoutSec: checked.timeout,
         note: '',
       });
       setEnabled(next.enabled !== false);
@@ -116,12 +146,10 @@ export function CloudSaverPanel({ onBack }: { onBack: () => void }) {
             <span
               className={cn(
                 'settings-nav__status',
-                enabled && username && hasPassword
-                  ? 'settings-nav__status--ok'
-                  : 'settings-nav__status--warn',
+                configured ? 'settings-nav__status--ok' : 'settings-nav__status--warn',
               )}
             >
-              {enabled && username && hasPassword ? '已配置' : '未完整'}
+              {configured ? '已配置' : enabled ? '未完整' : '已停用'}
             </span>
           </div>
         </li>
@@ -132,7 +160,7 @@ export function CloudSaverPanel({ onBack }: { onBack: () => void }) {
             </span>
             <span className="settings-nav__main">
               <span className="settings-nav__title">启用 CloudSaver</span>
-              <span className="settings-nav__desc">影视详情 · CS 按钮</span>
+              <span className="settings-nav__desc">影视详情、CS 按钮</span>
             </span>
             <Switch
               checked={enabled}

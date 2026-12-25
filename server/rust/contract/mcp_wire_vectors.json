@@ -1,0 +1,234 @@
+{
+  "initialize_no_auth": {
+    "status": 401,
+    "headers": {
+      "www-authenticate": "Bearer",
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "detail": "MCP 未授权：需要 Authorization: Bearer <REXHUB_MCP_TOKEN 或有效的 RexHub 会话 token>"
+    },
+    "body_text_preview": null
+  },
+  "initialize_ok": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "4417a1979382400aad65a7067781d83f"
+    },
+    "body_json": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "result": {
+        "capabilities": {
+          "prompts": {
+            "listChanged": false
+          },
+          "resources": {
+            "listChanged": false,
+            "subscribe": false
+          },
+          "tools": {
+            "listChanged": false
+          }
+        },
+        "instructions": "RexHub 资源检索 MCP（只读）。工具按需加载：仅在用户明确要搜索/查找资源时加载所需工具，平时不要加载。\n首选 search_scope：movie（Bitmagnet+CloudSaver+P2P Search）/ maker（AVDB+Bitmagnet+色花堂+P2P Search）；细节按需用 sehuatang_*/bitmagnet_*/cloudsaver_*/media_*/av_*/web_search。\n按演员/片商/类型/年份等结构化筛选：av_search 取 ID → av_tags / av_browse / av_maker_works / av_actor_works / av_entity / av_list_detail；榜单与最新用 av_rank / av_latest；影视按类型发现用 media_discover；色花堂板块清单用 sehuatang_boards。\n本服务不能写入 115；写入用 115master MCP。不要编造链接/大小，ok:false 时如实转述 error。",
+        "protocolVersion": "2025-03-26",
+        "serverInfo": {
+          "description": "RexHub 多源资源搜索（只读）：色花堂 / Bitmagnet / CloudSaver / AVDB",
+          "name": "rexhub",
+          "title": "RexHub 资源检索",
+          "version": "1.0.0"
+        }
+      }
+    },
+    "body_text_preview": null
+  },
+  "notification_initialized": {
+    "status": 202,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "4417a1979382400aad65a7067781d83f"
+    },
+    "body_json": null,
+    "body_text_preview": ""
+  },
+  "ping": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "4417a1979382400aad65a7067781d83f"
+    },
+    "body_json": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "result": {}
+    },
+    "body_text_preview": null
+  },
+  "tools_list": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "4417a1979382400aad65a7067781d83f"
+    },
+    "body_text_preview": null,
+    "tools_count": 23,
+    "tool_names": [
+      "search_scope",
+      "sehuatang_search",
+      "sehuatang_detail",
+      "bitmagnet_search",
+      "bitmagnet_detail",
+      "cloudsaver_search",
+      "sehuatang_browse",
+      "media_search",
+      "media_detail",
+      "media_person_works",
+      "av_search",
+      "av_movie",
+      "av_actor_works",
+      "av_browse",
+      "av_tags",
+      "av_maker_works",
+      "av_rank",
+      "av_latest",
+      "av_entity",
+      "av_list_detail",
+      "media_discover",
+      "sehuatang_boards",
+      "web_search"
+    ]
+  },
+  "call_empty_keyword_error": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "4417a1979382400aad65a7067781d83f"
+    },
+    "body_json": {
+      "jsonrpc": "2.0",
+      "id": 4,
+      "result": {
+        "content": [
+          {
+            "text": "Error executing tool sehuatang_search: 关键词至少 2 个字符",
+            "type": "text"
+          }
+        ],
+        "isError": true
+      }
+    },
+    "body_text_preview": null
+  },
+  "post_unknown_session": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "jsonrpc": "2.0",
+      "id": null,
+      "error": {
+        "code": -32600,
+        "message": "Session not found"
+      }
+    },
+    "body_text_preview": null
+  },
+  "get_sse_without_accept": {
+    "status": 406,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "3c72db96b64842b68a979c30bd05d997"
+    },
+    "body_json": {
+      "jsonrpc": "2.0",
+      "id": null,
+      "error": {
+        "code": -32600,
+        "message": "Not Acceptable: Client must accept text/event-stream"
+      }
+    },
+    "body_text_preview": null
+  },
+  "delete_session": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "4417a1979382400aad65a7067781d83f"
+    },
+    "body_json": null,
+    "body_text_preview": ""
+  },
+  "post_after_delete": {
+    "status": 404,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "jsonrpc": "2.0",
+      "id": null,
+      "error": {
+        "code": -32600,
+        "message": "Session not found"
+      }
+    },
+    "body_text_preview": null
+  },
+  "guide_no_auth": {
+    "status": 401,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body_json": {
+      "detail": "未登录"
+    },
+    "body_text_preview": null
+  },
+  "guide_auth_summary": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json"
+    },
+    "body_text_preview": null,
+    "body_json_type": "dict",
+    "body_json_keys": [
+      "data",
+      "message",
+      "status"
+    ]
+  },
+  "call_search_scope_mock": {
+    "status": 200,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "fff3315bbdb14bb2bd920b4c33290e8b"
+    },
+    "body_text_preview": null,
+    "result_keys": [
+      "content",
+      "isError",
+      "structuredContent"
+    ],
+    "isError": false,
+    "structuredContent": {
+      "scope": "movie",
+      "keyword": "ABCD-123",
+      "page": 1,
+      "sourceErrors": {},
+      "items": [],
+      "hasMore": false
+    },
+    "content_text_sample": "{\"scope\":\"movie\",\"keyword\":\"ABCD-123\",\"page\":1,\"sourceErrors\":{},\"items\":[],\"hasMore\":false}"
+  },
+  "get_sse_with_accept": {
+    "status": 400,
+    "headers": {
+      "content-type": "application/json",
+      "mcp-session-id": "9085139cdc90412ca4a75b559afcd703"
+    },
+    "preview": null,
+    "exception": null
+  }
+}

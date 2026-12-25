@@ -294,7 +294,8 @@ export function useMakerRecentViewed() {
   return useQuery({
     queryKey: ['maker-recent-viewed'],
     queryFn: ({ signal }) => fetchMakerRecentViewed(signal),
-    staleTime: 2 * 60 * 1000,
+    staleTime: 0,
+    refetchOnMount: 'always',
   });
 }
 

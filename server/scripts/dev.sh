@@ -11,12 +11,6 @@ if ! command -v node >/dev/null 2>&1; then
   export PATH="$HOME/.local/node/bin:$PATH"
 fi
 
-if [ ! -x "$ROOT/api/.venv/bin/python" ]; then
-  echo "缺少 api/.venv，请先执行："
-  echo "  cd api && ~/.local/bin/python3.12 -m venv .venv && .venv/bin/pip install -r requirements.txt"
-  exit 1
-fi
-
 if [ ! -d "$ROOT/web/node_modules" ]; then
   echo "缺少 web/node_modules，请先执行：cd web && npm install"
   exit 1
@@ -28,11 +22,16 @@ cleanup() {
 }
 trap cleanup INT TERM EXIT
 
-echo "API  -> http://0.0.0.0:${API_PORT}"
-echo "Web  -> http://0.0.0.0:${WEB_PORT}"
+echo "API(Rust) -> http://127.0.0.1:${API_PORT}"
+echo "Web       -> http://0.0.0.0:${WEB_PORT}"
 
-(cd "$ROOT/api" && .venv/bin/python -m uvicorn app.main:app \
-  --host 0.0.0.0 --port "$API_PORT" --reload) &
+(
+  cd "$ROOT/rust"
+  cargo build -p rexhub-server --locked
+  TARGET_DIR="${CARGO_TARGET_DIR:-$ROOT/rust/target}"
+  REXHUB_APP_ROOT="$ROOT" REXHUB_BIND_ADDR="127.0.0.1:${API_PORT}" \
+    "$TARGET_DIR/debug/rexhub-server"
+) &
 
 (cd "$ROOT/web" && API_INTERNAL_BASE="http://127.0.0.1:${API_PORT}" \
   npm run dev) &

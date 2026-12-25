@@ -74,6 +74,11 @@ def get_config(*, include_secrets: bool = False) -> dict[str, Any]:
     return cfg
 
 
+def clear_cache() -> None:
+    """配置切换后清空游标缓存，避免继续返回上一实例的搜索结果。"""
+    _cloud_pools.clear()
+
+
 def _save_token(token: str) -> None:
     # 与「保存配置」共用一把读-改-写锁：登录期间管理员刚存的新地址/密码不能被旧快照覆盖
     settings_store.update_setting(
@@ -190,7 +195,13 @@ def test_login(
 ) -> None:
     """用表单里未保存的凭据试登录；密码留空时沿用已存密码。不写库。"""
     cfg = get_config(include_secrets=True)
-    base = normalize_base(base_url) or cfg["baseUrl"]
+    raw_base = str(base_url or "").strip()
+    if raw_base:
+        base = normalize_base(raw_base)
+        if not base:
+            raise CloudSaverError("CloudSaver 地址无效，请填写 http(s):// 完整地址")
+    else:
+        base = str(cfg["baseUrl"] or "")
     user = str(username or "").strip() or cfg["username"]
     pwd = password if password.strip() else str(cfg.get("password") or "")
     if not base:

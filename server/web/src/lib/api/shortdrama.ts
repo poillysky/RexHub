@@ -7,6 +7,7 @@ import { API_BASE, apiFetch, parseError } from './client';
 
 export type DramaSite = {
   id: string;
+  routeId?: string;
   name: string;
   enabled: boolean;
   capabilities: string[];

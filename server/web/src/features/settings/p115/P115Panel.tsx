@@ -26,7 +26,7 @@ export function P115Panel({ onBack }: { onBack: () => void }) {
         ) : null}
         {p.configured && !p.authChecking ? (
           <div className="app-seg" role="tablist" aria-label="115 转存工作台">
-            {TABS.map((t) => (
+            {TABS.filter((t) => p.isAdmin || t.key !== 'extract').map((t) => (
               <button
                 key={t.key}
                 type="button"
@@ -42,7 +42,7 @@ export function P115Panel({ onBack }: { onBack: () => void }) {
         ) : null}
 
         {p.tab === 'overview' && !p.authChecking ? <P115Overview p={p} /> : null}
-        {p.tab === 'extract' && p.configured ? <P115ExtractTab p={p} /> : null}
+        {p.tab === 'extract' && p.configured && p.isAdmin ? <P115ExtractTab p={p} /> : null}
         {p.tab === 'tasks' && p.configured ? <P115TasksTab p={p} /> : null}
 
         <P115FolderBrowser p={p} />

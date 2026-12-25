@@ -15,7 +15,7 @@ import app.p115.client as p115_client
 import app.core.settings_store as settings_store
 import app.p115.qrlogin as p115_qrlogin_svc
 from app.core.envelope import Envelope
-from app.core.outbound_http import normalize_proxy_url
+from app.core.outbound_http import normalize_flaresolverr_url, normalize_proxy_url
 from app.rexhub import network_store
 from app.rexhub.pan_targets import P115_SOURCES, _p115_maker_targets, _p115_targets
 from app.p115.classify import maker_kind_options
@@ -59,6 +59,7 @@ class P115Config(BaseModel):
 class P115FoldersBody(BaseModel):
     cid: str = "0"
     cookie: str | None = None
+    offset: int = Field(default=0, ge=0)
 
 
 class P115ValidateBody(BaseModel):
@@ -515,7 +516,7 @@ def p115_folders(
     cookie = (body.cookie or "").strip() or str(prev.get("cookie") or "").strip()
     if not cookie:
         raise HTTPException(status_code=400, detail="请先配置 115 Cookie")
-    result = p115_client.list_folders(cookie, body.cid or "0")
+    result = p115_client.list_folders(cookie, body.cid or "0", offset=body.offset)
     if not result.get("ok"):
         raise HTTPException(
             status_code=400,
@@ -645,8 +646,10 @@ def _network_public(raw: Any) -> dict[str, Any]:
     flare_enabled = _as_bool(flare_enabled_raw, default=bool(flare_stored))
     flare_active = bool(flare_stored and flare_enabled)
     gh = network_store.github_settings()
+    proxy_scheme = stored.split("://", 1)[0] if "://" in stored else ""
     return {
         "proxyUrl": _proxy_host_port(stored),
+        "proxyScheme": proxy_scheme,
         "proxyEnabled": active,
         "configured": active,
         "flareSolverrUrl": _flare_host_port(flare_stored),
@@ -773,7 +776,11 @@ def put_network(
         next_val.pop("proxy_enabled", None)
 
         if flare_new is not None:
-            next_val["flareSolverrUrl"] = flare_new
+            # 面板只展示 host:port，同主机端口的旧凭据要保留
+            previous_flare = normalize_flaresolverr_url(
+                str(prev.get("flareSolverrUrl") or prev.get("flare_solverr_url") or "")
+            )
+            next_val["flareSolverrUrl"] = _keep_proxy_auth(previous_flare, flare_new)
             next_val.pop("flare_solverr_url", None)
         if body.flare_solverr_enabled is not None:
             next_val["flareSolverrEnabled"] = bool(body.flare_solverr_enabled)
@@ -806,8 +813,9 @@ def test_network(
             else ""
         )
     )
-    # 草稿留空时用已保存地址测试；非法草稿由 _draft_proxy_url 统一 400
-    proxy = _draft_proxy_url(body.proxy_url) or stored
+    # 草稿留空时用已保存地址测试；同主机端口的草稿补回已存凭据
+    draft = _draft_proxy_url(body.proxy_url)
+    proxy = _keep_proxy_auth(stored, draft) if draft else stored
     if not proxy:
         raise HTTPException(status_code=400, detail="请先填写代理地址")
 
@@ -866,8 +874,9 @@ def test_flaresolverr(
                 or ""
             )
         )
-    # 草稿留空时用已保存地址测试；非法草稿由 _draft_flare_url 统一 400
-    flare = _draft_flare_url(body.flare_solverr_url) or stored
+    # 草稿留空时用已保存地址测试；同主机端口的草稿补回已存凭据
+    draft_flare = _draft_flare_url(body.flare_solverr_url)
+    flare = _keep_proxy_auth(stored, draft_flare) if draft_flare else stored
     if not flare:
         raise HTTPException(status_code=400, detail="请先填写 FlareSolverr 地址")
     try:

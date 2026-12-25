@@ -60,7 +60,7 @@ export function HomeLanding({ h }: Props) {
             decoding="async"
           />
           <h1 className="home-landing__title">RexHub</h1>
-          <p className="home-landing__sub">片名 · 番号 · 关键词 · 多源同搜</p>
+          <p className="home-landing__sub">片名、番号、关键词、多源同搜</p>
           <HomeSearchField
             draft={h.draft}
             size="hero"
@@ -73,22 +73,6 @@ export function HomeLanding({ h }: Props) {
             onClear={() => h.setDraft('')}
           />
         </div>
-        <button
-          type="button"
-          className="home-landing__bot"
-          aria-label="AI 对话搜索"
-          onClick={() => h.setChatOpen(true)}
-        >
-          <img
-            className="home-landing__bot-img"
-            src="/brand/chat-bot.png"
-            alt=""
-            width={58}
-            height={58}
-            decoding="async"
-          />
-          <span className="home-landing__bot-pulse" aria-hidden />
-        </button>
         {h.msg ? (
           <div className="home-landing__msg">
             <AppMsg onDismiss={() => h.setMsg('')}>{h.msg}</AppMsg>

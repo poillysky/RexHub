@@ -14,6 +14,7 @@ import { AppPush } from '@/components/ui/AppPush';
 import { AppCenterModal } from '@/components/ui/AppCenterModal';
 import { API_BASE, apiFetch, parseError } from '@/lib/api';
 import { getThemeMode, setThemeMode, subscribeTheme, type ThemeMode } from '@/lib/theme';
+import { useAuth } from '@/providers/AuthProvider';
 
 const OPTIONS: { id: ThemeMode; title: string; desc: string }[] = [
   { id: 'system', title: '跟随系统', desc: '随设备的深浅色自动切换' },
@@ -112,6 +113,8 @@ export function AppearancePanel({ onBack }: { onBack: () => void }) {
   const [defaults, setDefaults] = useState<string[]>([]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
+  const { isAdmin } = useAuth();
+  const locked = busy || !isAdmin;
   const [error, setError] = useState<string | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [shown, setShown] = useState(PAGE_SIZE);
@@ -235,7 +238,7 @@ export function AppearancePanel({ onBack }: { onBack: () => void }) {
             <button
               type="button"
               className="icon-lib-reset"
-              disabled={busy}
+              disabled={locked}
               onClick={() => void save(defaults)}
             >
               <RotateCcw size={14} strokeWidth={2.2} aria-hidden />
@@ -256,19 +259,20 @@ export function AppearancePanel({ onBack }: { onBack: () => void }) {
               spellCheck={false}
               placeholder="https://github.com/owner/repo"
               value={draft}
+              disabled={!isAdmin}
               onChange={(e) => {
                 setDraft(e.target.value);
                 setError(null);
               }}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') add();
+                if (e.key === 'Enter' && !locked) add();
               }}
             />
             <button
               type="button"
               className="icon-lib-add__btn"
               onClick={add}
-              disabled={!draft.trim() || busy}
+              disabled={!draft.trim() || locked}
             >
               添加
             </button>
@@ -313,7 +317,7 @@ export function AppearancePanel({ onBack }: { onBack: () => void }) {
                     type="button"
                     className="icon-lib-row__del"
                     aria-label={`删除 ${url}`}
-                    disabled={busy}
+                    disabled={locked}
                     onClick={() => {
                       if (!window.confirm(`确定删除 ${libraryName(url)}？该配置所有设备共用。`)) {
                         return;
@@ -327,7 +331,7 @@ export function AppearancePanel({ onBack }: { onBack: () => void }) {
               ))}
             </ul>
           ) : (
-            <p className="app-hint">列表为空表示不使用在线图标库。</p>
+            <p className="app-hint">未使用在线图标库</p>
           )}
 
           {error ? <p className="app-hint icon-lib-error">{error}</p> : null}
@@ -353,7 +357,7 @@ export function AppearancePanel({ onBack }: { onBack: () => void }) {
           >
             {preview && !githubRepo(preview) && !isJsonLibrary(preview) ? (
               <p className="app-hint icon-lib-preview__note">
-                仅 GitHub 仓库支持在线预览，其他地址可直接在浏览器打开。
+                仅 GitHub 仓库支持在线预览
               </p>
             ) : previewState.loading ? (
               <p className="app-hint icon-lib-preview__note">正在读取仓库内容…</p>

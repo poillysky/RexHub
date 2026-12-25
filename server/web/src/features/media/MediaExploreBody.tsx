@@ -418,7 +418,7 @@ export function MediaExploreBody({
           tmdbRating > 0 ? `评分 ≥ ${tmdbRating}` : '',
         ]
           .filter(Boolean)
-          .join(' · '),
+          .join('，'),
       };
     }
     if (source === 'douban') {
@@ -439,7 +439,7 @@ export function MediaExploreBody({
           dbYear ? String(dbYear) : '',
         ]
           .filter(Boolean)
-          .join(' · '),
+          .join('，'),
       };
     }
     if (source === 'bangumi') {
@@ -464,7 +464,7 @@ export function MediaExploreBody({
           bgmYear ? String(bgmYear) : '',
         ]
           .filter(Boolean)
-          .join(' · '),
+          .join('，'),
       };
     }
     return {
@@ -489,7 +489,7 @@ export function MediaExploreBody({
         alYear ? String(alYear) : '',
       ]
         .filter(Boolean)
-        .join(' · '),
+        .join('，'),
     };
   }, [
     source,

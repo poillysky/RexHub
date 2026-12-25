@@ -15,33 +15,46 @@ import { useAuth } from '@/providers/AuthProvider';
 import { cn } from '@/lib/utils';
 import { testResultText, usePanelAction } from '@/hooks/usePanelAction';
 
-type AddrResult = { ok: true; value: string } | { ok: false };
+export type AddrResult =
+  | { ok: true; scheme: string; hostPort: string; url: string }
+  | { ok: false };
 
-/** host:port（可带 user:pass@ 或 http(s)/socks 前缀）→ 归一化地址；留空合法。 */
-function parseAddr(raw: string): AddrResult {
+const PROXY_SCHEMES = ['http', 'https', 'socks4', 'socks5'];
+const FLARE_SCHEMES = ['http', 'https'];
+
+/**
+ * 解析 host:port（或带 scheme 前缀的地址）。
+ * 端口从原始 authority 提取，避免 URL.port 把显式 :80/:443 归一为空导致误判。
+ */
+export function parseAddr(
+  raw: string,
+  allowed: string[],
+  fallbackScheme = 'http',
+): AddrResult {
   const s = raw.trim();
-  if (!s) return { ok: true, value: '' };
+  if (!s) return { ok: true, scheme: fallbackScheme, hostPort: '', url: '' };
   const schemeMatch = s.match(/^([a-z][a-z0-9+.-]*):\/\//i);
-  const scheme = (schemeMatch?.[1] || '').toLowerCase();
-  if (scheme && !['http', 'https', 'socks4', 'socks4a', 'socks5', 'socks5h'].includes(scheme)) {
-    return { ok: false };
-  }
+  const explicitScheme = (schemeMatch?.[1] || '').toLowerCase();
+  if (explicitScheme && !allowed.includes(explicitScheme)) return { ok: false };
+  const scheme = explicitScheme || fallbackScheme;
+  if (!allowed.includes(scheme)) return { ok: false };
   let u: URL;
   try {
-    u = new URL(s.includes('://') ? s : `http://${s}`);
+    u = new URL(explicitScheme ? s : `${scheme}://${s}`);
   } catch {
     return { ok: false };
   }
-  const port = Number(u.port);
-  if (!u.hostname || !u.port || !Number.isInteger(port) || port < 1 || port > 65535) {
-    return { ok: false };
-  }
-  const auth = u.username
-    ? `${u.username}${u.password ? `:${u.password}` : ''}@`
-    : '';
-  // 显式写了 socks5:// 等协议时必须保留，否则会被 httpx 当成 HTTP 代理
-  const prefix = scheme ? `${scheme}://` : '';
-  return { ok: true, value: `${prefix}${auth}${u.host}` };
+  if (!u.hostname) return { ok: false };
+  const afterScheme = s.slice(explicitScheme ? explicitScheme.length + 3 : 0);
+  const authority = afterScheme.split(/[/?#]/, 1)[0] || '';
+  const portMatch = authority.match(/:(\d+)$/);
+  if (!portMatch) return { ok: false };
+  const port = Number(portMatch[1]);
+  if (!Number.isInteger(port) || port < 1 || port > 65535) return { ok: false };
+  const bareHost = u.hostname.replace(/^\[|\]$/g, '');
+  const host = bareHost.includes(':') ? `[${bareHost}]` : bareHost;
+  const hostPort = `${host}:${port}`;
+  return { ok: true, scheme, hostPort, url: `${scheme}://${hostPort}` };
 }
 
 const PROXY_ADDR_ERROR = '代理地址格式应为 host:port，如 127.0.0.1:7890';
@@ -50,6 +63,7 @@ const FLARE_ADDR_ERROR = 'FlareSolverr 地址格式应为 host:port，如 127.0.
 export function NetworkPanel({ onBack }: { onBack: () => void }) {
   const { isAdmin } = useAuth();
   const [proxyAddr, setProxyAddr] = useState('');
+  const [proxyScheme, setProxyScheme] = useState('http');
   const [enabled, setEnabled] = useState(false);
   const [flareAddr, setFlareAddr] = useState('');
   const [flareEnabled, setFlareEnabled] = useState(false);
@@ -61,11 +75,20 @@ export function NetworkPanel({ onBack }: { onBack: () => void }) {
   const [loading, setLoading] = useState(true);
   const { msg, setMsg, busy, run } = usePanelAction();
 
-  function applyPublic(d: NetworkConfig) {
+  function applyProxy(d: NetworkConfig) {
     setProxyAddr(d.proxyUrl || '');
+    setProxyScheme(d.proxyScheme && PROXY_SCHEMES.includes(d.proxyScheme) ? d.proxyScheme : 'http');
     setEnabled(Boolean(d.proxyEnabled));
+  }
+
+  function applyFlare(d: NetworkConfig) {
     setFlareAddr(d.flareSolverrUrl || '');
     setFlareEnabled(Boolean(d.flareSolverrEnabled));
+  }
+
+  function applyPublic(d: NetworkConfig) {
+    applyProxy(d);
+    applyFlare(d);
   }
 
   function applyGithub(d: NetworkConfig) {
@@ -99,73 +122,85 @@ export function NetworkPanel({ onBack }: { onBack: () => void }) {
 
   async function onToggle(next: boolean) {
     if (!isAdmin) return;
-    const addr = parseAddr(proxyAddr);
+    const addr = parseAddr(proxyAddr, PROXY_SCHEMES, proxyScheme);
     if (!addr.ok) {
       setMsg(PROXY_ADDR_ERROR);
       return;
     }
-    if (next && !addr.value) {
+    if (next && !addr.url) {
       setMsg('请先填写主机和端口');
       return;
     }
+    const scheme = addr.hostPort ? addr.scheme : proxyScheme;
+    setProxyScheme(scheme);
     await run('保存失败', async () => {
-      const saved = await putNetwork({ proxyUrl: addr.value, proxyEnabled: next });
-      applyPublic(saved);
+      const saved = await putNetwork({
+        proxyUrl: addr.hostPort ? `${scheme}://${addr.hostPort}` : '',
+        proxyEnabled: next,
+      });
+      // 只回填代理字段，避免覆盖用户尚未保存的 FlareSolverr 输入
+      applyProxy(saved);
       setMsg(saved.configured ? '已启用代理' : '已关闭代理');
     });
   }
 
   async function onToggleFlare(next: boolean) {
     if (!isAdmin) return;
-    const addr = parseAddr(flareAddr);
+    const addr = parseAddr(flareAddr, FLARE_SCHEMES, 'http');
     if (!addr.ok) {
       setMsg(FLARE_ADDR_ERROR);
       return;
     }
-    if (next && !addr.value) {
+    if (next && !addr.hostPort) {
       setMsg('请先填写 FlareSolverr 主机和端口');
       return;
     }
     await run('保存失败', async () => {
       const saved = await putNetwork({
-        flareSolverrUrl: addr.value,
+        flareSolverrUrl: addr.hostPort ? addr.url : '',
         flareSolverrEnabled: next,
       });
-      applyPublic(saved);
+      // 只回填过盾字段，避免覆盖用户尚未保存的代理输入
+      applyFlare(saved);
       setMsg(saved.flareSolverrConfigured ? '已启用过盾' : '已关闭过盾');
     });
   }
 
   async function onTest() {
     if (!isAdmin) return;
-    const addr = parseAddr(proxyAddr);
+    const addr = parseAddr(proxyAddr, PROXY_SCHEMES, proxyScheme);
     if (!addr.ok) {
       setMsg(PROXY_ADDR_ERROR);
       return;
     }
+    const scheme = addr.hostPort ? addr.scheme : proxyScheme;
     await run('代理测试失败', async () => {
-      const r = await testNetwork({ proxyUrl: addr.value });
+      const r = await testNetwork({
+        proxyUrl: addr.hostPort ? `${scheme}://${addr.hostPort}` : '',
+      });
       setMsg(testResultText(r, '代理正常', '代理失败'));
     });
   }
 
   async function onTestFlare() {
     if (!isAdmin) return;
-    const addr = parseAddr(flareAddr);
+    const addr = parseAddr(flareAddr, FLARE_SCHEMES, 'http');
     if (!addr.ok) {
       setMsg(FLARE_ADDR_ERROR);
       return;
     }
     await run('FlareSolverr 测试失败', async () => {
-      const r = await testFlareSolverr({ flareSolverrUrl: addr.value });
+      const r = await testFlareSolverr({
+        flareSolverrUrl: addr.hostPort ? addr.url : '',
+      });
       setMsg(testResultText(r, 'FlareSolverr 正常', 'FlareSolverr 失败'));
     });
   }
 
   async function onSave() {
     if (!isAdmin) return;
-    const proxy = parseAddr(proxyAddr);
-    const flare = parseAddr(flareAddr);
+    const proxy = parseAddr(proxyAddr, PROXY_SCHEMES, proxyScheme);
+    const flare = parseAddr(flareAddr, FLARE_SCHEMES, 'http');
     if (!proxy.ok) {
       setMsg(PROXY_ADDR_ERROR);
       return;
@@ -174,20 +209,22 @@ export function NetworkPanel({ onBack }: { onBack: () => void }) {
       setMsg(FLARE_ADDR_ERROR);
       return;
     }
+    const proxySchemeFinal = proxy.hostPort ? proxy.scheme : proxyScheme;
+    setProxyScheme(proxySchemeFinal);
     await run('保存失败', async () => {
       const saved = await putNetwork({
-        proxyUrl: proxy.value,
-        proxyEnabled: Boolean(proxy.value) && enabled,
-        flareSolverrUrl: flare.value,
-        flareSolverrEnabled: Boolean(flare.value) && flareEnabled,
+        proxyUrl: proxy.hostPort ? `${proxySchemeFinal}://${proxy.hostPort}` : '',
+        proxyEnabled: Boolean(proxy.hostPort) && enabled,
+        flareSolverrUrl: flare.hostPort ? flare.url : '',
+        flareSolverrEnabled: Boolean(flare.hostPort) && flareEnabled,
       });
       applyPublic(saved);
       const bits: string[] = [];
       if (saved.configured) bits.push('代理已启用');
-      else if (proxy.value) bits.push('代理已保存未启用');
+      else if (proxy.hostPort) bits.push('代理已保存未启用');
       if (saved.flareSolverrConfigured) bits.push('过盾已启用');
-      else if (flare.value) bits.push('过盾已保存未启用');
-      setMsg(bits.length ? bits.join(' · ') : '已清空');
+      else if (flare.hostPort) bits.push('过盾已保存未启用');
+      setMsg(bits.length ? bits.join('，') : '已清空');
     });
   }
 
@@ -226,7 +263,7 @@ export function NetworkPanel({ onBack }: { onBack: () => void }) {
                 {loading
                   ? '…'
                   : active && flareActive
-                    ? '代理 · Flare'
+                    ? '代理与 Flare'
                     : active
                       ? '代理已启用'
                       : flareActive
@@ -237,7 +274,7 @@ export function NetworkPanel({ onBack }: { onBack: () => void }) {
           </li>
         </ul>
 
-        <p className="settings-group-label">HTTP 代理</p>
+        <p className="settings-group-label">网络代理</p>
         <ul className="settings-group">
           <li>
             <div className="settings-kv">
@@ -251,13 +288,31 @@ export function NetworkPanel({ onBack }: { onBack: () => void }) {
           </li>
           <li>
             <div className="settings-kv">
+              <span className="settings-kv__key">协议</span>
+              <select
+                className="settings-kv__input allow-select"
+                value={proxyScheme}
+                onChange={(e) => setProxyScheme(e.target.value)}
+                disabled={locked}
+                aria-label="代理协议"
+              >
+                {PROXY_SCHEMES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </li>
+          <li>
+            <div className="settings-kv">
               <span className="settings-kv__key">地址</span>
               <input
                 type="text"
                 className="settings-kv__input allow-select"
                 placeholder="127.0.0.1:7890"
                 value={proxyAddr}
-                onChange={(e) => setProxyAddr(e.target.value.trim())}
+                onChange={(e) => setProxyAddr(e.target.value)}
                 autoCapitalize="off"
                 autoCorrect="off"
                 autoComplete="off"

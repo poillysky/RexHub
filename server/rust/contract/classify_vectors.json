@@ -1,0 +1,8492 @@
+{
+  "board_region_overrides": {
+    "1001": "japan",
+    "1001:7": "china",
+    "1002": "china",
+    "1003": "western",
+    "1004": "mixed",
+    "1005": "other"
+  },
+  "meta": {
+    "expected_distribution": {
+      "china": 49,
+      "fc2": 20,
+      "japan_amateur": 110,
+      "japan_censored": 353,
+      "japan_uncensored": 66,
+      "null": 224,
+      "western": 22
+    },
+    "expected_none_meaning": "Python None 序列化为 JSON null（无法判断）",
+    "function": "app.p115.classify.classify_maker_kind",
+    "notes": [
+      "优先级：kind_hint -> region_hint -> 厂牌名地区(唯一时) > 合并候选地区 -> 日本内部 fc2 > japan_amateur > japan_uncensored > japan_censored。",
+      "英文字母厂牌名需长度 >=4 且整词边界匹配；标准番号前缀要求后接 [-_\\s.]?数字；FC2 独立正则匹配。",
+      "magnet 的 dn 参数先经 parse_qs 解码（含 + 转空格），代码又调用一次 unquote，存在二次解码行为；非 magnet/ed2k 的 URL 文件名被忽略。",
+      "board_fid 通过 forum_region_tags.resolve_forum_region 解析，本次导出在内存中注入固定 regionByKey 配置（见 board_region_overrides），未读取真实 meta.db。"
+    ]
+  },
+  "vectors": [
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "有码",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "有码",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "有码",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "有码",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "有码",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "无码",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "无码",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "无码",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "无码",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "无码",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "素人",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "素人",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "素人",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "素人",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "素人",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "FC2",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "FC2",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "FC2",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "FC2",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "FC2",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "国产",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "国产",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "国产",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "国产",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "国产",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "欧美",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "欧美",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "欧美",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "欧美",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "欧美",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "japan_censored",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "japan_censored",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "japan_censored",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "japan_censored",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "japan_censored",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "japan_uncensored",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "japan_uncensored",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "japan_uncensored",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "japan_uncensored",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "japan_uncensored",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "japan_amateur",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "japan_amateur",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "japan_amateur",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "japan_amateur",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "japan_amateur",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "fc2",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "fc2",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "fc2",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "fc2",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "fc2",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "china",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "china",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "china",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "china",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "china",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "western",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "western",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "western",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "western",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "western",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "日本有码",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "日本有码",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "日本有码",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "日本有码",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "日本有码",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "日本无码",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "日本无码",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "日本无码",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "日本无码",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "日本无码",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "日本素人",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "日本素人",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "日本素人",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "日本素人",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "日本素人",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "未知提示",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "未知提示",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": "未知提示",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "未知提示",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "未知提示",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "",
+        "region_hint": null,
+        "text": "SSIS-001 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "",
+        "region_hint": null,
+        "text": "麻豆传媒 普通标题",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": "",
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": "",
+        "text": "Brazzers 欧美片",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": "",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "未知提示",
+        "region_hint": "国产",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": "  无码  ",
+        "region_hint": "china",
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SSIS-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "10MU-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "10mu-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "10MU_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "10MU 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "10MU.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】10MU123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "X10MU-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "10MU-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ALXP-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "alxp-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ALXP_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ALXP 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ALXP.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】ALXP123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XALXP-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ALXP-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ATHH-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "athh-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ATHH_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ATHH 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ATHH.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】ATHH123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XATHH-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ATHH-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BDY-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "bdy-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BDY_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BDY 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BDY.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】BDY123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XBDY-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BDY-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BROS-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "bros-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BROS_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BROS 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BROS.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】BROS123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XBROS-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BROS-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHUC-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "chuc-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHUC_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHUC 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHUC.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】CHUC123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XCHUC-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHUC-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CYD-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "cyd-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CYD_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CYD 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CYD.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】CYD123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XCYD-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CYD-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DDN-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ddn-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DDN_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DDN 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DDN.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】DDN123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XDDN-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DDN-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DJMD-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "djmd-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DJMD_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DJMD 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DJMD.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】DJMD123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XDJMD-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DJMD-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DNH-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "dnh-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DNH_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DNH 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DNH.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】DNH123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XDNH-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DNH-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DSKM-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "dskm-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DSKM_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DSKM 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DSKM.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】DSKM123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XDSKM-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DSKM-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DXNJ-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "dxnj-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DXNJ_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DXNJ 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DXNJ.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】DXNJ123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XDXNJ-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DXNJ-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ESCPX-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "escpx-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ESCPX_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ESCPX 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ESCPX.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】ESCPX123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XESCPX-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ESCPX-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FMGK-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "fmgk-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FMGK_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FMGK 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FMGK.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】FMGK123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XFMGK-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FMGK-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GDRT-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "gdrt-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GDRT_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GDRT 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GDRT.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】GDRT123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XGDRT-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GDRT-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GOBD-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "gobd-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GOBD_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GOBD 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GOBD.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】GOBD123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XGOBD-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GOBD-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HERR-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "herr-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HERR_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HERR 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HERR.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】HERR123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XHERR-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HERR-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HOTVR-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "hotvr-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HOTVR_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HOTVR 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HOTVR.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】HOTVR123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XHOTVR-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HOTVR-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "IEMD-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "iemd-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "IEMD_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "IEMD 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "IEMD.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】IEMD123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XIEMD-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "IEMD-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "JFE-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "jfe-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "JFE_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "JFE 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "JFE.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】JFE123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XJFE-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "JFE-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "JYK-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "jyk-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "JYK_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "JYK 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "JYK.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】JYK123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XJYK-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "JYK-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KMK-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "kmk-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KMK_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KMK 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KMK.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】KMK123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XKMK-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KMK-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KWSM-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "kwsm-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KWSM_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KWSM 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KWSM.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】KWSM123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XKWSM-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KWSM-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LQJI-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "lqji-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LQJI_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LQJI 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LQJI.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】LQJI123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XLQJI-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LQJI-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDAZ-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "mdaz-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDAZ_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDAZ 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDAZ.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】MDAZ123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XMDAZ-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDAZ-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MIHA-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "miha-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MIHA_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MIHA 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MIHA.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】MIHA123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XMIHA-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MIHA-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MODD-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "modd-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MODD_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MODD 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MODD.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】MODD123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XMODD-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MODD-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MXGS-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "mxgs-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MXGS_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MXGS 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MXGS.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】MXGS123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XMXGS-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MXGS-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJL-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "njl-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJL_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJL 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJL.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】NJL123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XNJL-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJL-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ODFW-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "odfw-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ODFW_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ODFW 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ODFW.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】ODFW123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XODFW-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ODFW-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "OTF-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "otf-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "OTF_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "OTF 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "OTF.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】OTF123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XOTF-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "OTF-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PCT-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "pct-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PCT_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PCT 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PCT.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】PCT123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XPCT-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PCT-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PRBY-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prby-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PRBY_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PRBY 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PRBY.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】PRBY123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XPRBY-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PRBY-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "RBN-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "rbn-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "RBN_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "RBN 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "RBN.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】RBN123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XRBN-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "RBN-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "RORIAV-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "roriav-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "RORIAV_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "RORIAV 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "RORIAV.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】RORIAV123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XRORIAV-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "RORIAV-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SDMT-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "sdmt-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SDMT_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SDMT 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SDMT.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】SDMT123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XSDMT-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SDMT-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SKDV-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "skdv-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SKDV_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SKDV 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SKDV.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】SKDV123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XSKDV-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SKDV-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SQSG-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "sqsg-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SQSG_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SQSG 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SQSG.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】SQSG123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XSQSG-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SQSG-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TAI-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "tai-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TAI_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TAI 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TAI.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】TAI123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XTAI-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TAI-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TKBLK-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "tkblk-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TKBLK_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TKBLK 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TKBLK.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】TKBLK123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XTKBLK-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TKBLK-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TKSMOK-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "tksmok-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TKSMOK_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TKSMOK 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TKSMOK.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】TKSMOK123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XTKSMOK-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TKSMOK-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TTID-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ttid-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TTID_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TTID 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TTID.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】TTID123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XTTID-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TTID-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "UTGD-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "utgd-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "UTGD_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "UTGD 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "UTGD.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】UTGD123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XUTGD-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "UTGD-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "WBX-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "wbx-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "WBX_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "WBX 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "WBX.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】WBX123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XWBX-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "WBX-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "YEKD-123 高清中文字幕",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "yekd-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "YEKD_123 福利",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "YEKD 123 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "YEKD.123 1080p",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "【磁力】YEKD123 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "XYEKD-123 前缀粘连测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "YEKD-ABC 非数字后缀",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "aaaahh exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "AAAAHH - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "preaaaahhpost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "aaaahh123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "around exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "AROUND - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prearoundpost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "around123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "bagus exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BAGUS - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prebaguspost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "bagus123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "befree exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BEFREE - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prebefreepost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "befree123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "casanova exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CASANOVA - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "precasanovapost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "casanova123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "crane exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CRANE - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "precranepost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "crane123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "directors exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DIRECTORS - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "predirectorspost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "directors123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "fetish exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FETISH - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prefetishpost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "fetish123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "geneisha exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GENEISHA - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "pregeneishapost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "geneisha123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "hayabusa exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HAYABUSA - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prehayabusapost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "hayabusa123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "hyoko exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HYOKO - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prehyokopost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "hyoko123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "jump exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "JUMP - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prejumppost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "jump123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "kichu exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KICHU - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prekichupost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "kichu123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "kyuryu exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KYURYU - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prekyuryupost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "kyuryu123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "madonna exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MADONNA - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "premadonnapost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "madonna123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "megami exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MEGAMI - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "premegamipost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "megami123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "miman exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MIMAN - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "premimanpost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "miman123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "mother exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MOTHER - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "premotherpost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "mother123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "naniwa exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NANIWA - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prenaniwapost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "naniwa123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "orga exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ORGA - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "preorgapost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "orga123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prestige exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PRESTIGE - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "preprestigepost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "prestige123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "royal exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ROYAL - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "preroyalpost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "royal123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "shuffle exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SHUFFLE - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "preshufflepost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "shuffle123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "sukesuke exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SUKESUKE - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "presukesukepost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "sukesuke123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "tight exclusive scene",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TIGHT - HD",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "pretightpost no boundary",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "tight123 embedded digits",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "Red 生活记录与街景日常",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "AV 生活记录与街景日常",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ARC 生活记录与街景日常",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "VIP 生活记录与街景日常",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DOC 生活记录与街景日常",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SID 生活记录与街景日常",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "TMA 生活记录与街景日常",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LEO 生活记录与街景日常",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "Brazzers 欧美合集",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "BrazzersHD 连写测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "Vixen and Tushy",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "Reality Kings 热门",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LegalPorno 作品",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "Brazzers SSIS-001 跨地区厂牌与前缀冲突",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "麻豆传媒 SSIS-001 国产厂牌名优先地区",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "一本道 HEYZO-3291 无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "加勒比 081023-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "人妻斩 C0930 ki231024",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FC2-PPV-1234567",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FC2PPV1234567",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "fc2_ppv-99999",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FC2 PPV 888888",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FC2-1234567",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FC2 素人拍摄",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "裸 FC2",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "AFC2B 粘连不算",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FC2FC2 连写边界",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "10MU-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "10mu-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "10MUSUME-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "10musume-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "1PON-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "1pon-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "1PONDO-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "1pondo-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "C0930-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "c0930-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CARIB-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "carib-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CARIBBEAN-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "caribbean-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CARIBBEANCOM-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "caribbeancom-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CARIBPR-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "caribpr-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "COSPURI-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "cospuri-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "H0930-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "h0930-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "H4610-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "h4610-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HEYDOUGA-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "heydouga-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HEYZO-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "heyzo-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "KIN8-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "kin8-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PACO-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "paco-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "PACOPACOMAMA-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "pacopacomama-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "RHJ-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "rhj-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SPERMMANIA-1234 无码高清",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "spermmania-1234 字幕版",
+        "urls": null
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "FC2-PPV-123456 IPX-123 同时含 FC2 与有码",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HEYZO-3291 SSIS-001 无码优先于有码",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SIRO-4412 SSIS-001 素人优先于有码",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NNPJ-12345 SSIS-001 ナンパ番号跨素人与有码",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "HEYZO-3291 SIRO-4412 素人优先于无码",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "素人企划 SIRO-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ナンパJAPAN NNPJ-200",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "舞ワイフ MYWIFE-123",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "赤面女子 SKMJ-001",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ARA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ARA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ARA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ARA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ARA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ARA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ARA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ARA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ARA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ARA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ARA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHN-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHN-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHN-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHN-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHN-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHN-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHN-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHN-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHN-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHN-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "CHN-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DCV-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DCV-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DCV-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DCV-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DCV-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DCV-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DCV-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DCV-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DCV-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DCV-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DCV-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DOM-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DOM-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DOM-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DOM-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DOM-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DOM-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DOM-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DOM-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DOM-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DOM-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "DOM-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GANA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GANA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GANA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GANA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GANA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GANA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GANA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GANA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GANA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GANA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "GANA-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ID-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ID-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ID-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ID-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ID-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ID-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ID-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ID-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ID-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ID-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "ID-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "LY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MAD-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MAD-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MAD-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MAD-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MAD-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MAD-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MAD-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MAD-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MAD-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MAD-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MAD-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDL-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDL-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDL-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDL-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDL-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDL-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDL-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDL-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDL-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDL-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDL-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDSR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDSR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDSR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDSR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDSR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDSR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDSR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDSR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDSR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDSR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MDSR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MKY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MKY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MKY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MKY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MKY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MKY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MKY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MKY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MKY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MKY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MKY-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MOGI-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MOGI-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MOGI-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MOGI-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MOGI-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MOGI-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MOGI-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MOGI-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MOGI-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MOGI-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MOGI-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MYWIFE-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MYWIFE-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MYWIFE-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MYWIFE-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MYWIFE-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MYWIFE-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MYWIFE-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MYWIFE-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MYWIFE-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MYWIFE-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "MYWIFE-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJVR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJVR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJVR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJVR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJVR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJVR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJVR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJVR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJVR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJVR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NJVR-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NNPJ-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NNPJ-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NNPJ-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NNPJ-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NNPJ-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NNPJ-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NNPJ-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NNPJ-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NNPJ-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NNPJ-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_amateur",
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "NNPJ-001 共享前缀消歧测试",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "麻豆传媒 果冻传媒 同地区两厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "麻豆传媒 果冻传媒 同地区两厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "Brazzers Blacked 欧美两厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "Brazzers Blacked 欧美两厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SSIS-001 IPX-123 同有码两番号",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "SSIS-001 IPX-123 同有码两番号",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "日常随拍记录无番号无厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "日常随拍记录无番号无厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "日常随拍记录无番号无厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1001",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "日常随拍记录无番号无厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "日常随拍记录无番号无厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": "1003",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "日常随拍记录无番号无厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1004",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "日常随拍记录无番号无厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "1005",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "日常随拍记录无番号无厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": "9999",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "日常随拍记录无番号无厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1002:42",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "日常随拍记录无番号无厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": "1001:7",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "日常随拍记录无番号无厂牌",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": " 1001 ",
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": null
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": [
+          "magnet:?xt=urn:btih:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa&dn=IPX-123%20高清"
+        ]
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": [
+          "magnet:?xt=urn:btih:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb&dn=FC2-PPV-1234567"
+        ]
+      }
+    },
+    {
+      "expected": "china",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": [
+          "magnet:?xt=urn:btih:cccccccccccccccccccccccccccccccccccccccc&dn=%E9%BA%BB%E8%B1%86%E4%BC%A0%E5%AA%92%20SSIS-001"
+        ]
+      }
+    },
+    {
+      "expected": "japan_censored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": [
+          "magnet:?xt=urn:btih:dddddddddddddddddddddddddddddddddddddddd&dn=SSIS-001+test+name"
+        ]
+      }
+    },
+    {
+      "expected": "western",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": [
+          "magnet:?xt=urn:btih:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee&dn=Brazzers%20Scene&dn=IPX-999"
+        ]
+      }
+    },
+    {
+      "expected": "fc2",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": [
+          "magnet:?xt=urn:btih:ffffffffffffffffffffffffffffffffffffffff&dn=FC2%252DPPV-1234567"
+        ]
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": [
+          "ed2k://|file|HEYZO-3291.mp4|123456789|ABCDEF1234567890ABCDEF1234567890|/"
+        ]
+      }
+    },
+    {
+      "expected": "japan_uncensored",
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": [
+          "ed2k://|file|%E4%B8%80%E6%9C%AC%E9%81%93-0123.mp4|12345|hash|/"
+        ]
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": [
+          "https://example.com/files/SSIS-001.mp4"
+        ]
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "无标题",
+        "urls": [
+          "https://example.com/Brazzers.mp4",
+          "magnet:?xt=urn:btih:1111111111111111111111111111111111111111&dn=%D6%D0%CE%C4%FF"
+        ]
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "",
+        "urls": []
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "   ",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "高清中文字幕无码流出",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "国产精品自拍日常",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "欧美大片推荐",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "日本素人街拍",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "www.example.com",
+        "urls": null
+      }
+    },
+    {
+      "expected": null,
+      "input": {
+        "board_fid": null,
+        "kind_hint": null,
+        "region_hint": null,
+        "text": "abc-def-123",
+        "urls": null
+      }
+    }
+  ]
+}

@@ -50,7 +50,7 @@ export function AvdbPanel({ onBack }: { onBack: () => void }) {
   const base = baseUrl.trim().replace(/\/+$/, '');
   const linkBase = /^https?:\/\//i.test(base) ? base : '';
   const tokenPage = linkBase ? `${linkBase}/tokens` : '';
-  const configured = enabled && hasApiKey;
+  const configured = enabled && Boolean(linkBase) && hasApiKey;
 
   function parseTimeout(): number | null {
     const n = Number(timeoutSec);
@@ -139,7 +139,7 @@ export function AvdbPanel({ onBack }: { onBack: () => void }) {
               </span>
               <span className="settings-nav__main">
                 <span className="settings-nav__title">启用 AVDB</span>
-                <span className="settings-nav__desc">资源接口 · X-API-Key</span>
+                <span className="settings-nav__desc">资源接口、X-API-Key</span>
               </span>
               <Switch
                 checked={enabled}

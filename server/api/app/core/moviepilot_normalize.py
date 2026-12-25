@@ -206,7 +206,7 @@ def _normalize_related(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
         item = _normalize_item(row)
         if not item:
             continue
-        uniq = f"{item['source']}:{item['id']}"
+        uniq = f"{item['source']}:{item.get('mediaType') or ''}:{item['id']}"
         if uniq in seen:
             continue
         seen.add(uniq)

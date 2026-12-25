@@ -285,8 +285,8 @@ html[data-page-lock='1'] .app-push__body {
 }
 
 /* 含表单的 Push / 主页搜索 / 登录：键盘期允许内滚（PWA 全屏） */
-html[data-page-lock='1'] .app-push__body:has(input, textarea, select):not(.ai-chat-push),
-html[data-keyboard='1'] .app-push__body:has(input, textarea, select):not(.ai-chat-push),
+html[data-page-lock='1'] .app-push__body:has(input, textarea, select),
+html[data-keyboard='1'] .app-push__body:has(input, textarea, select),
 html[data-page-lock='1'] .home-search-body,
 html[data-keyboard='1'] .home-search-body,
 html[data-scroll-lock='1'] .home-search-body,
@@ -312,7 +312,7 @@ html[data-scroll-lock='1'] .home-search-screen {
 }
 
 /* 表单页随键盘上抬（settled 后才动，避免和 push 滑入动画抢 transform） */
-.app-push.app-push--settled:not(:has(.ai-chat-push)),
+.app-push.app-push--settled,
 .login-screen,
 .auth-viewport {
   transform: translate3d(0, calc(-1 * var(--form-lift, 0px)), 0);
@@ -321,7 +321,7 @@ html[data-scroll-lock='1'] .home-search-screen {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .app-push.app-push--settled:not(:has(.ai-chat-push)),
+  .app-push.app-push--settled,
   .login-screen,
   .auth-viewport {
     transition: none;
@@ -329,7 +329,7 @@ html[data-scroll-lock='1'] .home-search-screen {
 }
 
 /* 表单键盘：少量垫底即可，长表单靠内滚 */
-html[data-form-keyboard='1'] .app-push__body:has(input, textarea, select):not(.ai-chat-push),
+html[data-form-keyboard='1'] .app-push__body:has(input, textarea, select),
 html[data-form-keyboard='1'] .home-search-body,
 html[data-form-keyboard='1'] .home-search-screen,
 html[data-form-keyboard='1'] .login-screen,
@@ -346,19 +346,6 @@ html[data-form-keyboard='1'] .app-tabbar {
   transform: translate3d(0, 110%, 0);
 }
 
-/* 对话搜全屏：收起底栏并释放高度 */
-html[data-ai-chat='1'] .app-tabbar {
-  opacity: 0;
-  pointer-events: none;
-  height: 0;
-  max-height: 0;
-  padding: 0 !important;
-  border: 0;
-  overflow: hidden;
-  box-shadow: none;
-  transform: none;
-}
-
 .app-tabbar {
   transition:
     opacity 0.28s cubic-bezier(0.25, 1, 0.5, 1),
@@ -366,11 +353,6 @@ html[data-ai-chat='1'] .app-tabbar {
     max-height 0.28s cubic-bezier(0.25, 1, 0.5, 1),
     height 0.28s cubic-bezier(0.25, 1, 0.5, 1),
     padding 0.28s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-html[data-chat-keyboard='1'] .app-push__body.ai-chat-push {
-  overflow: hidden !important;
-  touch-action: auto !important;
 }
 
 /* 全站隐藏滚动条（仍可触摸/滚轮滚动） */
@@ -493,3 +475,4 @@ body::before {
     transform: translateX(-30%);
   }
 }
+

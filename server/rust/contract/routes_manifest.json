@@ -1,0 +1,6473 @@
+{
+  "meta": {
+    "api_operations": 177,
+    "docs_paths_ignored": [],
+    "non_api_operations": 1,
+    "notes": [
+      "response_200_kind 仅按 OpenAPI 200 content 分类：Envelope $ref=envelope，其它 $ref=model:<name>，其余 application/json（含 {} 与 type:object）=bare_object，无 JSON content=non_json。",
+      "部分运行时返回流/文件的端点在 OpenAPI 中标注为 application/json（因此 response_200_kind=non_json 数量为 0，不代表没有流式响应），Rust 实现须结合源码核对（如图片/视频代理实际为二进制流）。",
+      "app.mount('/api', mcp_http_app) 挂载的 /api/mcp Streamable HTTP（GET/POST/DELETE）不在 OpenAPI paths 内，不计入 177 个 /api 操作。"
+    ],
+    "source": "app.main:app.openapi() (FastAPI lazy _IncludedRouter expanded by OpenAPI)",
+    "total_operations": 178
+  },
+  "routes": [
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "list_services_api_admin_services_get",
+      "parameters": [],
+      "path": "/api/admin/services",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response List Services Api Admin Services Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "admin"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "save_service_api_admin_services_post",
+      "parameters": [],
+      "path": "/api/admin/services",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Save Service Api Admin Services Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "admin"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "probe_service_api_admin_services_probe_post",
+      "parameters": [],
+      "path": "/api/admin/services/probe",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Probe Service Api Admin Services Probe Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "admin"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "DELETE",
+      "operation_id": "delete_service_api_admin_services__service_id__delete",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "service_id",
+          "required": true,
+          "schema": {
+            "title": "Service Id",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/admin/services/{service_id}",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Delete Service Api Admin Services  Service Id  Delete",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "admin"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "list_api_tokens_api_auth_api_tokens_get",
+      "parameters": [],
+      "path": "/api/auth/api-tokens",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "create_api_token_api_auth_api_tokens_post",
+      "parameters": [],
+      "path": "/api/auth/api-tokens",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "DELETE",
+      "operation_id": "delete_api_token_api_auth_api_tokens__token_id__delete",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "token_id",
+          "required": true,
+          "schema": {
+            "title": "Token Id",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/auth/api-tokens/{token_id}",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "login_api_auth_login_post",
+      "parameters": [],
+      "path": "/api/auth/login",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "POST",
+      "operation_id": "logout_api_auth_logout_post",
+      "parameters": [],
+      "path": "/api/auth/logout",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "me_api_auth_me_get",
+      "parameters": [],
+      "path": "/api/auth/me",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "change_password_api_auth_password_post",
+      "parameters": [],
+      "path": "/api/auth/password",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "register_api_auth_register_post",
+      "parameters": [],
+      "path": "/api/auth/register",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "auth_status_api_auth_status_get",
+      "parameters": [],
+      "path": "/api/auth/status",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "list_users_api_auth_users_get",
+      "parameters": [],
+      "path": "/api/auth/users",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "admin_create_user_api_auth_users_post",
+      "parameters": [],
+      "path": "/api/auth/users",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "DELETE",
+      "operation_id": "admin_delete_user_api_auth_users__user_id__delete",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "user_id",
+          "required": true,
+          "schema": {
+            "title": "User Id",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/auth/users/{user_id}",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "admin_reset_password_api_auth_users__user_id__password_post",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "user_id",
+          "required": true,
+          "schema": {
+            "title": "User Id",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/auth/users/{user_id}/password",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "admin_set_user_role_api_auth_users__user_id__role_put",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "user_id",
+          "required": true,
+          "schema": {
+            "title": "User Id",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/auth/users/{user_id}/role",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "POST",
+      "operation_id": "admin_revoke_sessions_api_auth_users__user_id__sessions_revoke_post",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "user_id",
+          "required": true,
+          "schema": {
+            "title": "User Id",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/auth/users/{user_id}/sessions/revoke",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "auth"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "avdb_health_api_avdb_health_get",
+      "parameters": [],
+      "path": "/api/avdb/health",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Avdb Health Api Avdb Health Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "avdb"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "test_avdb_settings_api_avdb_test_post",
+      "parameters": [],
+      "path": "/api/avdb/test",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Test Avdb Settings Api Avdb Test Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "avdb"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "browse_api_browse_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "board",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board"
+          }
+        },
+        {
+          "in": "query",
+          "name": "board_fid",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Fid"
+          }
+        },
+        {
+          "in": "query",
+          "name": "board_parent",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Board Parent"
+          }
+        },
+        {
+          "in": "query",
+          "name": "keyword",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Keyword"
+          }
+        },
+        {
+          "in": "query",
+          "name": "link_kind",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Link Kind"
+          }
+        },
+        {
+          "in": "query",
+          "name": "p",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "minimum": 1,
+            "title": "P",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "ps",
+          "required": false,
+          "schema": {
+            "default": 10,
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Ps",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "withTotalCount",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "title": "Withtotalcount",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/browse",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Browse Api Browse Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "resources"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "cloudsaver_health_api_cloudsaver_health_get",
+      "parameters": [],
+      "path": "/api/cloudsaver/health",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Cloudsaver Health Api Cloudsaver Health Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "cloudsaver"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "cloudsaver_search_api_cloudsaver_search_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "keyword",
+          "required": true,
+          "schema": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Keyword",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/cloudsaver/search",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Cloudsaver Search Api Cloudsaver Search Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "cloudsaver"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "cloudsaver_test_api_cloudsaver_test_post",
+      "parameters": [],
+      "path": "/api/cloudsaver/test",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Cloudsaver Test Api Cloudsaver Test Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "cloudsaver"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "magnet_detail_api_magnet_detail_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "hash",
+          "required": true,
+          "schema": {
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Hash",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/magnet/detail",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Magnet Detail Api Magnet Detail Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "magnet"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "magnet_meta_api_magnet_meta_get",
+      "parameters": [],
+      "path": "/api/magnet/meta",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Magnet Meta Api Magnet Meta Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "magnet"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "magnet_preview_api_magnet_preview_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "hash",
+          "required": true,
+          "schema": {
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Hash",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/magnet/preview",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Magnet Preview Api Magnet Preview Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "magnet"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "magnet_resolve_api_magnet_resolve_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "keyword",
+          "required": false,
+          "schema": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Keyword",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "path",
+          "required": true,
+          "schema": {
+            "maxLength": 200,
+            "minLength": 8,
+            "title": "Path",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/magnet/resolve",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Magnet Resolve Api Magnet Resolve Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "magnet"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "magnet_search_api_magnet_search_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "filterSize",
+          "required": false,
+          "schema": {
+            "default": "all",
+            "maxLength": 20,
+            "title": "Filtersize",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "filterTime",
+          "required": false,
+          "schema": {
+            "default": "all",
+            "maxLength": 20,
+            "title": "Filtertime",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "keyword",
+          "required": true,
+          "schema": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Keyword",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "sortType",
+          "required": false,
+          "schema": {
+            "default": "default",
+            "maxLength": 20,
+            "title": "Sorttype",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/magnet/search",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Magnet Search Api Magnet Search Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "magnet"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_account_api_makers_account_get",
+      "parameters": [],
+      "path": "/api/makers/account",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Account Api Makers Account Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_actor_detail_api_makers_actor_detail_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/actor-detail",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Actor Detail Api Makers Actor Detail Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_actor_recommend_api_makers_actor_recommend_get",
+      "parameters": [],
+      "path": "/api/makers/actor-recommend",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Actor Recommend Api Makers Actor Recommend Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_actors_api_makers_actors_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "category",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "description": "0 有码 / 1 无码 / 2 欧美",
+            "title": "Category",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 24,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "maximum": 9999,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/makers/actors",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Actors Api Makers Actors Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_browse_api_makers_browse_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "actor_id",
+          "required": false,
+          "schema": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Actor Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "category",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "description": "0 有码 / 1 无码 / 2 欧美 / 3 FC2 / 4 动漫",
+            "title": "Category",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "director_id",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "导演 id",
+            "maxLength": 64,
+            "title": "Director Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "duration",
+          "required": false,
+          "schema": {
+            "default": "",
+            "maxLength": 64,
+            "title": "Duration",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "group",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "标签组 id（main/year/month/duration/...）",
+            "maxLength": 40,
+            "title": "Group",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 24,
+            "maximum": 48,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "list_id",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "片单 id",
+            "maxLength": 64,
+            "title": "List Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "main_filter",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "基本组多选，逗号分隔",
+            "maxLength": 120,
+            "title": "Main Filter",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "maker_id",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "片商 id",
+            "maxLength": 64,
+            "title": "Maker Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "month",
+          "required": false,
+          "schema": {
+            "default": "",
+            "maxLength": 32,
+            "title": "Month",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "order_by",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "asc / desc",
+            "maxLength": 8,
+            "title": "Order By",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "maximum": 9999,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "publisher_id",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "发行商 id",
+            "maxLength": 64,
+            "title": "Publisher Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "series_id",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "系列 id（需配合 series_type）",
+            "maxLength": 64,
+            "title": "Series Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "series_type",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "系列类型（0 系列 / 1 系列作品等）",
+            "maxLength": 8,
+            "title": "Series Type",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "sort_by",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "release 发行日期",
+            "maxLength": 16,
+            "title": "Sort By",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "tag_id",
+          "required": false,
+          "schema": {
+            "default": "",
+            "maxLength": 120,
+            "title": "Tag Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "tag_ids",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "逗号分隔多选标签",
+            "maxLength": 400,
+            "title": "Tag Ids",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "year",
+          "required": false,
+          "schema": {
+            "default": "",
+            "maxLength": 4,
+            "title": "Year",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/browse",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Browse Api Makers Browse Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_entity_api_makers_entity_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "kind",
+          "required": false,
+          "schema": {
+            "default": "maker",
+            "description": "maker / director / series",
+            "title": "Kind",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/entity",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Entity Api Makers Entity Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_hot_reviews_api_makers_hot_reviews_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "period",
+          "required": false,
+          "schema": {
+            "default": "weekly",
+            "description": "daily / weekly / monthly",
+            "title": "Period",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/hot-reviews",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Hot Reviews Api Makers Hot Reviews Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_image_api_makers_image_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "schema": {
+            "maxLength": 1600,
+            "minLength": 8,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "w",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "maximum": 2000,
+            "minimum": 0,
+            "title": "W",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/makers/image",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_latest_api_makers_latest_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "category",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "description": "0 有码 / 1 无码 / 2 欧美 / 3 FC2 / 4 动漫",
+            "title": "Category",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "filter_by",
+          "required": false,
+          "schema": {
+            "default": "all",
+            "description": "all 全部 / magnets 含磁链 / subtitle 含字幕",
+            "title": "Filter By",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 24,
+            "maximum": 48,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "maximum": 9999,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "sort_by",
+          "required": false,
+          "schema": {
+            "default": "update",
+            "description": "update 更新 / release 发行",
+            "title": "Sort By",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/latest",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Latest Api Makers Latest Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_list_detail_api_makers_list_detail_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Id",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/list-detail",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers List Detail Api Makers List Detail Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_related_lists_api_makers_lists_related_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 10,
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "movie_id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "title": "Movie Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "maximum": 9999,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/makers/lists/related",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Related Lists Api Makers Lists Related Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_movie_search_api_makers_movie_search_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "cnsub",
+          "required": false,
+          "schema": {
+            "default": false,
+            "description": "只看有中文字幕（等价 filter_by=subtitle）",
+            "title": "Cnsub",
+            "type": "boolean"
+          }
+        },
+        {
+          "in": "query",
+          "name": "filter_by",
+          "required": false,
+          "schema": {
+            "default": "all",
+            "description": "all 全部 / subtitle 中文字幕 / magnets 有磁力 / playable 可播放",
+            "maxLength": 16,
+            "title": "Filter By",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 24,
+            "maximum": 48,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "movie_type",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "0 有码 / 1 无码 / 2 欧美 / 3 FC2 / 4 动漫",
+            "maxLength": 8,
+            "title": "Movie Type",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "maximum": 9999,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "q",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "title": "Q",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "sort_by",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "release / update / relevance",
+            "maxLength": 16,
+            "title": "Sort By",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/movie-search",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Movie Search Api Makers Movie Search Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_movie_api_makers_movie__movie_id__get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "movie_id",
+          "required": true,
+          "schema": {
+            "title": "Movie Id",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/movie/{movie_id}",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Movie Api Makers Movie  Movie Id  Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_movie_play_sources_api_makers_movie__movie_id__play_sources_get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "movie_id",
+          "required": true,
+          "schema": {
+            "title": "Movie Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "number",
+          "required": false,
+          "schema": {
+            "default": "",
+            "maxLength": 40,
+            "title": "Number",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "title",
+          "required": false,
+          "schema": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Title",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/movie/{movie_id}/play-sources",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Movie Play Sources Api Makers Movie  Movie Id  Play Sources Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_movies_api_makers_movies_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 24,
+            "maximum": 48,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "name",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/makers/movies",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Movies Api Makers Movies Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_playback_api_makers_playback_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "filter_by",
+          "required": false,
+          "schema": {
+            "default": "all",
+            "description": "all 热播 / high_score 热门",
+            "title": "Filter By",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "period",
+          "required": false,
+          "schema": {
+            "default": "daily",
+            "description": "daily / weekly / monthly",
+            "title": "Period",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/playback",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Playback Api Makers Playback Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_rank_api_makers_rank_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "category",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "description": "0 有码 / 1 无码 / 2 欧美 / 3 FC2 / 4 动漫",
+            "title": "Category",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "period",
+          "required": false,
+          "schema": {
+            "default": "daily",
+            "description": "daily / weekly / monthly",
+            "title": "Period",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/rank",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Rank Api Makers Rank Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_recent_viewed_api_makers_recent_viewed_get",
+      "parameters": [],
+      "path": "/api/makers/recent-viewed",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Recent Viewed Api Makers Recent Viewed Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_recommend_api_makers_recommend_get",
+      "parameters": [],
+      "path": "/api/makers/recommend",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Recommend Api Makers Recommend Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_reviews_api_makers_reviews_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "movie_id",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "title": "Movie Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "maximum": 9999,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/makers/reviews",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Reviews Api Makers Reviews Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_search_api_makers_search_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "q",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "title": "Q",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "type",
+          "required": false,
+          "schema": {
+            "default": "maker",
+            "title": "Type",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/search",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Search Api Makers Search Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_tags_api_makers_tags_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "category",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "description": "0 有码 / 1 无码 / 2 欧美 / 3 FC2 / 4 动漫",
+            "title": "Category",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/tags",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Tags Api Makers Tags Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_top_api_makers_top_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "category",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "description": "0 有码 / 1 无码 / 2 欧美 / 3 FC2",
+            "title": "Category",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 50,
+            "maximum": 50,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "maximum": 10,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "year",
+          "required": false,
+          "schema": {
+            "default": "",
+            "description": "按年份筛选（2008+），留空为按类别榜",
+            "maxLength": 4,
+            "title": "Year",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/makers/top",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Top Api Makers Top Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_torrents_api_makers_torrents_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "exact",
+          "required": false,
+          "schema": {
+            "default": false,
+            "description": "仅保留番号完全一致的记录",
+            "title": "Exact",
+            "type": "boolean"
+          }
+        },
+        {
+          "in": "query",
+          "name": "keyword",
+          "required": true,
+          "schema": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Keyword",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 24,
+            "maximum": 48,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "maximum": 9999,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/makers/torrents",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Torrents Api Makers Torrents Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "makers_years_api_makers_years_get",
+      "parameters": [],
+      "path": "/api/makers/years",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Makers Years Api Makers Years Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "makers"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "mcp_guide_api_mcp_guide_get",
+      "parameters": [],
+      "path": "/api/mcp/guide",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "mcp"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "media_cover_proxy_api_media_cover_proxy_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "schema": {
+            "maxLength": 1600,
+            "minLength": 8,
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "w",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "maximum": 1280,
+            "minimum": 0,
+            "title": "W",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/media/cover-proxy",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "media"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "moreplay_proxy_api_media_moreplay_proxy_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "key",
+          "required": true,
+          "schema": {
+            "maxLength": 80,
+            "minLength": 8,
+            "title": "Key",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/media/moreplay-proxy",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "moreplay"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "moreplay_streams_api_media_moreplay_streams_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "episode",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "maximum": 999,
+            "minimum": 0,
+            "title": "Episode",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "mediaType",
+          "required": false,
+          "schema": {
+            "default": "movie",
+            "maxLength": 12,
+            "title": "Mediatype",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "season",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "maximum": 99,
+            "minimum": 0,
+            "title": "Season",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "title",
+          "required": true,
+          "schema": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "year",
+          "required": false,
+          "schema": {
+            "default": "",
+            "maxLength": 10,
+            "title": "Year",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/media/moreplay/streams",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:MorePlayStreamsResponse",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/MorePlayStreamsResponse"
+      },
+      "response_model_schema": "model:MorePlayStreamsResponse (props: streams, total, addons, reason)",
+      "tags": [
+        "moreplay"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "moreplay_streams_live_api_media_moreplay_streams_live_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "episode",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "maximum": 999,
+            "minimum": 0,
+            "title": "Episode",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "mediaType",
+          "required": false,
+          "schema": {
+            "default": "movie",
+            "maxLength": 12,
+            "title": "Mediatype",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "season",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "maximum": 99,
+            "minimum": 0,
+            "title": "Season",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "title",
+          "required": true,
+          "schema": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "year",
+          "required": false,
+          "schema": {
+            "default": "",
+            "maxLength": 10,
+            "title": "Year",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/media/moreplay/streams/live",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "moreplay"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "media_stream_proxy_api_media_stream_proxy_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "schema": {
+            "maxLength": 1600,
+            "minLength": 8,
+            "title": "Url",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/media/stream-proxy",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "media"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "moreplay_sites_api_moreplay_sites_get",
+      "parameters": [],
+      "path": "/api/moreplay/sites",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Moreplay Sites Api Moreplay Sites Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moreplay"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "test_moreplay_settings_api_moreplay_test_post",
+      "parameters": [],
+      "path": "/api/moreplay/test",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Test Moreplay Settings Api Moreplay Test Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moreplay"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "moviepilot_detail_api_moviepilot_detail_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "mediaType",
+          "required": false,
+          "schema": {
+            "default": "movie",
+            "title": "Mediatype",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "source",
+          "required": true,
+          "schema": {
+            "title": "Source",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/moviepilot/detail",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Moviepilot Detail Api Moviepilot Detail Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moviepilot"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "moviepilot_download_api_moviepilot_download_post",
+      "parameters": [],
+      "path": "/api/moviepilot/download",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Moviepilot Download Api Moviepilot Download Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moviepilot"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "moviepilot_download_status_api_moviepilot_download_status_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "downloadId",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Downloadid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "title",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Title",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/moviepilot/download/status",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Moviepilot Download Status Api Moviepilot Download Status Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moviepilot"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "moviepilot_list_api_moviepilot_list_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "path",
+          "required": true,
+          "schema": {
+            "title": "Path",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/moviepilot/list",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Moviepilot List Api Moviepilot List Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moviepilot"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "moviepilot_media_search_api_moviepilot_media_search_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "keyword",
+          "required": true,
+          "schema": {
+            "title": "Keyword",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "source",
+          "required": true,
+          "schema": {
+            "title": "Source",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/moviepilot/media-search",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Moviepilot Media Search Api Moviepilot Media Search Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moviepilot"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "moviepilot_person_api_moviepilot_person_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "source",
+          "required": true,
+          "schema": {
+            "title": "Source",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/moviepilot/person",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Moviepilot Person Api Moviepilot Person Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moviepilot"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "moviepilot_person_credits_api_moviepilot_person_credits_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "source",
+          "required": true,
+          "schema": {
+            "title": "Source",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/moviepilot/person/credits",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Moviepilot Person Credits Api Moviepilot Person Credits Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moviepilot"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "moviepilot_related_api_moviepilot_related_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "id",
+          "required": true,
+          "schema": {
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "mediaType",
+          "required": false,
+          "schema": {
+            "default": "movie",
+            "title": "Mediatype",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "source",
+          "required": true,
+          "schema": {
+            "title": "Source",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/moviepilot/related",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Moviepilot Related Api Moviepilot Related Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moviepilot"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "moviepilot_search_api_moviepilot_search_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "area",
+          "required": false,
+          "schema": {
+            "default": "title",
+            "title": "Area",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "id",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "keyword",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Keyword",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "mediaType",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Mediatype",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "source",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Source",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/moviepilot/search",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Moviepilot Search Api Moviepilot Search Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moviepilot"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "test_moviepilot_settings_api_moviepilot_test_post",
+      "parameters": [],
+      "path": "/api/moviepilot/test",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Test Moviepilot Settings Api Moviepilot Test Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moviepilot"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "p2psearch_search_api_p2psearch_search_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "keyword",
+          "required": true,
+          "schema": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Keyword",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 20,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "wait",
+          "required": false,
+          "schema": {
+            "default": 5,
+            "maximum": 30,
+            "minimum": 1,
+            "title": "Wait",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/p2psearch/search",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response P2Psearch Search Api P2Psearch Search Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "p2psearch"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "p2psearch_test_api_p2psearch_test_post",
+      "parameters": [],
+      "path": "/api/p2psearch/test",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response P2Psearch Test Api P2Psearch Test Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "p2psearch"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "account_api_pan_account_get",
+      "parameters": [],
+      "path": "/api/pan/account",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Account Api Pan Account Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "cloud_api_pan_cloud_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page_size",
+          "required": false,
+          "schema": {
+            "default": 30,
+            "maximum": 200,
+            "minimum": 1,
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "stat",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "title": "Stat",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/pan/cloud",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Cloud Api Pan Cloud Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "cloud_add_api_pan_cloud_post",
+      "parameters": [],
+      "path": "/api/pan/cloud",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Cloud Add Api Pan Cloud Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "cloud_clear_api_pan_cloud_clear_post",
+      "parameters": [],
+      "path": "/api/pan/cloud/clear",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Cloud Clear Api Pan Cloud Clear Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "cloud_delete_api_pan_cloud_delete_post",
+      "parameters": [],
+      "path": "/api/pan/cloud/delete",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Cloud Delete Api Pan Cloud Delete Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "cloud_retry_api_pan_cloud_retry_post",
+      "parameters": [],
+      "path": "/api/pan/cloud/retry",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Cloud Retry Api Pan Cloud Retry Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "copy_api_pan_copy_post",
+      "parameters": [],
+      "path": "/api/pan/copy",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Copy Api Pan Copy Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "delete_api_pan_delete_post",
+      "parameters": [],
+      "path": "/api/pan/delete",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Delete Api Pan Delete Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "extract_config_api_pan_extract_config_get",
+      "parameters": [],
+      "path": "/api/pan/extract/config",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Extract Config Api Pan Extract Config Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "extract_config_save_api_pan_extract_config_put",
+      "parameters": [],
+      "path": "/api/pan/extract/config",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Extract Config Save Api Pan Extract Config Put",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "extract_preview_api_pan_extract_preview_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "cid",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Cid",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/pan/extract/preview",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Extract Preview Api Pan Extract Preview Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "POST",
+      "operation_id": "extract_start_api_pan_extract_start_post",
+      "parameters": [],
+      "path": "/api/pan/extract/start",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Extract Start Api Pan Extract Start Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "extract_status_api_pan_extract_status_get",
+      "parameters": [],
+      "path": "/api/pan/extract/status",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Extract Status Api Pan Extract Status Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "POST",
+      "operation_id": "extract_stop_api_pan_extract_stop_post",
+      "parameters": [],
+      "path": "/api/pan/extract/stop",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Extract Stop Api Pan Extract Stop Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "folder_create_api_pan_folder_post",
+      "parameters": [],
+      "path": "/api/pan/folder",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Folder Create Api Pan Folder Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "list_dir_api_pan_list_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "cid",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "title": "Cid",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 200,
+            "maximum": 1150,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/pan/list",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response List Dir Api Pan List Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "move_api_pan_move_post",
+      "parameters": [],
+      "path": "/api/pan/move",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Move Api Pan Move Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "post_p115_offline_api_pan_offline_post",
+      "parameters": [],
+      "path": "/api/pan/offline",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "play_api_pan_play_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "pickcode",
+          "required": true,
+          "schema": {
+            "title": "Pickcode",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/pan/play",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Play Api Pan Play Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "progress_list_api_pan_progress_get",
+      "parameters": [],
+      "path": "/api/pan/progress",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Progress List Api Pan Progress Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "progress_save_api_pan_progress_put",
+      "parameters": [],
+      "path": "/api/pan/progress",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Progress Save Api Pan Progress Put",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "rename_api_pan_rename_post",
+      "parameters": [],
+      "path": "/api/pan/rename",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Rename Api Pan Rename Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "rename_batch_api_pan_rename_batch_post",
+      "parameters": [],
+      "path": "/api/pan/rename-batch",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Rename Batch Api Pan Rename Batch Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "save_to_drive_api_pan_save_post",
+      "parameters": [],
+      "path": "/api/pan/save",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Save To Drive Api Pan Save Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "post_p115_share_api_pan_share_post",
+      "parameters": [],
+      "path": "/api/pan/share",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "thumb_api_pan_thumb_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "sha1",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Sha1",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/pan/thumb",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "upload_api_pan_upload_post",
+      "parameters": [],
+      "path": "/api/pan/upload",
+      "request_body_content_type": "multipart/form-data",
+      "request_body_content_types": [
+        "multipart/form-data"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Upload Api Pan Upload Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "pan"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "prefix_resources_api_prefix_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "bust",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "title": "Bust",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "p",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "minimum": 1,
+            "title": "P",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "prefix",
+          "required": true,
+          "schema": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Prefix",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "ps",
+          "required": false,
+          "schema": {
+            "default": 60,
+            "maximum": 120,
+            "minimum": 1,
+            "title": "Ps",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "region",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Region",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/prefix",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Prefix Resources Api Prefix Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "resources"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "prefix_covers_api_prefix_covers_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "bust",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "title": "Bust",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "codes",
+          "required": true,
+          "schema": {
+            "description": "逗号分隔番号，如 SONE-1030,SONE-1029",
+            "minLength": 1,
+            "title": "Codes",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "prefix",
+          "required": true,
+          "schema": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Prefix",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "region",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Region",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/prefix-covers",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Prefix Covers Api Prefix Covers Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "resources"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "prefix_range_api_prefix_range_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "prefix",
+          "required": true,
+          "schema": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Prefix",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "refresh",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "title": "Refresh",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/prefix-range",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Prefix Range Api Prefix Range Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "resources"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "PUT",
+      "operation_id": "put_prefix_range_api_prefix_range_put",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "lock",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "maximum": 1,
+            "minimum": 0,
+            "title": "Lock",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "pad",
+          "required": true,
+          "schema": {
+            "maximum": 8,
+            "minimum": 1,
+            "title": "Pad",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "prefix",
+          "required": true,
+          "schema": {
+            "maxLength": 40,
+            "minLength": 1,
+            "title": "Prefix",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/prefix-range",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Put Prefix Range Api Prefix Range Put",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "resources"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "search_api_resources_search_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "ck",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "title": "Ck",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "cn",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "title": "Cn",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "countOnly",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "title": "Countonly",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "filterSize",
+          "required": false,
+          "schema": {
+            "default": "all",
+            "title": "Filtersize",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "filterTime",
+          "required": false,
+          "schema": {
+            "default": "all",
+            "title": "Filtertime",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "jp",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "title": "Jp",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "keyword",
+          "required": true,
+          "schema": {
+            "maxLength": 160,
+            "minLength": 2,
+            "title": "Keyword",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "matchMode",
+          "required": false,
+          "schema": {
+            "default": "exact",
+            "title": "Matchmode",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "optb",
+          "required": false,
+          "schema": {
+            "default": "1",
+            "title": "Optb",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "p",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "minimum": 1,
+            "title": "P",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "ps",
+          "required": false,
+          "schema": {
+            "default": 10,
+            "maximum": 80,
+            "minimum": 1,
+            "title": "Ps",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "region",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Region",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "sortType",
+          "required": false,
+          "schema": {
+            "default": "default",
+            "title": "Sorttype",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "withTotalCount",
+          "required": false,
+          "schema": {
+            "default": "1",
+            "title": "Withtotalcount",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "yc",
+          "required": false,
+          "schema": {
+            "default": "0",
+            "title": "Yc",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/resources/search",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Search Api Resources Search Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "resources"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "resource_detail_api_resources__hash__get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "hash",
+          "required": true,
+          "schema": {
+            "title": "Hash",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/resources/{hash}",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Resource Detail Api Resources  Hash  Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "resources"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "search_resources_api_search_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "offset",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "q",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Q",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "svc",
+          "required": false,
+          "schema": {
+            "default": "",
+            "title": "Svc",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/search",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:SearchResponse",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/SearchResponse"
+      },
+      "response_model_schema": "model:SearchResponse (props: keyword, groups)",
+      "tags": [
+        "search"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "search_scope_api_search_scope_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "filter_size",
+          "required": false,
+          "schema": {
+            "default": "all",
+            "title": "Filter Size",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "filter_time",
+          "required": false,
+          "schema": {
+            "default": "all",
+            "title": "Filter Time",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "keyword",
+          "required": true,
+          "schema": {
+            "minLength": 1,
+            "title": "Keyword",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page_size",
+          "required": false,
+          "schema": {
+            "default": 20,
+            "maximum": 100,
+            "minimum": 1,
+            "title": "Page Size",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "scope",
+          "required": false,
+          "schema": {
+            "default": "movie",
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "sort_type",
+          "required": false,
+          "schema": {
+            "default": "relevance",
+            "title": "Sort Type",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "source",
+          "required": false,
+          "schema": {
+            "default": "all",
+            "title": "Source",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/search/scope",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Search Scope Api Search Scope Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "search"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "search_services_api_search_services_get",
+      "parameters": [],
+      "path": "/api/search/services",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:SearchServicesResponse",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/SearchServicesResponse"
+      },
+      "response_model_schema": "model:SearchServicesResponse (props: items)",
+      "tags": [
+        "search"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "list_services_api_services_get",
+      "parameters": [],
+      "path": "/api/services",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:ServiceListResponse",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/ServiceListResponse"
+      },
+      "response_model_schema": "model:ServiceListResponse (props: items)",
+      "tags": [
+        "services"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "service_media_api_services__service_id__media_get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "service_id",
+          "required": true,
+          "schema": {
+            "title": "Service Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "path",
+          "required": true,
+          "schema": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Path",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/services/{service_id}/media",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "services"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "get_avdb_settings_api_settings_avdb_get",
+      "parameters": [],
+      "path": "/api/settings/avdb",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Get Avdb Settings Api Settings Avdb Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "avdb"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "put_avdb_settings_api_settings_avdb_put",
+      "parameters": [],
+      "path": "/api/settings/avdb",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Put Avdb Settings Api Settings Avdb Put",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "avdb"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "bitmagnet_db_get",
+      "parameters": [],
+      "path": "/api/settings/bitmagnet-db",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "bitmagnet_db_put",
+      "parameters": [],
+      "path": "/api/settings/bitmagnet-db",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "bitmagnet_db_backups_list",
+      "parameters": [],
+      "path": "/api/settings/bitmagnet-db/backups",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "POST",
+      "operation_id": "bitmagnet_db_backups_export",
+      "parameters": [],
+      "path": "/api/settings/bitmagnet-db/backups/export",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "bitmagnet_db_backups_import",
+      "parameters": [],
+      "path": "/api/settings/bitmagnet-db/backups/import",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "bitmagnet_db_backups_progress",
+      "parameters": [],
+      "path": "/api/settings/bitmagnet-db/backups/progress",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "bitmagnet_db_backups_upload_import",
+      "parameters": [],
+      "path": "/api/settings/bitmagnet-db/backups/upload-import",
+      "request_body_content_type": "multipart/form-data",
+      "request_body_content_types": [
+        "multipart/form-data"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "bitmagnet_db_test",
+      "parameters": [],
+      "path": "/api/settings/bitmagnet-db/test",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "get_cloudsaver_settings_api_settings_cloudsaver_get",
+      "parameters": [],
+      "path": "/api/settings/cloudsaver",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Get Cloudsaver Settings Api Settings Cloudsaver Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "cloudsaver"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "put_cloudsaver_settings_api_settings_cloudsaver_put",
+      "parameters": [],
+      "path": "/api/settings/cloudsaver",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Put Cloudsaver Settings Api Settings Cloudsaver Put",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "cloudsaver"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "get_icon_libraries_api_settings_icon_libraries_get",
+      "parameters": [],
+      "path": "/api/settings/icon-libraries",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:IconLibrariesResponse",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/IconLibrariesResponse"
+      },
+      "response_model_schema": "model:IconLibrariesResponse (props: urls, defaults)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "put_icon_libraries_api_settings_icon_libraries_put",
+      "parameters": [],
+      "path": "/api/settings/icon-libraries",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:IconLibrariesResponse",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/IconLibrariesResponse"
+      },
+      "response_model_schema": "model:IconLibrariesResponse (props: urls, defaults)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "icon_library_asset_api_settings_icon_libraries_asset_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "schema": {
+            "title": "Url",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/settings/icon-libraries/asset",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "icon_library_cover_api_settings_icon_libraries_cover_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "schema": {
+            "title": "Url",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/settings/icon-libraries/cover",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "icon_library_info_api_settings_icon_libraries_info_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "schema": {
+            "title": "Url",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/settings/icon-libraries/info",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Icon Library Info Api Settings Icon Libraries Info Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "preview_icon_library_api_settings_icon_libraries_preview_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "url",
+          "required": true,
+          "schema": {
+            "title": "Url",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/settings/icon-libraries/preview",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Preview Icon Library Api Settings Icon Libraries Preview Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "icon_library_thumb_api_settings_icon_libraries_thumb_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "path",
+          "required": true,
+          "schema": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "ref",
+          "required": false,
+          "schema": {
+            "default": "HEAD",
+            "title": "Ref",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "repo",
+          "required": true,
+          "schema": {
+            "title": "Repo",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/settings/icon-libraries/thumb",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "get_moreplay_settings_api_settings_moreplay_get",
+      "parameters": [],
+      "path": "/api/settings/moreplay",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Get Moreplay Settings Api Settings Moreplay Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moreplay"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "put_moreplay_settings_api_settings_moreplay_put",
+      "parameters": [],
+      "path": "/api/settings/moreplay",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Put Moreplay Settings Api Settings Moreplay Put",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moreplay"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "get_moviepilot_settings_api_settings_moviepilot_get",
+      "parameters": [],
+      "path": "/api/settings/moviepilot",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Get Moviepilot Settings Api Settings Moviepilot Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moviepilot"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "put_moviepilot_settings_api_settings_moviepilot_put",
+      "parameters": [],
+      "path": "/api/settings/moviepilot",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Put Moviepilot Settings Api Settings Moviepilot Put",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "moviepilot"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "get_network_api_settings_network_get",
+      "parameters": [],
+      "path": "/api/settings/network",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "put_network_api_settings_network_put",
+      "parameters": [],
+      "path": "/api/settings/network",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "test_flaresolverr_api_settings_network_flare_test_post",
+      "parameters": [],
+      "path": "/api/settings/network/flare-test",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "test_network_api_settings_network_test_post",
+      "parameters": [],
+      "path": "/api/settings/network/test",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "get_p115_api_settings_p115_get",
+      "parameters": [],
+      "path": "/api/settings/p115",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "put_p115_api_settings_p115_put",
+      "parameters": [],
+      "path": "/api/settings/p115",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "p115_folders_api_settings_p115_folders_post",
+      "parameters": [],
+      "path": "/api/settings/p115/folders",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "post_p115_qrcode_complete_api_settings_p115_qrcode_complete_post",
+      "parameters": [],
+      "path": "/api/settings/p115/qrcode/complete",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "post_p115_qrcode_start_api_settings_p115_qrcode_start_post",
+      "parameters": [],
+      "path": "/api/settings/p115/qrcode/start",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "post_p115_qrcode_status_api_settings_p115_qrcode_status_post",
+      "parameters": [],
+      "path": "/api/settings/p115/qrcode/status",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "get_p115_status_api_settings_p115_status_get",
+      "parameters": [],
+      "path": "/api/settings/p115/status",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "p115_validate_api_settings_p115_validate_post",
+      "parameters": [],
+      "path": "/api/settings/p115/validate",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "get_p2psearch_settings_api_settings_p2psearch_get",
+      "parameters": [],
+      "path": "/api/settings/p2psearch",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Get P2Psearch Settings Api Settings P2Psearch Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "p2psearch"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "put_p2psearch_settings_api_settings_p2psearch_put",
+      "parameters": [],
+      "path": "/api/settings/p2psearch",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Put P2Psearch Settings Api Settings P2Psearch Put",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "p2psearch"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "resource_db_get",
+      "parameters": [],
+      "path": "/api/settings/resource-db",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "resource_db_put",
+      "parameters": [],
+      "path": "/api/settings/resource-db",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "resource_db_backups_list",
+      "parameters": [],
+      "path": "/api/settings/resource-db/backups",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "POST",
+      "operation_id": "resource_db_backups_export",
+      "parameters": [],
+      "path": "/api/settings/resource-db/backups/export",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "resource_db_backups_import",
+      "parameters": [],
+      "path": "/api/settings/resource-db/backups/import",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "resource_db_backups_progress",
+      "parameters": [],
+      "path": "/api/settings/resource-db/backups/progress",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "resource_db_backups_upload_import",
+      "parameters": [],
+      "path": "/api/settings/resource-db/backups/upload-import",
+      "request_body_content_type": "multipart/form-data",
+      "request_body_content_types": [
+        "multipart/form-data"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "resource_db_test",
+      "parameters": [],
+      "path": "/api/settings/resource-db/test",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "get_tmdb_api_settings_tmdb_get",
+      "parameters": [],
+      "path": "/api/settings/tmdb",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "put_tmdb_api_settings_tmdb_put",
+      "parameters": [],
+      "path": "/api/settings/tmdb",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "test_tmdb_api_settings_tmdb_test_post",
+      "parameters": [],
+      "path": "/api/settings/tmdb/test",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "get_web_search_api_settings_web_search_get",
+      "parameters": [],
+      "path": "/api/settings/web-search",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "put_web_search_api_settings_web_search_put",
+      "parameters": [],
+      "path": "/api/settings/web-search",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "envelope",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/Envelope"
+      },
+      "response_model_schema": "model:Envelope (props: data, message, status)",
+      "tags": [
+        "settings"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "brand_logo_api_shortdrama_brand__filename__get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "filename",
+          "required": true,
+          "schema": {
+            "title": "Filename",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/shortdrama/brand/{filename}",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "search_all_api_shortdrama_search_get",
+      "parameters": [
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "q",
+          "required": true,
+          "schema": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Q",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "tier",
+          "required": false,
+          "schema": {
+            "default": "serious",
+            "maxLength": 20,
+            "title": "Tier",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/shortdrama/search",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:DramaPage",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/DramaPage"
+      },
+      "response_model_schema": "model:DramaPage (props: site, siteName, items, hasMore, nextPage)",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "get_shortdrama_settings_api_shortdrama_settings_get",
+      "parameters": [],
+      "path": "/api/shortdrama/settings",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Get Shortdrama Settings Api Shortdrama Settings Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "PUT",
+      "operation_id": "put_shortdrama_settings_api_shortdrama_settings_put",
+      "parameters": [],
+      "path": "/api/shortdrama/settings",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Put Shortdrama Settings Api Shortdrama Settings Put",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "list_sites_api_shortdrama_sites_get",
+      "parameters": [],
+      "path": "/api/shortdrama/sites",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:SiteListResponse",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/SiteListResponse"
+      },
+      "response_model_schema": "model:SiteListResponse (props: items)",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": true,
+      "method": "POST",
+      "operation_id": "test_shortdrama_settings_api_shortdrama_test_post",
+      "parameters": [],
+      "path": "/api/shortdrama/test",
+      "request_body_content_type": "application/json",
+      "request_body_content_types": [
+        "application/json"
+      ],
+      "request_body_required": true,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Test Shortdrama Settings Api Shortdrama Test Post",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "catalog_api_shortdrama__site__catalog_get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "site",
+          "required": true,
+          "schema": {
+            "title": "Site",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        }
+      ],
+      "path": "/api/shortdrama/{site}/catalog",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:DramaPage",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/DramaPage"
+      },
+      "response_model_schema": "model:DramaPage (props: site, siteName, items, hasMore, nextPage)",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "categories_api_shortdrama__site__categories_get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "site",
+          "required": true,
+          "schema": {
+            "title": "Site",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/shortdrama/{site}/categories",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:CatalogDimensions",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/CatalogDimensions"
+      },
+      "response_model_schema": "model:CatalogDimensions (props: dimensions)",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "play_api_shortdrama__site__episodes__episode_id__play_get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "episode_id",
+          "required": true,
+          "schema": {
+            "title": "Episode Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "site",
+          "required": true,
+          "schema": {
+            "title": "Site",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/shortdrama/{site}/episodes/{episode_id}/play",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:PlayInfo",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/PlayInfo"
+      },
+      "response_model_schema": "model:PlayInfo (props: url, headers, kind)",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "stream_api_shortdrama__site__episodes__episode_id__stream_get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "episode_id",
+          "required": true,
+          "schema": {
+            "title": "Episode Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "site",
+          "required": true,
+          "schema": {
+            "title": "Site",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "token",
+          "required": false,
+          "schema": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Token"
+          }
+        }
+      ],
+      "path": "/api/shortdrama/{site}/episodes/{episode_id}/stream",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {},
+      "response_model_schema": "untyped JSON schema {}",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "rank_lists_api_shortdrama__site__lists_get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "site",
+          "required": true,
+          "schema": {
+            "title": "Site",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/shortdrama/{site}/lists",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Rank Lists Api Shortdrama  Site  Lists Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "rank_list_api_shortdrama__site__rank_get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "site",
+          "required": true,
+          "schema": {
+            "title": "Site",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "filter",
+          "required": false,
+          "schema": {
+            "default": "",
+            "maxLength": 60,
+            "title": "Filter",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "group",
+          "required": true,
+          "schema": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Group",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "rank",
+          "required": true,
+          "schema": {
+            "maxLength": 60,
+            "minLength": 1,
+            "title": "Rank",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/shortdrama/{site}/rank",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:DramaPage",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/DramaPage"
+      },
+      "response_model_schema": "model:DramaPage (props: site, siteName, items, hasMore, nextPage)",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "search_site_api_shortdrama__site__search_get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "site",
+          "required": true,
+          "schema": {
+            "title": "Site",
+            "type": "string"
+          }
+        },
+        {
+          "in": "query",
+          "name": "limit",
+          "required": false,
+          "schema": {
+            "default": 0,
+            "maximum": 24,
+            "minimum": 0,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "page",
+          "required": false,
+          "schema": {
+            "default": 1,
+            "minimum": 1,
+            "title": "Page",
+            "type": "integer"
+          }
+        },
+        {
+          "in": "query",
+          "name": "q",
+          "required": true,
+          "schema": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Q",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/shortdrama/{site}/search",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:DramaPage",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/DramaPage"
+      },
+      "response_model_schema": "model:DramaPage (props: site, siteName, items, hasMore, nextPage)",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "series_api_shortdrama__site__series__series_id__get",
+      "parameters": [
+        {
+          "in": "path",
+          "name": "series_id",
+          "required": true,
+          "schema": {
+            "title": "Series Id",
+            "type": "string"
+          }
+        },
+        {
+          "in": "path",
+          "name": "site",
+          "required": true,
+          "schema": {
+            "title": "Site",
+            "type": "string"
+          }
+        }
+      ],
+      "path": "/api/shortdrama/{site}/series/{series_id}",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "model:SeriesDetail",
+      "response_200_schema": {
+        "$ref": "#/components/schemas/SeriesDetail"
+      },
+      "response_model_schema": "model:SeriesDetail (props: site, siteName, id, title, cover, description, season, episodeCount, albumId, complete, episodes, seasons)",
+      "tags": [
+        "shortdrama"
+      ]
+    },
+    {
+      "has_request_body": false,
+      "method": "GET",
+      "operation_id": "health_health_get",
+      "parameters": [],
+      "path": "/health",
+      "request_body_content_type": null,
+      "request_body_content_types": [],
+      "request_body_required": false,
+      "response_200_content_types": [
+        "application/json"
+      ],
+      "response_200_kind": "bare_object",
+      "response_200_schema": {
+        "additionalProperties": true,
+        "title": "Response Health Health Get",
+        "type": "object"
+      },
+      "response_model_schema": "object (additionalProperties: true)",
+      "tags": []
+    }
+  ]
+}

@@ -22,7 +22,7 @@ import { AppMsg } from '@/components/ui/AppMsg';
 import type { ResourceEntry, ResourceItem } from '@/types/resource';
 import { P115SaveButton } from './P115SaveButton';
 
-function KvRow({ label, children }: { label: string; children: ReactNode }) {
+export function KvRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="bm-kv__row">
       <span className="bm-kv__k">{label}</span>
@@ -31,7 +31,7 @@ function KvRow({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-function CopyableCode({
+export function CopyableCode({
   value,
   onCopy,
 }: {
@@ -60,7 +60,7 @@ function CopyableCode({
 type PreviewOrient = 'landscape' | 'portrait';
 
 /** 详情预览：一行 4 槽，竖图 1 / 横图 2，同高；加载全部图 */
-function PreviewGrid({ images, bare = false }: { images: string[]; bare?: boolean }) {
+export function PreviewGrid({ images, bare = false }: { images: string[]; bare?: boolean }) {
   const MIN_PREVIEW_PX = 48;
   const [failed, setFailed] = useState<Record<number, true>>({});
   const [orientations, setOrientations] = useState<
@@ -173,6 +173,7 @@ function ResourceBlock({
   index,
   view,
   source,
+  kindHint,
   onCopy,
   onToast,
 }: {
@@ -180,6 +181,7 @@ function ResourceBlock({
   index: number;
   view: ResourceItem;
   source?: P115SaveSource;
+  kindHint?: string;
   onCopy: (text: string, success?: string) => void;
   onToast: (msg: string) => void;
 }) {
@@ -236,6 +238,7 @@ function ResourceBlock({
                 item={saveItem}
                 urls={links}
                 source={source}
+                kindHint={kindHint}
                 compact
                 onToast={onToast}
               />
@@ -314,10 +317,12 @@ function ResourceBlock({
 export function ResourceDetailBody({
   hash,
   source,
+  kindHint,
 }: {
   hash: string;
   /** 转存目录：影视 → media，片商 → maker，搜索/AI → search */
   source?: P115SaveSource;
+  kindHint?: string;
 }) {
   const [msg, setMsg] = useState('');
   const [visibleLinks, setVisibleLinks] = useState(50);
@@ -443,6 +448,7 @@ export function ResourceDetailBody({
                   index={index}
                   view={view}
                   source={source}
+                  kindHint={kindHint}
                   onCopy={(v, s) => void onCopy(v, s)}
                   onToast={setMsg}
                 />
@@ -466,6 +472,7 @@ export function ResourceDetailBody({
                 <P115SaveButton
                   item={view}
                   source={source}
+                  kindHint={kindHint}
                   compact
                   onToast={setMsg}
                 />

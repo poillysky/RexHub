@@ -20,13 +20,13 @@ export type ScopeDetailKind = 'maker' | 'series' | 'director' | 'actor';
 export type ScopeSearchLink = {
   label: string;
   url: string;
-  password: string;
+  password?: string;
 };
 
 export type ScopeSearchItem = {
   id: string;
   hash: string | null;
-  source: ScopeSearchSource;
+  source: ScopeSearchSource | 'av';
   sourceLabel: string;
   category: 'torrent' | 'pan' | 'movie';
   title: string;

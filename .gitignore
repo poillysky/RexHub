@@ -84,3 +84,6 @@ refs/ios-modular/
 # Figma 拉取产物与本地 token
 design/figma/out/
 design/figma/figma_token
+
+# Rust 本地构建产物
+server/rust/target/

@@ -8,10 +8,12 @@ import { useDramaSearch } from './useDramaScreen';
 export function DramaSearchBody({
   site,
   initialQuery,
+  onQueryChange,
   onOpen,
 }: {
   site: string;
   initialQuery: string;
+  onQueryChange?: (q: string) => void;
   onOpen: (card: DramaCard) => void;
 }) {
   const {
@@ -24,8 +26,10 @@ export function DramaSearchBody({
     hasMore,
     error,
     submit,
+    clear,
+    retry,
     loadMore,
-  } = useDramaSearch(site, initialQuery);
+  } = useDramaSearch(site, initialQuery, onQueryChange);
 
   return (
     <div className="drama-catalog">
@@ -40,6 +44,15 @@ export function DramaSearchBody({
           enterKeyHint="search"
           aria-label="搜索短剧"
         />
+        {input ? (
+          <button
+            type="button"
+            className="drama-search__clear"
+            onClick={clear}
+          >
+            清空
+          </button>
+        ) : null}
         <button
           type="submit"
           className="drama-search__submit"
@@ -59,7 +72,12 @@ export function DramaSearchBody({
         </div>
       ) : null}
       {!loading && error && items.length === 0 ? (
-        <p className="drama-empty allow-select">{error}</p>
+        <>
+          <p className="drama-empty allow-select">{error}</p>
+          <button type="button" className="drama-more" onClick={retry}>
+            重试
+          </button>
+        </>
       ) : null}
       {!loading && query && !error && items.length === 0 ? (
         <p className="drama-empty">没有找到相关短剧</p>

@@ -1,0 +1,51 @@
+[package]
+name = "rexhub-pan"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+qrcode.workspace = true
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+rexhub-core.workspace = true
+rexhub-text.workspace = true
+rexhub-drive115.workspace = true
+axum.workspace = true
+sqlx.workspace = true
+reqwest.workspace = true
+serde_urlencoded.workspace = true
+sha2.workspace = true
+sha1.workspace = true
+md-5.workspace = true
+hmac.workspace = true
+hex.workspace = true
+base64.workspace = true
+crc32fast.workspace = true
+rand.workspace = true
+url.workspace = true
+percent-encoding.workspace = true
+dashmap.workspace = true
+lru.workspace = true
+futures.workspace = true
+tokio-util.workspace = true
+regex.workspace = true
+zip.workspace = true
+sevenz-rust2.workspace = true
+tempfile.workspace = true
+fs2.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+tower.workspace = true
+reqwest.workspace = true

@@ -10,7 +10,6 @@ import {
   HardDrive,
   MessagesSquare,
   Search,
-  Sparkles,
   Palette,
   UserRound,
   Wifi,
@@ -23,7 +22,6 @@ import { UserManagePanel } from './UserManagePanel';
 import { BitmagnetDbPanel } from './BitmagnetDbPanel';
 import { P115Panel } from './P115Panel';
 import { ResourceDbPanel } from './ResourceDbPanel';
-import { AiModelsPanel } from './AiModelsPanel';
 import { NetworkPanel } from './NetworkPanel';
 import { CloudSaverPanel } from './CloudSaverPanel';
 import { P2PSearchPanel } from './P2PSearchPanel';
@@ -46,8 +44,7 @@ type Panel =
   | 'moviepilot'
   | 'moreplay'
   | 'shortdrama'
-  | 'network'
-  | 'ai';
+  | 'network';
 type Accent = 'blue' | 'orange' | 'teal' | 'indigo' | 'green' | 'pink';
 
 type Entry = {
@@ -97,7 +94,7 @@ const SECTIONS: Section[] = [
       {
         id: 'p115',
         title: '115 网盘',
-        desc: '登录状态 · 转存目录',
+        desc: '登录状态、转存目录',
         Icon: Cloud,
         accent: 'orange',
         logo: '/brand/115.png',
@@ -129,7 +126,7 @@ const SECTIONS: Section[] = [
       {
         id: 'forum',
         title: '色花堂',
-        desc: '连接信息 · 数据备份',
+        desc: '连接信息与数据备份',
         tags: ['片商'],
         Icon: MessagesSquare,
         accent: 'blue',
@@ -147,7 +144,7 @@ const SECTIONS: Section[] = [
       {
         id: 'avdb',
         title: 'AVDB',
-        desc: 'API 令牌 · 资源接口',
+        desc: 'API 令牌、资源接口',
         tags: ['片商'],
         Icon: Database,
         accent: 'pink',
@@ -156,7 +153,7 @@ const SECTIONS: Section[] = [
       {
         id: 'moviepilot',
         title: 'MoviePilot',
-        desc: 'API 令牌 · 媒体订阅',
+        desc: 'API 令牌、媒体订阅',
         tags: ['影视'],
         Icon: Film,
         accent: 'blue',
@@ -165,7 +162,7 @@ const SECTIONS: Section[] = [
       {
         id: 'moreplay',
         title: 'MorePlay',
-        desc: '猫源聚合 · 在线播放',
+        desc: '猫源聚合、在线播放',
         tags: ['影视'],
         Icon: Clapperboard,
         accent: 'blue',
@@ -174,7 +171,7 @@ const SECTIONS: Section[] = [
       {
         id: 'shortdrama',
         title: '短剧服务',
-        desc: '聚合短剧 · 常规 / 私密片源',
+        desc: '聚合短剧（常规 / 私密）',
         tags: ['影视'],
         Icon: Clapperboard,
         accent: 'blue',
@@ -189,39 +186,24 @@ const SECTIONS: Section[] = [
       {
         id: 'network',
         title: '网络代理',
-        desc: '出站 HTTP 代理 · FlareSolverr',
+        desc: '出站 HTTP 代理与 FlareSolverr',
         Icon: Wifi,
         accent: 'teal',
         logo: '/brand/network.svg',
       },
     ],
   },
-  {
-    id: 'ai',
-    label: 'AI 模型管理',
-    items: [
-      {
-        id: 'ai',
-        title: 'AI 模型',
-        desc: '聊天模型与 Agent',
-        Icon: Sparkles,
-        accent: 'green',
-        logo: '/brand/ai.svg',
-      },
-    ],
-  },
 ];
 
 export function SettingsScreen() {
-  const { logout, isAdmin } = useAuth();
+  const { logout } = useAuth();
   const tabCtx = useTabNavigation();
   const tabReselect = tabCtx?.tabReselect ?? 0;
   const reselectTab = tabCtx?.reselectTab ?? null;
   const lastReselectRef = useRef(tabReselect);
   const [panel, setPanel] = useState<Panel>('hub');
   const hubCover = useStackCover(panel !== 'hub', 'settings-hub', 'settings-hub');
-  // AI 设置接口仅管理员可用，普通用户不展示入口，避免点进去全是 403
-  const sections = isAdmin ? SECTIONS : SECTIONS.filter((s) => s.id !== 'ai');
+  const sections = SECTIONS;
 
   // 再次点「更多」：回到 Hub（iOS 习惯）；切走不强制清栈
   useEffect(() => {
@@ -331,9 +313,6 @@ export function SettingsScreen() {
       ) : null}
       {panel === 'shortdrama' ? (
         <ShortDramaPanel onBack={() => setPanel('hub')} />
-      ) : null}
-      {panel === 'ai' && isAdmin ? (
-        <AiModelsPanel onBack={() => setPanel('hub')} />
       ) : null}
       {panel === 'appearance' ? (
         <AppearancePanel onBack={() => setPanel('hub')} />

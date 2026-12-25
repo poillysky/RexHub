@@ -1,0 +1,21 @@
+[package]
+name = "rexhub-auth"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+rexhub-core.workspace = true
+axum.workspace = true
+sqlx.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+tower.workspace = true
+reqwest.workspace = true

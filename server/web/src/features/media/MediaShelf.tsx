@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react';
 import type { MediaCategoryId, MediaItem, MpListParams } from '@/lib/api';
 import { useTabPaneVisible } from '@/shell';
 import { MediaPosterCard } from './MediaPosterCard';
+import { mediaItemKey } from './mediaUi';
 import { useMpList } from './useMediaQueries';
 
 function shelfErrorLabel(raw: string): string {
@@ -77,7 +78,7 @@ export function MediaShelf({
         <div className="media-shelf__rail">
           {items.map((it) => (
             <MediaPosterCard
-              key={`${it.source}-${it.id}`}
+              key={mediaItemKey(it)}
               item={it}
               category={category}
               size="sm"

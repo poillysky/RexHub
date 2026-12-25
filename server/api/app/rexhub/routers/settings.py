@@ -414,9 +414,12 @@ async def _thumb_bytes(owner: str, name: str, path: str, ref: str) -> tuple[byte
     cached = _cached_media(key)
     if cached:
         return cached
-    sources = (
-        f"{JSDELIVR_CDN}/{owner}/{name}@{encoded_ref}/{encoded}",
-        f"{GITHUB_RAW}/{owner}/{name}/{encoded_ref}/{encoded}",
+    sources = tuple(
+        network_store.rewrite_github(u)
+        for u in (
+            f"{JSDELIVR_CDN}/{owner}/{name}@{encoded_ref}/{encoded}",
+            f"{GITHUB_RAW}/{owner}/{name}/{encoded_ref}/{encoded}",
+        )
     )
     last_error = "图片获取失败"
     try:
@@ -446,7 +449,7 @@ async def _asset_bytes(url: str) -> tuple[bytes, str]:
     cached = _cached_media(key)
     if cached:
         return cached
-    current = url.strip()
+    current = network_store.rewrite_github(url.strip())
     try:
         # 关闭自动跳转并逐跳校验目标，避免被允许域名的 302 带到内网地址
         async with _outbound_client(follow_redirects=False) as client:

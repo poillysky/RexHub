@@ -1,0 +1,4846 @@
+{
+  "meta": {
+    "ast_decorated_route_functions_found": 170,
+    "ast_files_scanned": 147,
+    "ast_files_with_route_decorators": 22,
+    "auth_enum": [
+      "public",
+      "session",
+      "admin"
+    ],
+    "counts_by_auth": {
+      "admin": 69,
+      "public": 6,
+      "session": 103,
+      "unknown_check_manually": 0
+    },
+    "method": "以 OpenAPI 178 个 operation 为准，关联 FastAPI live route endpoint（含 include_context.prefix）与 AST 函数源码扫描（Depends(...) 参数/注解与函数体调用），并合并 router 级 dependencies；初稿 unknown 已逐个阅读源码后归入 public/session/admin。",
+    "total_routes": 178,
+    "unknown_routes_remaining": 0
+  },
+  "routes": [
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/admin/services",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/admin.py",
+        "line": 84,
+        "module": "app.rexhub.routers.admin",
+        "qualname": "list_services"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/admin/services",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/admin.py",
+        "line": 98,
+        "module": "app.rexhub.routers.admin",
+        "qualname": "save_service"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/admin/services/probe",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/admin.py",
+        "line": 103,
+        "module": "app.rexhub.routers.admin",
+        "qualname": "probe_service"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "DELETE",
+      "notes": [],
+      "path": "/api/admin/services/{service_id}",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/admin.py",
+        "line": 110,
+        "module": "app.rexhub.routers.admin",
+        "qualname": "delete_service"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/auth/api-tokens",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 354,
+        "module": "app.auth.routes",
+        "qualname": "list_api_tokens"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/auth/api-tokens",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 362,
+        "module": "app.auth.routes",
+        "qualname": "create_api_token"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "DELETE",
+      "notes": [],
+      "path": "/api/auth/api-tokens/{token_id}",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 377,
+        "module": "app.auth.routes",
+        "qualname": "delete_api_token"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "public",
+      "basis": "登录接口本身公开：IP 滑动窗口限流 + 用户名密码校验，成功后下发 session Cookie 与 Bearer token。",
+      "classification_source": "manual_review",
+      "initial_ast_auth": "unknown_check_manually",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/auth/login",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 215,
+        "module": "app.auth.routes",
+        "qualname": "login"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "public",
+      "basis": "登出无强制登录依赖：revoke_session(session_token(request)) 对空 token 幂等，随后清 Cookie，匿名调用返回 ok。",
+      "classification_source": "manual_review",
+      "initial_ast_auth": "unknown_check_manually",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/auth/logout",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 232,
+        "module": "app.auth.routes",
+        "qualname": "logout"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/auth/me",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 239,
+        "module": "app.auth.routes",
+        "qualname": "me"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/auth/password",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 244,
+        "module": "app.auth.routes",
+        "qualname": "change_password"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "public",
+      "basis": "注册/首管创建接口公开：仅在库里尚无账号时创建首个管理员（首管之后是否允许由 routes.py 内部 user_count 判断），不做登录校验。",
+      "classification_source": "manual_review",
+      "initial_ast_auth": "unknown_check_manually",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/auth/register",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 188,
+        "module": "app.auth.routes",
+        "qualname": "register"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "public",
+      "basis": "公开状态接口：仅返回 has_users，无鉴权依赖，用于首登页判断是否已有账号。",
+      "classification_source": "manual_review",
+      "initial_ast_auth": "unknown_check_manually",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/auth/status",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 179,
+        "module": "app.auth.routes",
+        "qualname": "auth_status"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/auth/users",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 262,
+        "module": "app.auth.routes",
+        "qualname": "list_users"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/auth/users",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 267,
+        "module": "app.auth.routes",
+        "qualname": "admin_create_user"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "DELETE",
+      "notes": [],
+      "path": "/api/auth/users/{user_id}",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 324,
+        "module": "app.auth.routes",
+        "qualname": "admin_delete_user"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/auth/users/{user_id}/password",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 336,
+        "module": "app.auth.routes",
+        "qualname": "admin_reset_password"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/auth/users/{user_id}/role",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 290,
+        "module": "app.auth.routes",
+        "qualname": "admin_set_user_role"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/auth/users/{user_id}/sessions/revoke",
+      "rust_crate": "rexhub-auth",
+      "source": {
+        "file": "server/api/app/auth/routes.py",
+        "line": 308,
+        "module": "app.auth.routes",
+        "qualname": "admin_revoke_sessions"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_session"
+      ],
+      "ast_depends_auth": [
+        "require_session"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/avdb/health",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/avdb_routes.py",
+        "line": 36,
+        "module": "app.search.avdb_routes",
+        "qualname": "avdb_health"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/avdb/test",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/avdb_routes.py",
+        "line": 46,
+        "module": "app.search.avdb_routes",
+        "qualname": "test_avdb_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/browse",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/resource_routes.py",
+        "line": 144,
+        "module": "app.search.resource_routes",
+        "qualname": "browse"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_session"
+      ],
+      "ast_depends_auth": [
+        "require_session"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/cloudsaver/health",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/cloudsaver_routes.py",
+        "line": 38,
+        "module": "app.search.cloudsaver_routes",
+        "qualname": "cloudsaver_health"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_session"
+      ],
+      "ast_depends_auth": [
+        "require_session"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/cloudsaver/search",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/cloudsaver_routes.py",
+        "line": 61,
+        "module": "app.search.cloudsaver_routes",
+        "qualname": "cloudsaver_search"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/cloudsaver/test",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/cloudsaver_routes.py",
+        "line": 43,
+        "module": "app.search.cloudsaver_routes",
+        "qualname": "cloudsaver_test"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/magnet/detail",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/magnet_routes.py",
+        "line": 53,
+        "module": "app.search.magnet_routes",
+        "qualname": "magnet_detail"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/magnet/meta",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/magnet_routes.py",
+        "line": 179,
+        "module": "app.search.magnet_routes",
+        "qualname": "magnet_meta"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/magnet/preview",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/magnet_routes.py",
+        "line": 121,
+        "module": "app.search.magnet_routes",
+        "qualname": "magnet_preview"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/magnet/resolve",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/magnet_routes.py",
+        "line": 69,
+        "module": "app.search.magnet_routes",
+        "qualname": "magnet_resolve"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/magnet/search",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/magnet_routes.py",
+        "line": 26,
+        "module": "app.search.magnet_routes",
+        "qualname": "magnet_search"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/account",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 302,
+        "module": "app.makers.router",
+        "qualname": "makers_account"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/actor-detail",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 264,
+        "module": "app.makers.router",
+        "qualname": "makers_actor_detail"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/actor-recommend",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 272,
+        "module": "app.makers.router",
+        "qualname": "makers_actor_recommend"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/actors",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 107,
+        "module": "app.makers.router",
+        "qualname": "makers_actors"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/browse",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 125,
+        "module": "app.makers.router",
+        "qualname": "makers_browse"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/entity",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 255,
+        "module": "app.makers.router",
+        "qualname": "makers_entity"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/hot-reviews",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 89,
+        "module": "app.makers.router",
+        "qualname": "makers_hot_reviews"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/image",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 175,
+        "module": "app.makers.router",
+        "qualname": "makers_image"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/latest",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 50,
+        "module": "app.makers.router",
+        "qualname": "makers_latest"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/list-detail",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 288,
+        "module": "app.makers.router",
+        "qualname": "makers_list_detail"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/lists/related",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 278,
+        "module": "app.makers.router",
+        "qualname": "makers_related_lists"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/movie-search",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 198,
+        "module": "app.makers.router",
+        "qualname": "makers_movie_search"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/movie/{movie_id}",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 239,
+        "module": "app.makers.router",
+        "qualname": "makers_movie"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/movie/{movie_id}/play-sources",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 245,
+        "module": "app.makers.router",
+        "qualname": "makers_movie_play_sources"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/movies",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 214,
+        "module": "app.makers.router",
+        "qualname": "makers_movies"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/playback",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 37,
+        "module": "app.makers.router",
+        "qualname": "makers_playback"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/rank",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 28,
+        "module": "app.makers.router",
+        "qualname": "makers_rank"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/recent-viewed",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 296,
+        "module": "app.makers.router",
+        "qualname": "makers_recent_viewed"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/recommend",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 83,
+        "module": "app.makers.router",
+        "qualname": "makers_recommend"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/reviews",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 97,
+        "module": "app.makers.router",
+        "qualname": "makers_reviews"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/search",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 189,
+        "module": "app.makers.router",
+        "qualname": "makers_search"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/tags",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 117,
+        "module": "app.makers.router",
+        "qualname": "makers_tags"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/top",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 62,
+        "module": "app.makers.router",
+        "qualname": "makers_top"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/torrents",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 228,
+        "module": "app.makers.router",
+        "qualname": "makers_torrents"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_user)])，25 个 makers 端点全部仅登录可读。"
+      ],
+      "path": "/api/makers/years",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/makers/router.py",
+        "line": 77,
+        "module": "app.makers.router",
+        "qualname": "makers_years"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "仅登录可读（Depends(require_user)）；注意它与外层 MCP Bearer 中间件保护的 /api/mcp Streamable HTTP 是不同入口。"
+      ],
+      "path": "/api/mcp/guide",
+      "rust_crate": "rexhub-mcp",
+      "source": {
+        "file": "server/api/app/mcp_api/guide_routes.py",
+        "line": 34,
+        "module": "app.mcp_api.guide_routes",
+        "qualname": "mcp_guide"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 170,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/media/cover-proxy",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/media.py",
+        "line": 163,
+        "module": "app.rexhub.routers.media",
+        "qualname": "media_cover_proxy"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 739,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/media/moreplay-proxy",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moreplay_routes.py",
+        "line": 733,
+        "module": "app.core.moreplay_routes",
+        "qualname": "moreplay_proxy"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 659,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/media/moreplay/streams",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moreplay_routes.py",
+        "line": 649,
+        "module": "app.core.moreplay_routes",
+        "qualname": "moreplay_streams"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 708,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/media/moreplay/streams/live",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moreplay_routes.py",
+        "line": 698,
+        "module": "app.core.moreplay_routes",
+        "qualname": "moreplay_streams_live"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 208,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/media/stream-proxy",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/media.py",
+        "line": 202,
+        "module": "app.rexhub.routers.media",
+        "qualname": "media_stream_proxy"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 638,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/moreplay/sites",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moreplay_routes.py",
+        "line": 636,
+        "module": "app.core.moreplay_routes",
+        "qualname": "moreplay_sites"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 622,
+          "name": "require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/moreplay/test",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moreplay_routes.py",
+        "line": 619,
+        "module": "app.core.moreplay_routes",
+        "qualname": "test_moreplay_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_session)]) 已要求登录；额外管理员要求见 auth 列。"
+      ],
+      "path": "/api/moviepilot/detail",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moviepilot_routes.py",
+        "line": 171,
+        "module": "app.core.moviepilot_routes",
+        "qualname": "moviepilot_detail"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_session"
+      ],
+      "ast_depends_auth": [
+        "require_session"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "POST",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_session)]) 已要求登录；额外管理员要求见 auth 列。"
+      ],
+      "path": "/api/moviepilot/download",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moviepilot_routes.py",
+        "line": 927,
+        "module": "app.core.moviepilot_routes",
+        "qualname": "moviepilot_download"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_session)]) 已要求登录；额外管理员要求见 auth 列。"
+      ],
+      "path": "/api/moviepilot/download/status",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moviepilot_routes.py",
+        "line": 966,
+        "module": "app.core.moviepilot_routes",
+        "qualname": "moviepilot_download_status"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_session)]) 已要求登录；额外管理员要求见 auth 列。"
+      ],
+      "path": "/api/moviepilot/list",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moviepilot_routes.py",
+        "line": 138,
+        "module": "app.core.moviepilot_routes",
+        "qualname": "moviepilot_list"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_session)]) 已要求登录；额外管理员要求见 auth 列。"
+      ],
+      "path": "/api/moviepilot/media-search",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moviepilot_routes.py",
+        "line": 592,
+        "module": "app.core.moviepilot_routes",
+        "qualname": "moviepilot_media_search"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_session)]) 已要求登录；额外管理员要求见 auth 列。"
+      ],
+      "path": "/api/moviepilot/person",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moviepilot_routes.py",
+        "line": 463,
+        "module": "app.core.moviepilot_routes",
+        "qualname": "moviepilot_person"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_session)]) 已要求登录；额外管理员要求见 auth 列。"
+      ],
+      "path": "/api/moviepilot/person/credits",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moviepilot_routes.py",
+        "line": 504,
+        "module": "app.core.moviepilot_routes",
+        "qualname": "moviepilot_person_credits"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_session)]) 已要求登录；额外管理员要求见 auth 列。"
+      ],
+      "path": "/api/moviepilot/related",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moviepilot_routes.py",
+        "line": 204,
+        "module": "app.core.moviepilot_routes",
+        "qualname": "moviepilot_related"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_session)]) 已要求登录；额外管理员要求见 auth 列。"
+      ],
+      "path": "/api/moviepilot/search",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moviepilot_routes.py",
+        "line": 676,
+        "module": "app.core.moviepilot_routes",
+        "qualname": "moviepilot_search"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin",
+        "require_session"
+      ],
+      "method": "POST",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_session)]) 已要求登录；额外管理员要求见 auth 列。"
+      ],
+      "path": "/api/moviepilot/test",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moviepilot_routes.py",
+        "line": 77,
+        "module": "app.core.moviepilot_routes",
+        "qualname": "test_moviepilot_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/p2psearch/search",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/p2psearch_routes.py",
+        "line": 87,
+        "module": "app.search.p2psearch_routes",
+        "qualname": "p2psearch_search"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/p2psearch/test",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/p2psearch_routes.py",
+        "line": 71,
+        "module": "app.search.p2psearch_routes",
+        "qualname": "p2psearch_test"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 245,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/pan/account",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 242,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "account"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 262,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/pan/cloud",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 254,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "cloud"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 277,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/cloud",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 271,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "cloud_add"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 323,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/cloud/clear",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 317,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "cloud_clear"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 341,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/cloud/delete",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 336,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "cloud_delete"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 308,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/cloud/retry",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 303,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "cloud_retry"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 606,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/copy",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 600,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "copy"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 545,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/delete",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 539,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "delete"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 679,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/pan/extract/config",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 676,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "extract_config"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 685,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/pan/extract/config",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 683,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "extract_config_save"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 697,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/pan/extract/preview",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 694,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "extract_preview"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 713,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/extract/start",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 710,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "extract_start"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 706,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/pan/extract/status",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 704,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "extract_status"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 722,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/extract/stop",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 720,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "extract_stop"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 530,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/folder",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 524,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "folder_create"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 515,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/pan/list",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 507,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "list_dir"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 591,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/move",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 585,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "move"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 356,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/offline",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 350,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "post_p115_offline"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 665,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/pan/play",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 659,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "play"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 729,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [
+        "仅登录可读（require_session）；按当前用户 id 读取进度，include_legacy 仅对 is_admin 为 True。"
+      ],
+      "path": "/api/pan/progress",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 726,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "progress_list"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 746,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/pan/progress",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 740,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "progress_save"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 560,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/rename",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 554,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "rename"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 575,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/rename-batch",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 569,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "rename_batch"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 292,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/save",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 286,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "save_to_drive"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 452,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/share",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 446,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "post_p115_share"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 767,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/pan/thumb",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 761,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "thumb"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 622,
+          "name": "_require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "_require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 _require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/pan/upload",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/rexhub/routers/pan.py",
+        "line": 615,
+        "module": "app.rexhub.routers.pan",
+        "qualname": "upload"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "仅登录可读（require_user）；bust/refresh=1 清缓存或增量刷新仅对 is_admin 用户生效，普通用户该参数被静默忽略。"
+      ],
+      "path": "/api/prefix",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/resource_routes.py",
+        "line": 107,
+        "module": "app.search.resource_routes",
+        "qualname": "prefix_resources"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "仅登录可读（require_user）；bust/refresh=1 清缓存或增量刷新仅对 is_admin 用户生效，普通用户该参数被静默忽略。"
+      ],
+      "path": "/api/prefix-covers",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/resource_routes.py",
+        "line": 23,
+        "module": "app.search.resource_routes",
+        "qualname": "prefix_covers"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "仅登录可读（require_user）；bust/refresh=1 清缓存或增量刷新仅对 is_admin 用户生效，普通用户该参数被静默忽略。"
+      ],
+      "path": "/api/prefix-range",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/resource_routes.py",
+        "line": 53,
+        "module": "app.search.resource_routes",
+        "qualname": "prefix_range"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/prefix-range",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/resource_routes.py",
+        "line": 88,
+        "module": "app.search.resource_routes",
+        "qualname": "put_prefix_range"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/resources/search",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/resource_routes.py",
+        "line": 180,
+        "module": "app.search.resource_routes",
+        "qualname": "search"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/resources/{hash}",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/resource_routes.py",
+        "line": 248,
+        "module": "app.search.resource_routes",
+        "qualname": "resource_detail"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 162,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/search",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/rexhub/routers/search.py",
+        "line": 153,
+        "module": "app.rexhub.routers.search",
+        "qualname": "search_resources"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/search/scope",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/scope_routes.py",
+        "line": 893,
+        "module": "app.search.scope_routes",
+        "qualname": "search_scope"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 137,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/search/services",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/rexhub/routers/search.py",
+        "line": 131,
+        "module": "app.rexhub.routers.search",
+        "qualname": "search_services"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 53,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/services",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/services.py",
+        "line": 49,
+        "module": "app.rexhub.routers.services",
+        "qualname": "list_services"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 95,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/services/{service_id}/media",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/services.py",
+        "line": 88,
+        "module": "app.rexhub.routers.services",
+        "qualname": "service_media"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_session"
+      ],
+      "ast_depends_auth": [
+        "require_session"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/avdb",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/avdb_routes.py",
+        "line": 41,
+        "module": "app.search.avdb_routes",
+        "qualname": "get_avdb_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/settings/avdb",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/avdb_routes.py",
+        "line": 68,
+        "module": "app.search.avdb_routes",
+        "qualname": "put_avdb_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "仅登录可读（require_user）；普通用户 GET 时 dsn 被置为空串 \"\" 而非明文/部分掩码，admin 才返回完整 DSN；PUT 仅管理员。"
+      ],
+      "path": "/api/settings/bitmagnet-db",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 115,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.get_db"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "PUT",
+      "notes": [
+        "PUT 需管理员（require_admin）；修改 DSN 后立即 close_pool 重建连接池。"
+      ],
+      "path": "/api/settings/bitmagnet-db",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 129,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.put_db"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "GET",
+      "notes": [
+        "数据库备份/恢复/连通测试全部 require_admin；业务失败部分场景仍返回 HTTP 200 + Envelope(ok:false)。"
+      ],
+      "path": "/api/settings/bitmagnet-db/backups",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 153,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.list_backups"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [
+        "数据库备份/恢复/连通测试全部 require_admin；业务失败部分场景仍返回 HTTP 200 + Envelope(ok:false)。"
+      ],
+      "path": "/api/settings/bitmagnet-db/backups/export",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 166,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.export_backup"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [
+        "数据库备份/恢复/连通测试全部 require_admin；业务失败部分场景仍返回 HTTP 200 + Envelope(ok:false)。"
+      ],
+      "path": "/api/settings/bitmagnet-db/backups/import",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 179,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.import_backup"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "GET",
+      "notes": [
+        "数据库备份/恢复/连通测试全部 require_admin；业务失败部分场景仍返回 HTTP 200 + Envelope(ok:false)。"
+      ],
+      "path": "/api/settings/bitmagnet-db/backups/progress",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 157,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.backup_progress"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [
+        "数据库备份/恢复/连通测试全部 require_admin；业务失败部分场景仍返回 HTTP 200 + Envelope(ok:false)。"
+      ],
+      "path": "/api/settings/bitmagnet-db/backups/upload-import",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 196,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.upload_import_backup"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [
+        "数据库备份/恢复/连通测试全部 require_admin；业务失败部分场景仍返回 HTTP 200 + Envelope(ok:false)。"
+      ],
+      "path": "/api/settings/bitmagnet-db/test",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 146,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.test_db"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_session"
+      ],
+      "ast_depends_auth": [
+        "require_session"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/cloudsaver",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/cloudsaver_routes.py",
+        "line": 81,
+        "module": "app.search.cloudsaver_routes",
+        "qualname": "get_cloudsaver_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/settings/cloudsaver",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/cloudsaver_routes.py",
+        "line": 88,
+        "module": "app.search.cloudsaver_routes",
+        "qualname": "put_cloudsaver_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 64,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/icon-libraries",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/settings.py",
+        "line": 60,
+        "module": "app.rexhub.routers.settings",
+        "qualname": "get_icon_libraries"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 76,
+          "name": "require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/settings/icon-libraries",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/settings.py",
+        "line": 71,
+        "module": "app.rexhub.routers.settings",
+        "qualname": "put_icon_libraries"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 501,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/icon-libraries/asset",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/settings.py",
+        "line": 498,
+        "module": "app.rexhub.routers.settings",
+        "qualname": "icon_library_asset"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 508,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/icon-libraries/cover",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/settings.py",
+        "line": 505,
+        "module": "app.rexhub.routers.settings",
+        "qualname": "icon_library_cover"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 556,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/icon-libraries/info",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/settings.py",
+        "line": 553,
+        "module": "app.rexhub.routers.settings",
+        "qualname": "icon_library_info"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 385,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/icon-libraries/preview",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/settings.py",
+        "line": 382,
+        "module": "app.rexhub.routers.settings",
+        "qualname": "preview_icon_library"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 491,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/icon-libraries/thumb",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/rexhub/routers/settings.py",
+        "line": 483,
+        "module": "app.rexhub.routers.settings",
+        "qualname": "icon_library_thumb"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 588,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/moreplay",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moreplay_routes.py",
+        "line": 586,
+        "module": "app.core.moreplay_routes",
+        "qualname": "get_moreplay_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 595,
+          "name": "require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/settings/moreplay",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moreplay_routes.py",
+        "line": 592,
+        "module": "app.core.moreplay_routes",
+        "qualname": "put_moreplay_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=['require_session'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_session"
+      ],
+      "method": "GET",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_session)]) 已要求登录；额外管理员要求见 auth 列。"
+      ],
+      "path": "/api/settings/moviepilot",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moviepilot_routes.py",
+        "line": 99,
+        "module": "app.core.moviepilot_routes",
+        "qualname": "get_moviepilot_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin",
+        "require_session"
+      ],
+      "method": "PUT",
+      "notes": [
+        "路由级 APIRouter(dependencies=[Depends(require_session)]) 已要求登录；额外管理员要求见 auth 列。"
+      ],
+      "path": "/api/settings/moviepilot",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/core/moviepilot_routes.py",
+        "line": 1005,
+        "module": "app.core.moviepilot_routes",
+        "qualname": "put_moviepilot_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "仅登录可读（require_user）；_network_public 只返回 proxyUrl host:port（_proxy_host_port 剥掉账密）与开关/GitHub 配置状态。"
+      ],
+      "path": "/api/settings/network",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 732,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "get_network"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/settings/network",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 741,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "put_network"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/settings/network/flare-test",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 860,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "test_flaresolverr"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/settings/network/test",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 803,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "test_network"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "仅登录可读（require_user）；_p115_public 默认 include_cookie=False，不返回完整 Cookie 明文，只返回 hasCookie 与 cookieHint；PUT 才 include_cookie 且需 admin。"
+      ],
+      "path": "/api/settings/p115",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 272,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "get_p115"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/settings/p115",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 431,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "put_p115"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/settings/p115/folders",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 510,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "p115_folders"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/settings/p115/qrcode/complete",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 384,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "post_p115_qrcode_complete"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/settings/p115/qrcode/start",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 336,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "post_p115_qrcode_start"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/settings/p115/qrcode/status",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 362,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "post_p115_qrcode_status"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/p115/status",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 282,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "get_p115_status"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/settings/p115/validate",
+      "rust_crate": "rexhub-pan",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 528,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "p115_validate"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/p2psearch",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/p2psearch_routes.py",
+        "line": 36,
+        "module": "app.search.p2psearch_routes",
+        "qualname": "get_p2psearch_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/settings/p2psearch",
+      "rust_crate": "rexhub-search",
+      "source": {
+        "file": "server/api/app/search/p2psearch_routes.py",
+        "line": 43,
+        "module": "app.search.p2psearch_routes",
+        "qualname": "put_p2psearch_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "GET",
+      "notes": [
+        "仅登录可读（require_user）；普通用户 GET 时 dsn 被置为空串 \"\" 而非明文/部分掩码，admin 才返回完整 DSN；PUT 仅管理员。"
+      ],
+      "path": "/api/settings/resource-db",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 115,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.get_db"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "PUT",
+      "notes": [
+        "PUT 需管理员（require_admin）；修改 DSN 后立即 close_pool 重建连接池。"
+      ],
+      "path": "/api/settings/resource-db",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 129,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.put_db"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "GET",
+      "notes": [
+        "数据库备份/恢复/连通测试全部 require_admin；业务失败部分场景仍返回 HTTP 200 + Envelope(ok:false)。"
+      ],
+      "path": "/api/settings/resource-db/backups",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 153,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.list_backups"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [
+        "数据库备份/恢复/连通测试全部 require_admin；业务失败部分场景仍返回 HTTP 200 + Envelope(ok:false)。"
+      ],
+      "path": "/api/settings/resource-db/backups/export",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 166,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.export_backup"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [
+        "数据库备份/恢复/连通测试全部 require_admin；业务失败部分场景仍返回 HTTP 200 + Envelope(ok:false)。"
+      ],
+      "path": "/api/settings/resource-db/backups/import",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 179,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.import_backup"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "GET",
+      "notes": [
+        "数据库备份/恢复/连通测试全部 require_admin；业务失败部分场景仍返回 HTTP 200 + Envelope(ok:false)。"
+      ],
+      "path": "/api/settings/resource-db/backups/progress",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 157,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.backup_progress"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [
+        "数据库备份/恢复/连通测试全部 require_admin；业务失败部分场景仍返回 HTTP 200 + Envelope(ok:false)。"
+      ],
+      "path": "/api/settings/resource-db/backups/upload-import",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 196,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.upload_import_backup"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "POST",
+      "notes": [
+        "数据库备份/恢复/连通测试全部 require_admin；业务失败部分场景仍返回 HTTP 200 + Envelope(ok:false)。"
+      ],
+      "path": "/api/settings/resource-db/test",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/db_settings_routes.py",
+        "line": 146,
+        "module": "app.core.db_settings_routes",
+        "qualname": "build_db_settings_router.<locals>.test_db"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "get_optional_user"
+      ],
+      "ast_depends_auth": [],
+      "auth": "public",
+      "basis": "参数 _user 仅 Depends(get_optional_user) 可选识别用户，不强制登录；_tmdb_public 只返回 configured/apiKeyHint（前后 4 位提示），匿名与登录返回相同公开结构。",
+      "classification_source": "manual_review",
+      "initial_ast_auth": "unknown_check_manually",
+      "live_dependant_dependencies": [
+        "get_optional_user"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/tmdb",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 199,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "get_tmdb"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/settings/tmdb",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 208,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "put_tmdb"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_user"
+      ],
+      "ast_depends_auth": [
+        "require_user"
+      ],
+      "auth": "session",
+      "basis": "仅登录可读：require_user 鉴权（Depends=['require_user'], body=[]）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [
+        "require_user"
+      ],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/settings/tmdb/test",
+      "rust_crate": "rexhub-system",
+      "source": {
+        "file": "server/api/app/core/conn_settings_routes.py",
+        "line": 227,
+        "module": "app.core.conn_settings_routes",
+        "qualname": "test_tmdb"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/settings/web-search",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/search/web_search_routes.py",
+        "line": 40,
+        "module": "app.search.web_search_routes",
+        "qualname": "get_web_search"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [
+        "require_admin"
+      ],
+      "ast_depends_auth": [
+        "require_admin"
+      ],
+      "auth": "admin",
+      "basis": "Depends(require_admin)；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [
+        "require_admin"
+      ],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/settings/web-search",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/search/web_search_routes.py",
+        "line": 46,
+        "module": "app.search.web_search_routes",
+        "qualname": "put_web_search"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 835,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/shortdrama/brand/{filename}",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 829,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "brand_logo"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 857,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/shortdrama/search",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 848,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "search_all"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 760,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/shortdrama/settings",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 758,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "get_shortdrama_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 775,
+          "name": "require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "PUT",
+      "notes": [],
+      "path": "/api/shortdrama/settings",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 771,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "put_shortdrama_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 623,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/shortdrama/sites",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 621,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "list_sites"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 814,
+          "name": "require_admin"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_admin"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "admin",
+      "basis": "函数体调用 require_admin（内部先验会话再校验 is_admin，非管理员 403）；需管理员权限",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "admin",
+      "live_dependant_dependencies": [],
+      "method": "POST",
+      "notes": [],
+      "path": "/api/shortdrama/test",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 810,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "test_shortdrama_settings"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 931,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/shortdrama/{site}/catalog",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 924,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "catalog"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 903,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/shortdrama/{site}/categories",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 900,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "categories"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 1151,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/shortdrama/{site}/episodes/{episode_id}/play",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 1140,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "play"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 1202,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [
+        "常规需登录（函数内 require_session），但查询参数 token 若通过短期 HMAC verify_stream_token 校验则直接以签名 uid 作为播放者、免 Cookie 会话；响应清单内分片地址统一换签名 token。"
+      ],
+      "path": "/api/shortdrama/{site}/episodes/{episode_id}/stream",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 1185,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "stream"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 983,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/shortdrama/{site}/lists",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 980,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "rank_lists"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 1057,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/shortdrama/{site}/rank",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 1047,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "rank_list"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 968,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/shortdrama/{site}/search",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 960,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "search_site"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [
+        {
+          "line": 1094,
+          "name": "require_session"
+        }
+      ],
+      "ast_body_auth_calls": [
+        "require_session"
+      ],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "session",
+      "basis": "仅登录可读：require_session 鉴权（Depends=[], body=['require_session']）",
+      "classification_source": "ast_auto",
+      "initial_ast_auth": "session",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/api/shortdrama/{site}/series/{series_id}",
+      "rust_crate": "rexhub-media",
+      "source": {
+        "file": "server/api/app/rexhub/routers/shortdrama.py",
+        "line": 1088,
+        "module": "app.rexhub.routers.shortdrama",
+        "qualname": "series"
+      }
+    },
+    {
+      "ast_body_auth_call_locations": [],
+      "ast_body_auth_calls": [],
+      "ast_depends_all": [],
+      "ast_depends_auth": [],
+      "auth": "public",
+      "basis": "健康检查无需认证；公开返回 ok/service/rexhub_version/meta_db/phase。",
+      "classification_source": "manual_review",
+      "initial_ast_auth": "unknown_check_manually",
+      "live_dependant_dependencies": [],
+      "method": "GET",
+      "notes": [],
+      "path": "/health",
+      "rust_crate": "rexhub-server",
+      "source": {
+        "file": "server/api/app/main.py",
+        "line": 264,
+        "module": "app.main",
+        "qualname": "health"
+      }
+    }
+  ]
+}

@@ -694,7 +694,7 @@ export function MakersScreen() {
       group: '',
       tagId: '',
       actorId: actor.id,
-      tagName: `演员 · ${actor.name}`,
+      tagName: `演员 ${actor.name}`,
       back,
     });
 
@@ -753,8 +753,13 @@ export function MakersScreen() {
             </button>
             <button
               type="button"
-              className="media-hub__search-btn"
+              className={
+                hubMode === 'recent'
+                  ? 'media-hub__search-btn media-hub__search-btn--active'
+                  : 'media-hub__search-btn'
+              }
               aria-label="最近浏览"
+              aria-pressed={hubMode === 'recent'}
               onClick={() => setHubMode('recent')}
             >
               <Clock size={18} strokeWidth={2.25} aria-hidden />
@@ -824,7 +829,7 @@ export function MakersScreen() {
             PLAYBACK_PERIODS.map((p) => (
               <PlaybackShelf
                 key={p.id}
-                label={`热播·${p.label}`}
+                label={`热播 ${p.label}`}
                 period={p.id}
                 filterBy="all"
                 onOpenAll={() =>
@@ -857,7 +862,7 @@ export function MakersScreen() {
                   key={p.id}
                   category={category}
                   period={p.id}
-                  label={`${p.label}·${catLabel}`}
+                  label={`${p.label} ${catLabel}`}
                   onOpenAll={() =>
                     pushPage({
                       kind: 'list',
@@ -873,7 +878,7 @@ export function MakersScreen() {
           <ListShelf
             category={category}
             kind="latest"
-            label={`最新·${catLabel}`}
+            label={`最新 ${catLabel}`}
             onOpenAll={() =>
               pushPage({ kind: 'list', list: 'latest', category })
             }
@@ -883,7 +888,7 @@ export function MakersScreen() {
             <ListShelf
               category={category}
               kind="top"
-              label={`TOP250·${catLabel}`}
+              label={`TOP250 ${catLabel}`}
               onOpenAll={() =>
                 pushPage({ kind: 'list', list: 'top', category })
               }
@@ -940,16 +945,16 @@ export function MakersScreen() {
       CATEGORIES.find((c) => c.id === stack.category)?.label || '';
     const title =
       stack.list === 'rank'
-        ? `${PERIODS.find((p) => p.id === stack.period)?.label || ''}·${listCatLabel}`
+        ? `${PERIODS.find((p) => p.id === stack.period)?.label || ''} ${listCatLabel}`
         : stack.list === 'latest'
-          ? `最新·${listCatLabel}`
+          ? `最新 ${listCatLabel}`
           : stack.list === 'playback'
-            ? `${stack.filterBy === 'high_score' ? '热门' : '热播'}·${PLAYBACK_PERIODS.find((p) => p.id === stack.period)?.label || '今日'}`
+            ? `${stack.filterBy === 'high_score' ? '热门' : '热播'} ${PLAYBACK_PERIODS.find((p) => p.id === stack.period)?.label || '今日'}`
             : stack.list === 'recommend'
               ? '编辑推荐'
               : stack.year
-                ? `TOP250·${stack.year}`
-                : `TOP250·${listCatLabel}`;
+                ? `TOP250 ${stack.year}`
+                : `TOP250 ${listCatLabel}`;
     push = (
       <AppPush
         key={`maker-list-${stack.list}-${stack.category}-${stack.period || ''}-${stack.sortBy || ''}-${stack.latestFilter || ''}-${stack.filterBy || ''}-${stack.year || ''}`}
@@ -1048,7 +1053,7 @@ export function MakersScreen() {
     push = (
       <AppPush
         key={`maker-tags-${stack.category}`}
-        title={`分类·${catLabel}`}
+        title={`分类 ${catLabel}`}
         scrollKey={`maker-tags-${stack.category}`}
         onBack={() => nav.back()}
       >
@@ -1076,7 +1081,7 @@ export function MakersScreen() {
     push = (
       <AppPush
         key={`maker-actors-${recommend ? 'recommend' : stack.category}`}
-        title={recommend ? '演员·推荐' : `演员·${label}`}
+        title={recommend ? '演员推荐' : `演员 ${label}`}
         scrollKey={`maker-actors-${recommend ? 'recommend' : stack.category}`}
         onBack={() => nav.back()}
       >
@@ -1217,7 +1222,7 @@ export function MakersScreen() {
     push = (
       <AppPush
         key={`maker-movie-reviews-${stack.movieId}`}
-        title={`评论 · ${stack.title}`}
+        title={`${stack.title} 评论`}
         scrollKey={`maker-movie-reviews-${stack.movieId}`}
         scrollMode="top"
         onBack={() => nav.back()}

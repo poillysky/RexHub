@@ -8,6 +8,7 @@ import type { Envelope } from './client';
 
 export type NetworkConfig = {
   proxyUrl?: string;
+  proxyScheme?: string;
   proxyEnabled?: boolean;
   configured?: boolean;
   flareSolverrUrl?: string;

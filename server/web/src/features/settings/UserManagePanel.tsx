@@ -70,14 +70,15 @@ function toolSkillText(t: McpToolGuide): string {
   ].join('\n');
 }
 
-/** 后端 bcrypt 只取前 72 字节，超出部分会被忽略 */
+/** 后端校验：8–128 个字符，且 bcrypt 只取前 72 字节 */
 const PASSWORD_MAX_BYTES = 72;
-const PASSWORD_HINT = '密码为 8–72 字节（中文约 24 个字）';
+const PASSWORD_HINT = '密码 8–128 位，最多 72 字节（中文约 24 个字符）';
 
 function passwordError(pwd: string): string | null {
-  if (pwd.length < 8) return '密码至少 8 位';
+  const chars = Array.from(pwd).length;
+  if (chars < 8 || chars > 128) return '密码须为 8–128 位';
   if (new TextEncoder().encode(pwd).length > PASSWORD_MAX_BYTES) {
-    return '密码过长：最多 72 字节（中文约 24 个字）';
+    return '密码过长：最多 72 字节（中文约 24 个字符）';
   }
   return null;
 }
@@ -130,6 +131,7 @@ export function UserManagePanel({
   const [apiTokens, setApiTokens] = useState<ApiToken[]>([]);
   const [apiLoading, setApiLoading] = useState(false);
   const [apiName, setApiName] = useState('');
+  const [apiScope, setApiScope] = useState<'read' | 'full'>('read');
   const [apiCreated, setApiCreated] = useState<ApiTokenCreated | null>(null);
   const [apiCopied, setApiCopied] = useState(false);
   const [apiMsg, setApiMsg] = useState('');
@@ -201,10 +203,11 @@ export function UserManagePanel({
     setBusy(true);
     setApiMsg('');
     try {
-      const created = await createApiToken(name);
+      const created = await createApiToken(name, apiScope);
       setApiCreated(created);
       setApiCopied(false);
       setApiName('');
+      setApiScope('read');
       await refreshApiTokens();
     } catch (e) {
       setApiMsg(e instanceof Error ? e.message : '生成失败');
@@ -427,7 +430,7 @@ export function UserManagePanel({
                   <span className="settings-nav__main">
                     <span className="settings-nav__title">权限管理</span>
                     <span className="settings-nav__desc">
-                      查看 · 创建 · 角色 · 重置密码 · 下线 · 删除
+                      查看、创建、角色、重置密码、下线、删除
                     </span>
                   </span>
                   <ChevronRight className="settings-nav__chev" size={16} strokeWidth={2.25} />
@@ -490,7 +493,7 @@ export function UserManagePanel({
               </span>
               <span className="settings-nav__main">
                 <span className="settings-nav__title">MCP 服务</span>
-                <span className="settings-nav__desc">接入地址 · 客户端配置</span>
+                <span className="settings-nav__desc">接入地址与客户端配置</span>
               </span>
               <ChevronRight className="settings-nav__chev" size={16} strokeWidth={2.25} />
             </button>
@@ -548,7 +551,7 @@ export function UserManagePanel({
         >
           {apiCreated ? (
             <>
-              <p className="settings-group-label">已生成 · 仅显示一次</p>
+              <p className="settings-group-label">已生成（仅显示一次）</p>
               <section className="app-section api-token-created">
                 <div className="app-section-body">
                   <div className="app-field app-field--stack">
@@ -575,8 +578,7 @@ export function UserManagePanel({
                 </button>
               </div>
               <AppFootnote>
-                请妥善保存，离开本页后无法再次查看完整 Key。其他服务调用时携带请求头
-                Authorization: Bearer {'<API Key>'}
+                仅显示一次，请妥善保存。请求头使用 Authorization: Bearer {'<API Key>'}
               </AppFootnote>
               <div className="app-actions">
                 <button
@@ -603,8 +605,24 @@ export function UserManagePanel({
                       onChange={(e) => setApiName(e.target.value)}
                     />
                   </label>
+                  <label className="app-field">
+                    <span className="app-label">权限</span>
+                    <select
+                      className="allow-select"
+                      value={apiScope}
+                      onChange={(e) =>
+                        setApiScope(e.target.value === 'full' ? 'full' : 'read')
+                      }
+                    >
+                      <option value="read">只读（GET 与 MCP）</option>
+                      <option value="full">完整权限（等同账号）</option>
+                    </select>
+                  </label>
                 </div>
               </section>
+              <AppFootnote>
+                令牌默认 90 天过期；修改密码或管理员重置密码会吊销该用户全部 API 令牌。
+              </AppFootnote>
               <div className="app-actions">
                 <button
                   type="button"
@@ -619,7 +637,7 @@ export function UserManagePanel({
           )}
 
           <p className="settings-group-label">
-            已生成的令牌{apiTokens.length > 0 ? ` · ${apiTokens.length}` : ''}
+            已生成的令牌{apiTokens.length > 0 ? `（${apiTokens.length}）` : ''}
           </p>
           {apiLoading ? (
             <p className="app-loading">加载中…</p>
@@ -642,7 +660,8 @@ export function UserManagePanel({
                     <div className="api-token-row__main">
                       <span className="api-token-row__name">{t.name}</span>
                       <span className="api-token-row__meta">
-                        {t.prefix}… ·{' '}
+                        {t.prefix}… · {t.scope === 'full' ? '完整权限' : '只读'}
+                        {t.expires_at ? ` · 有效期至 ${formatTime(t.expires_at)}` : ''} ·{' '}
                         {t.last_used_at ? `最近使用 ${formatTime(t.last_used_at)}` : '尚未使用'}
                       </span>
                     </div>
@@ -751,7 +770,7 @@ export function UserManagePanel({
             </div>
           ) : (
             <>
-              <p className="settings-group-label">全部工具 · {mcpTools.length} 个（只读）</p>
+              <p className="settings-group-label">全部工具 {mcpTools.length} 个（只读）</p>
               {mcpCategories.map((cat) => (
                 <div key={cat} className="mcp-tool-group">
                   <p className="settings-group-label">{cat}</p>
@@ -781,10 +800,10 @@ export function UserManagePanel({
                                   <span>
                                     {p.required ? '必填' : '可选'}
                                     {p.enum.length
-                                      ? ` · ${p.enum.join(' / ')}`
+                                      ? `（可选值：${p.enum.join(' / ')}）`
                                       : p.default !== undefined && p.default !== null
-                                        ? ` · 默认 ${String(p.default)}`
-                                        : ` · ${p.type}`}
+                                        ? `（默认 ${String(p.default)}）`
+                                        : `（${p.type}）`}
                                   </span>
                                 </li>
                               ))}
@@ -894,7 +913,7 @@ export function UserManagePanel({
           ) : (
             <>
               <p className="settings-group-label">
-                全部账号 · {users.length} 个（管理员 {users.filter((u) => u.is_admin).length}）
+                账号 {users.length} 个（管理员 {users.filter((u) => u.is_admin).length}）
               </p>
               <ul className="settings-group">
                 {users.map((u) => (
@@ -916,8 +935,8 @@ export function UserManagePanel({
                         <span className="settings-nav__title">{u.username}</span>
                         <span className="settings-nav__desc">
                           {u.is_admin ? '管理员' : '普通用户'}
-                          {u.created_at ? ` · ${formatTime(u.created_at)}` : ''}
-                          {u.sessions ? ` · 在线 ${u.sessions}` : ' · 离线'}
+                          {u.created_at ? `（${formatTime(u.created_at)}）` : ''}
+                          {u.sessions ? `，在线 ${u.sessions}` : '，离线'}
                         </span>
                       </span>
                       <ChevronRight className="settings-nav__chev" size={16} strokeWidth={2.25} />

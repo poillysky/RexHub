@@ -1,0 +1,921 @@
+{
+  "data": {
+    "tools": [
+      {
+        "category": "聚合检索",
+        "description": "【首选】RexHub 多源聚合搜索。scope='movie' 搜影视（Bitmagnet+CloudSaver+P2P Search），scope='maker' 搜番号/片商/女优相关资源（AVDB+Bitmagnet+色花堂+P2P Search）。返回 items（含 title/sizeLabel/source/magnet/ed2k/links/hash/detailKind/detailId）、sourceErrors、hasMore。keyword 为必填关键词；page 从 1 开始；page_size 1-20。",
+        "example": "search_scope(keyword=\"流浪地球\", scope=\"movie\", page=1, page_size=10)",
+        "name": "search_scope",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "keyword",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "default": "movie",
+            "enum": [
+              "movie",
+              "maker"
+            ],
+            "name": "scope",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": 1,
+            "enum": [],
+            "name": "page",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": 10,
+            "enum": [],
+            "name": "page_size",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "relevance",
+            "enum": [
+              "relevance",
+              "date",
+              "size"
+            ],
+            "name": "sort_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "all",
+            "enum": [
+              "all",
+              "gt-1day",
+              "gt-7day",
+              "gt-31day",
+              "gt-365day"
+            ],
+            "name": "filter_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "all",
+            "enum": [
+              "all",
+              "lt100mb",
+              "gt100mb-lt500mb",
+              "gt500mb-lt1gb",
+              "gt1gb-lt5gb",
+              "gt5gb"
+            ],
+            "name": "filter_size",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "all",
+            "enum": [],
+            "name": "source",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 找影视资源优先用本工具，scope='movie'（Bitmagnet+CloudSaver）。\n2. 找番号 / 片商 / 女优资源用 scope='maker'（AVDB+Bitmagnet+色花堂）。\n3. 关键词尽量用片名、番号或人名原文；先 page=1、page_size=10，不够再翻页。\n4. 需要按时间 / 大小 / 来源筛选时传 filter_time / filter_size / source。\n5. 结果 items 里可直接取 magnet / ed2k / links；要看更多细节再用对应 detail 工具。\n6. sourceErrors 非空表示个别来源失败，其余来源结果仍可用。"
+      },
+      {
+        "category": "聚合检索",
+        "description": "直接检索色花堂资源库（关键词至少 2 个字符；返回 resources/total_count/has_more）。支持 sort_type=relevance|date|size，filter_time/filter_size 同 search_scope；region 可选 japan_censored/japan_uncensored/china/western。",
+        "example": "sehuatang_search(keyword=\"关键词\", region=\"japan_censored\")",
+        "name": "sehuatang_search",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "keyword",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "default": 1,
+            "enum": [],
+            "name": "page",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": 10,
+            "enum": [],
+            "name": "page_size",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "relevance",
+            "enum": [
+              "relevance",
+              "date",
+              "size"
+            ],
+            "name": "sort_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "all",
+            "enum": [
+              "all",
+              "gt-1day",
+              "gt-7day",
+              "gt-31day",
+              "gt-365day"
+            ],
+            "name": "filter_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "all",
+            "enum": [
+              "all",
+              "lt100mb",
+              "gt100mb-lt500mb",
+              "gt500mb-lt1gb",
+              "gt1gb-lt5gb",
+              "gt5gb"
+            ],
+            "name": "filter_size",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "region",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 已知关键词、想直接查色花堂资源库时使用，关键词至少 2 个字符。\n2. 可用 sort_type / filter_time / filter_size / region 缩小范围。\n3. 拿到资源的 hash 后，用 sehuatang_detail 查看链接与预览图。"
+      },
+      {
+        "category": "聚合检索",
+        "description": "按色花堂资源 hash 获取详情（标题、大小、链接、预览图等）。",
+        "example": "sehuatang_detail(hash=\"<资源 hash>\")",
+        "name": "sehuatang_detail",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "hash",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 用 sehuatang_search / sehuatang_browse 返回的 hash 查询详情。\n2. 返回标题、大小、链接、预览图等；hash 为空会报错。"
+      },
+      {
+        "category": "聚合检索",
+        "description": "直接检索 Bitmagnet 本地磁力库（返回 items 含 infohash/magnet/文件列表等）。适合电影/剧集种子、蓝光、infohash；page 从 1 开始。",
+        "example": "bitmagnet_search(keyword=\"片名\", sort_type=\"relevance\")",
+        "name": "bitmagnet_search",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "keyword",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "default": 1,
+            "enum": [],
+            "name": "page",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "default",
+            "enum": [
+              "default",
+              "relevance",
+              "date",
+              "size"
+            ],
+            "name": "sort_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "all",
+            "enum": [
+              "all",
+              "gt-1day",
+              "gt-7day",
+              "gt-31day",
+              "gt-365day"
+            ],
+            "name": "filter_time",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "all",
+            "enum": [
+              "all",
+              "lt100mb",
+              "gt100mb-lt500mb",
+              "gt500mb-lt1gb",
+              "gt1gb-lt5gb",
+              "gt5gb"
+            ],
+            "name": "filter_size",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 查电影 / 剧集种子、蓝光、infohash 时使用。\n2. keyword 必填；可按 sort_type / filter_time / filter_size 筛选。\n3. 结果里的 infohash 可用于 bitmagnet_detail 查文件列表。"
+      },
+      {
+        "category": "聚合检索",
+        "description": "按 infohash 获取 Bitmagnet 种子详情（文件列表、大小、磁力链接等）。",
+        "example": "bitmagnet_detail(hash=\"<infohash>\")",
+        "name": "bitmagnet_detail",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "hash",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 用 bitmagnet_search 返回的 infohash 查询种子详情。\n2. 返回文件列表、大小与磁力链接。"
+      },
+      {
+        "category": "聚合检索",
+        "description": "直接检索 CloudSaver 网盘资源搜索（返回网盘分享/磁力链接条目）。",
+        "example": "cloudsaver_search(keyword=\"片名\")",
+        "name": "cloudsaver_search",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "keyword",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 查网盘分享 / 磁力条目时使用，keyword 必填。\n2. 返回的分享链接与提取码直接转述，不要编造。"
+      },
+      {
+        "category": "聚合检索",
+        "description": "浏览色花堂资源库（最新/按板块/按关键词/按链接类型）。仅一层分页，返回 resources。page_size 1-20；link_kind 可选 magnet/ed2k；board_fid/board/board_parent 可选板块过滤。",
+        "example": "sehuatang_browse(page=1, page_size=10, link_kind=\"magnet\")",
+        "name": "sehuatang_browse",
+        "params": [
+          {
+            "default": 1,
+            "enum": [],
+            "name": "page",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": 10,
+            "enum": [],
+            "name": "page_size",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "keyword",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [
+              "",
+              "magnet",
+              "ed2k"
+            ],
+            "name": "link_kind",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "board",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "board_fid",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "board_parent",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 不想指定关键词、想浏览最新或某个板块时使用。\n2. link_kind 可筛选 magnet / ed2k。\n3. board / board_fid / board_parent 用于板块过滤，page_size 最大 20。"
+      },
+      {
+        "category": "影视元数据",
+        "description": "影视元数据搜索（TMDB/豆瓣/Bangumi/AniList，经 RexHub MoviePilot）。返回 cards 与 facts；facts 可能包含头条主演姓名与影人 ID，供 media_person_works 多跳查询。source 默认 tmdb，limit 1-12。",
+        "example": "media_search(query=\"流浪地球\", source=\"tmdb\", limit=6)",
+        "name": "media_search",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "default": "tmdb",
+            "enum": [
+              "tmdb",
+              "douban",
+              "bangumi",
+              "anilist"
+            ],
+            "name": "source",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": 6,
+            "enum": [],
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "skill": "1. 查影视元数据时先用本工具，source 可选 tmdb / douban / bangumi / anilist。\n2. limit 范围 1-12，默认 6。\n3. 返回 facts 里可能有头条主演姓名与影人 ID，可继续用 media_person_works 多跳查询。"
+      },
+      {
+        "category": "影视元数据",
+        "description": "影视详情（简介、评分、类型、片长、主演/影人 ID、IMDb ID）。media_id 形如 tmdb:movie/123，来自 media_search 结果。",
+        "example": "media_detail(media_id=\"tmdb:movie/123\")",
+        "name": "media_detail",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "media_id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 用 media_search 返回的 media_id（形如 tmdb:movie/123）查详情。\n2. 返回简介、评分、类型、片长、主演 / 影人 ID、IMDb ID。"
+      },
+      {
+        "category": "影视元数据",
+        "description": "按影人 ID 列出参演/相关影视作品。person_id 来自 media_search 的 facts.personIds 或 media_detail 的 cast 里的 personId。",
+        "example": "media_person_works(person_id=\"<影人 ID>\", name=\"演员名\", limit=8)",
+        "name": "media_person_works",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "person_id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": 8,
+            "enum": [],
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "skill": "1. 用 media_search 的 facts.personIds 或 media_detail 的 cast[].personId。\n2. name 只用于结果展示，可留空；limit 范围 1-12。"
+      },
+      {
+        "category": "AV 片库",
+        "description": "AV 片库搜索（JavDB/AVDB）：番号、片名、片商、演员、系列、片单、导演。type 默认 code；普通片名用 movie；查演员先 type=actor 拿 id 再调 av_actor_works。返回 facts.results（电影含 movieId/code/title）。",
+        "example": "av_search(query=\"SSIS-001\", type=\"code\", limit=8)",
+        "name": "av_search",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "default": "code",
+            "enum": [
+              "code",
+              "movie",
+              "actor",
+              "maker",
+              "series",
+              "director",
+              "list"
+            ],
+            "name": "type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": 8,
+            "enum": [],
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "skill": "1. 按番号查最常用，type='code'（默认）。\n2. 普通片名用 type='movie'；片商 / 系列 / 导演 / 片单用对应 type。\n3. 查演员先 type='actor' 拿 id，再用 av_actor_works 列出作品。\n4. 电影结果含 movieId / code / title，可用于 av_movie。"
+      },
+      {
+        "category": "AV 片库",
+        "description": "AV 影片详情与种子列表。movie_id 来自 av_search 的 facts.results[].movieId；返回片商/演员/标签/磁力种子等。",
+        "example": "av_movie(movie_id=\"<movieId>\", limit=8)",
+        "name": "av_movie",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "movie_id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "default": 8,
+            "enum": [],
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "skill": "1. 用 av_search 返回的 movieId 查询影片详情。\n2. 返回片商、演员、标签与磁力种子列表，limit 控制种子条数。"
+      },
+      {
+        "category": "AV 片库",
+        "description": "按 AV 演员 id 列出参演影片（支持翻页）。actor_id 来自 av_search(type='actor') 的 facts.results[].id。page 从 1 开始；limit 1-12。",
+        "example": "av_actor_works(actor_id=\"<演员 id>\", name=\"演员名\", limit=10, page=1)",
+        "name": "av_actor_works",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "actor_id",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "name",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": 10,
+            "enum": [],
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": 1,
+            "enum": [],
+            "name": "page",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "skill": "1. 用 av_search(type='actor') 返回的 id 作为 actor_id。\n2. name 只用于结果展示；limit 范围 1-12。\n3. 需要翻页时传 page（从 1 开始）；hasMore 为 true 表示还有下一页。"
+      },
+      {
+        "category": "AV 片库",
+        "description": "AV 结构化浏览（JavDB/AVDB）：按演员/片商/标签/年份/月份/时长/导演/系列/片单筛选，支持翻页。actor_id/maker_id/tag_id/director_id/series_id/list_id 来自 av_search / av_tags / av_entity。category: 0 有码 / 1 无码 / 2 欧美 / 3 FC2 / 4 动漫；标签筛选时 group 传 av_tags 返回的分类 id（main/year/month/duration/subject 等），tag_id 传标签 id；main/year/month/duration 组只支持单选，普通标签组（subject/role/...）可用 tag_ids 逗号分隔多选；sort_by 仅 release；order_by asc/desc；page 从 1 开始；limit 1-20。",
+        "example": "av_browse(category=\"0\", group=\"subject\", tag_id=\"23\", page=1, limit=10)",
+        "name": "av_browse",
+        "params": [
+          {
+            "default": "0",
+            "enum": [],
+            "name": "category",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "actor_id",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "maker_id",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "tag_id",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "tag_ids",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "group",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "year",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "month",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "duration",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "main_filter",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "director_id",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "series_id",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "series_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "list_id",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "publisher_id",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "sort_by",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "order_by",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": 1,
+            "enum": [],
+            "name": "page",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": 10,
+            "enum": [],
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "skill": "1. 按演员 / 片商 / 标签 / 年份 / 月份 / 时长 / 导演 / 系列 / 片单结构化浏览，支持翻页。\n2. 先拿 ID：演员用 av_search(type='actor')，片商用 av_search(type='maker')，标签用 av_tags，导演/系列/片单用 av_search 对应 type。\n3. 类型（题材）筛选：av_tags 返回分类 id 与标签 id → av_browse(group=分类id, tag_id=标签id)。\n   main/year/month/duration 组只支持单选（如 group='main', tag_id='p' 只看可播放）；普通标签组（subject/role/...）可用 tag_ids 逗号分隔多选。\n4. 片商完整片库：av_browse(maker_id=...)，或直接用 av_maker_works(name=...)。\n5. category: 0 有码 / 1 无码 / 2 欧美 / 3 FC2 / 4 动漫；sort_by='release' + order_by='desc' 按发行日期倒序。"
+      },
+      {
+        "category": "AV 片库",
+        "description": "AV 分类/标签清单（JavDB/AVDB）。category: 0 有码 / 1 无码 / 2 欧美 / 3 FC2 / 4 动漫。返回 categories[]（id 为分类/分组 id，name 为名称）与 tags[]（id/name）。按类型筛选时把分类 id 作为 av_browse 的 group，标签 id 作为 tag_id；main/year/month/duration 组单选，普通标签组可传 tag_ids 多选。",
+        "example": "av_tags(category=\"0\")",
+        "name": "av_tags",
+        "params": [
+          {
+            "default": "0",
+            "enum": [],
+            "name": "category",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 先选 category（0 有码 / 1 无码 / 2 欧美 / 3 FC2 / 4 动漫）。\n2. 返回 categories[]（id 为分组 id，name 如 基本/年份/月份/时长/主题/角色/服装/体型/行为/玩法/类别）与 tags[]（id/name）。\n3. 把分类 id 传给 av_browse 的 group，标签 id 传给 tag_id：如 group='main', tag_id='p' 只看可播放；普通标签组可传 tag_ids 多选（如 group='subject', tag_ids='23,51'）。"
+      },
+      {
+        "category": "AV 片库",
+        "description": "某片商的影片列表（完整片库，按发行日期倒序，支持翻页）。name 为片商名（可用 av_search(type='maker') 确认）。page 从 1 开始；limit 1-20。",
+        "example": "av_maker_works(name=\"片商名\", page=1, limit=10)",
+        "name": "av_maker_works",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "name",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "default": 1,
+            "enum": [],
+            "name": "page",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": 10,
+            "enum": [],
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "skill": "1. 按片商名查完整片库（内部解析 maker id 走完整片库，解析不到退回片商名搜索）。\n2. 片商名可用 av_search(type='maker') 确认。\n3. 支持 page 翻页（从 1 开始），limit 范围 1-20。"
+      },
+      {
+        "category": "AV 片库",
+        "description": "AV 排行榜（AVDB rankings）。category: 0 有码 / 1 无码 / 2 欧美 / 3 FC2（4 动漫无独立榜单）；period: daily / weekly / monthly。",
+        "example": "av_rank(category=\"0\", period=\"weekly\")",
+        "name": "av_rank",
+        "params": [
+          {
+            "default": "0",
+            "enum": [],
+            "name": "category",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "daily",
+            "enum": [],
+            "name": "period",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 查排行榜：category 0 有码 / 1 无码 / 2 欧美 / 3 FC2（4 动漫无独立榜单）。\n2. period 可选 daily / weekly / monthly。"
+      },
+      {
+        "category": "AV 片库",
+        "description": "AV 最新影片（AVDB movies/latest）。category: 0 有码 / 1 无码 / 2 欧美 / 3 FC2 / 4 动漫；sort_by: update 更新 / release 发行；filter_by: all / magnets 含磁链 / subtitle 含字幕；page 从 1 开始；limit 1-20。",
+        "example": "av_latest(category=\"0\", page=1, limit=10, filter_by=\"subtitle\")",
+        "name": "av_latest",
+        "params": [
+          {
+            "default": "0",
+            "enum": [],
+            "name": "category",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": 1,
+            "enum": [],
+            "name": "page",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": 10,
+            "enum": [],
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          },
+          {
+            "default": "update",
+            "enum": [],
+            "name": "sort_by",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "all",
+            "enum": [],
+            "name": "filter_by",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 查最新上架影片，支持 category 0-4 与翻页。\n2. sort_by: update 更新 / release 发行；filter_by: all / magnets 含磁链 / subtitle 含字幕。\n3. 需要完整片单详情时用 av_movie(movie_id=...)。"
+      },
+      {
+        "category": "AV 片库",
+        "description": "AV 实体详情：kind=maker 片商 / director 导演 / series 系列，id 来自 av_search 或 av_browse。返回名称、作品数等。",
+        "example": "av_entity(kind=\"maker\", id=\"<片商 id>\")",
+        "name": "av_entity",
+        "params": [
+          {
+            "default": null,
+            "enum": [
+              "maker",
+              "director",
+              "series"
+            ],
+            "name": "kind",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "default": null,
+            "enum": [],
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 查实体详情：kind=maker 片商 / director 导演 / series 系列。\n2. id 来自 av_search 对应 type 或 av_browse 结果；返回名称、作品数等。\n3. 看该实体作品用 av_browse(maker_id/director_id/series_id=...)。"
+      },
+      {
+        "category": "AV 片库",
+        "description": "AV 片单详情（JavDB/AVDB lists/{id}）：片单信息。id 来自 av_search(type='list')；片单内影片用 av_browse(list_id=...) 浏览。",
+        "example": "av_list_detail(id=\"<片单 id>\")",
+        "name": "av_list_detail",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "id",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "skill": "1. 用 av_search(type='list') 返回的 id 查片单信息。\n2. 片单内影片用 av_browse(list_id=...) 浏览。"
+      },
+      {
+        "category": "影视元数据",
+        "description": "影视/动漫按类型发现（MoviePilot discover）。source=tmdb|douban|bangumi|anilist；media_type=movie|tv（tmdb/douban）；genre 类型（tmdb 传类型 id，anilist 传英文类型如 Action）；sort 排序（tmdb 如 popularity.desc，douban U/T/S，bangumi rank，anilist POPULARITY_DESC）；year 年份（douban/bangumi/anilist 支持，tmdb 不支持）；tags 仅 douban：'类型,地区,年份'；vote_average 仅 tmdb：最低评分；page 从 1 开始。结果 mediaId 可直接传给 media_detail。",
+        "example": "media_discover(source=\"tmdb\", media_type=\"movie\", genre=\"878\")",
+        "name": "media_discover",
+        "params": [
+          {
+            "default": "tmdb",
+            "enum": [
+              "tmdb",
+              "douban",
+              "bangumi",
+              "anilist"
+            ],
+            "name": "source",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "movie",
+            "enum": [
+              "movie",
+              "tv"
+            ],
+            "name": "media_type",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "genre",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "year",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "sort",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": "",
+            "enum": [],
+            "name": "tags",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "default": 0,
+            "enum": [],
+            "name": "vote_average",
+            "required": false,
+            "type": "number"
+          },
+          {
+            "default": 1,
+            "enum": [],
+            "name": "page",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "skill": "1. 按类型 / 年份 / 评分发现影视或动漫：source=tmdb / douban / bangumi / anilist。\n2. tmdb：media_type=movie|tv，genre 传 TMDB 类型 id，sort 如 popularity.desc，vote_average 最低评分；不支持 year。\n3. douban：tags 传 '类型,地区,年份'，sort 如 U（最多收藏）；bangumi：year 年份，sort 如 rank；anilist：genre 传英文类型，year 年份。\n4. 结果里的 mediaId（如 tmdb:movie/123）可直接传给 media_detail 查详情。"
+      },
+      {
+        "category": "聚合检索",
+        "description": "色花堂论坛板块清单（分区 → 板块 → 子分类）。返回的 board_fid 可直接传给 sehuatang_browse。",
+        "example": "sehuatang_boards()",
+        "name": "sehuatang_boards",
+        "params": [],
+        "skill": "1. 先查色花堂板块清单（分区 → 板块 → 子分类），返回每个板块的 fid。\n2. 用 sehuatang_browse(board_fid=...) 浏览该板块最新资源；多个子分类可用 board_fid 的 'fid:typeid' 形式。"
+      },
+      {
+        "category": "网络",
+        "description": "公开网络搜索（RexHub 已配置的 SearXNG / Serper / Brave）。查演员资料、片名确认、网上热门；若 RexHub 未启用网络搜索会返回 ok:false。",
+        "example": "web_search(query=\"演员名 资料\", limit=5)",
+        "name": "web_search",
+        "params": [
+          {
+            "default": null,
+            "enum": [],
+            "name": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "default": 5,
+            "enum": [],
+            "name": "limit",
+            "required": false,
+            "type": "integer"
+          }
+        ],
+        "skill": "1. 查演员资料、确认片名、看网上热门时使用。\n2. 需要 RexHub 已启用网络搜索；未启用会返回 ok:false。\n3. 返回 ok:false 时如实转述，不要编造结果。"
+      }
+    ]
+  },
+  "message": "ok",
+  "status": 200
+}

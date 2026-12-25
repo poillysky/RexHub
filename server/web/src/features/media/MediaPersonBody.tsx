@@ -9,6 +9,7 @@ import {
 } from '@/lib/api';
 import { SoftImg } from '@/components/SoftImg';
 import { MediaPosterCard } from './MediaPosterCard';
+import { mediaItemKey } from './mediaUi';
 import { useMpPerson, useMpPersonWorks } from './useMediaQueries';
 
 function yearOf(item: MediaItem): string {
@@ -66,7 +67,7 @@ export function MediaPersonBody({
     const seen = new Set<string>();
     const uniq: MediaItem[] = [];
     for (const row of rows) {
-      const key = `${row.source}-${row.id}`;
+      const key = mediaItemKey(row);
       if (seen.has(key)) continue;
       seen.add(key);
       uniq.push(row);

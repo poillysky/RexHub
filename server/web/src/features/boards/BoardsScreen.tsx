@@ -230,6 +230,8 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
       }),
     enabled: view.kind === 'list',
     initialPageParam: 1,
+    // 同一板块短时间返回/再进入直接复用缓存，避免重复拉取慢查询
+    staleTime: 60 * 1000,
     getNextPageParam: (last, _all, lastPageParam) =>
       last.has_more ? lastPageParam + 1 : undefined,
   });
@@ -423,30 +425,39 @@ export function BoardsScreen({ onClose }: { onClose?: () => void } = {}) {
                 {boardQuery ? '本板无匹配结果' : '暂无资源'}
               </p>
             ) : (
-              <div className="bm-result-list">
-                {items.map((item, index) => (
-                  <ResourceCard
-                    key={`${item.hash}-${item.source_url || ''}-${index}`}
-                    item={item}
-                    keywords={boardQuery ? [boardQuery] : []}
-                    onOpen={(hash) => openDetail(hash)}
-                    saveSource="boards"
-                  />
-                ))}
-                <div className="home-infinite">
-                  <div
-                    ref={sentinelRef}
-                    className="home-infinite__sentinel"
-                    aria-hidden
-                  />
-                  {loadingMore ? (
-                    <p className="app-loading">加载更多…</p>
-                  ) : null}
-                  {!hasMore && items.length > 0 ? (
-                    <p className="home-infinite__end">已全部加载</p>
-                  ) : null}
+              <section className="sht-section">
+                <p className="sht-section__label">
+                  {view.title || '最新'}
+                  <span className="sht-section__count">
+                    {items.length}
+                    {hasMore ? '+' : ''}
+                  </span>
+                </p>
+                <div className="bm-result-list">
+                  {items.map((item, index) => (
+                    <ResourceCard
+                      key={`${item.hash}-${item.source_url || ''}-${index}`}
+                      item={item}
+                      keywords={boardQuery ? [boardQuery] : []}
+                      onOpen={(hash) => openDetail(hash)}
+                      saveSource="boards"
+                    />
+                  ))}
+                  <div className="home-infinite">
+                    <div
+                      ref={sentinelRef}
+                      className="home-infinite__sentinel"
+                      aria-hidden
+                    />
+                    {loadingMore ? (
+                      <p className="app-loading app-loading--more">加载更多…</p>
+                    ) : null}
+                    {!hasMore && items.length > 0 ? (
+                      <p className="home-infinite__end">已全部加载</p>
+                    ) : null}
+                  </div>
                 </div>
-              </div>
+              </section>
             )}
           </div>
         </AppPush>

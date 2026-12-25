@@ -37,6 +37,7 @@ from app.core.moviepilot_http import (
     _person_cache,
     _search_cache,
     _seg,
+    clear_caches as clear_moviepilot_caches,
 )
 from app.core.moviepilot_normalize import (
     _num,
@@ -287,7 +288,7 @@ def _resolve_person_id(src: str, person_id: str) -> str:
 # 用 TMDB 同名影人补齐完整参演作品；条目 source 会是 tmdb。
 _TMDB_PERSON_MAP_TTL_S = 86400.0
 _tmdb_person_map: dict[str, tuple[float, int | None]] = {}
-_PERSON_ALL_PAGES_MAX = 20
+_PERSON_ALL_PAGES_MAX = 50
 
 
 def _norm_person_name(text: str) -> str:
@@ -312,6 +313,7 @@ def _tmdb_person_id_by_name(name: str) -> int | None:
         return cached[1]
     api_key = _tmdb_api_key()
     resolved: int | None = None
+    lookup_ok = False
     if api_key:
         try:
             from app.core.outbound_http import resolve_proxy_url
@@ -336,6 +338,7 @@ def _tmdb_person_id_by_name(name: str) -> int | None:
                 )
             if resp.status_code < 400:
                 results = (resp.json() or {}).get("results") or []
+                lookup_ok = True
                 target = _norm_person_name(key)
                 best_score = -1.0
                 for row in results:
@@ -354,31 +357,28 @@ def _tmdb_person_id_by_name(name: str) -> int | None:
                     ]
                     if not target or not normed:
                         continue
-                    exact = target in normed
-                    partial = any(
-                        n and (n in target or target in n) for n in normed
-                    )
-                    if not exact and not partial:
+                    if target not in normed:
                         continue
                     try:
                         popularity = float(row.get("popularity") or 0)
                     except (TypeError, ValueError):
                         popularity = 0.0
-                    score = popularity + (1000.0 if exact else 0.0)
-                    if score > best_score:
-                        best_score = score
+                    if popularity > best_score:
+                        best_score = popularity
                         resolved = int(rid)
         except Exception:
             resolved = None
-    if len(_tmdb_person_map) > 256:
-        _tmdb_person_map.clear()
-    _tmdb_person_map[key] = (now, resolved)
+            lookup_ok = False
+    if lookup_ok:
+        if len(_tmdb_person_map) > 256:
+            _tmdb_person_map.clear()
+        _tmdb_person_map[key] = (now, resolved)
     return resolved
 
 
 def _person_name_from_mp(src: str, pid: str) -> str:
-    """取影人姓名：优先复用 /moviepilot/person 缓存，没有再查 MP。"""
-    cache_key = f"person:{src}:{pid}"
+    """取影人姓名：与对外影人详情缓存分键，避免原源资料污染详情。"""
+    cache_key = f"mp-person-raw:{src}:{pid}"
     hit = _person_cache.get(cache_key)
     if hit and isinstance(hit[1], dict) and hit[1].get("name"):
         return str(hit[1]["name"])
@@ -410,7 +410,11 @@ def _tmdb_person_full_credits(tmdb_id: int) -> list[dict[str, Any]]:
                 {"page": str(page_no)},
             )
         except HTTPException:
-            break
+            # 单页失败重试一次，仍失败直接报错，不把半截列表当全量
+            raw_rows = _mp_get(
+                f"tmdb/person/credits/{_seg(str(tmdb_id), '影人 ID')}",
+                {"page": str(page_no)},
+            )
         rows = raw_rows if isinstance(raw_rows, list) else []
         if not rows:
             break
@@ -418,7 +422,7 @@ def _tmdb_person_full_credits(tmdb_id: int) -> list[dict[str, Any]]:
             item = _normalize_item(raw)
             if not item:
                 continue
-            uniq = f"{item['source']}:{item['id']}"
+            uniq = f"{item['source']}:{item.get('mediaType') or ''}:{item['id']}"
             if uniq in seen:
                 continue
             seen.add(uniq)
@@ -428,13 +432,13 @@ def _tmdb_person_full_credits(tmdb_id: int) -> list[dict[str, Any]]:
     return items
 
 
-def _tmdb_full_credits_for_person(src: str, pid: str) -> list[dict[str, Any]]:
+def _tmdb_full_credits_for_person(src: str, pid: str) -> list[dict[str, Any]] | None:
     name = _person_name_from_mp(src, pid)
     if not name:
-        return []
+        return None
     tmdb_id = _tmdb_person_id_by_name(name)
     if not tmdb_id:
-        return []
+        return None
     return _tmdb_person_full_credits(tmdb_id)
 
 
@@ -490,9 +494,10 @@ def moviepilot_person(source: str, id: str) -> dict[str, Any]:
             )
     if not person["name"]:
         raise HTTPException(status_code=404, detail="MoviePilot 未找到该影人")
-    _person_cache[cache_key] = (now, person)
-    if len(_person_cache) > 128:
-        _person_cache.clear()
+    if src == "tmdb":
+        _person_cache[cache_key] = (now, person)
+        if len(_person_cache) > 128:
+            _person_cache.clear()
     return _wrap(person)
 
 
@@ -512,20 +517,31 @@ def moviepilot_person_credits(
     if hit and now - hit[0] < _CACHE_TTL_S:
         return _wrap(hit[1])
 
-    # 非 TMDB 源作品统一按 TMDB 影人取完整作品；匹配不到回退原源接口
-    if src != "tmdb":
-        full_items = _tmdb_full_credits_for_person(src, pid)
-        if full_items:
-            data = {
-                "personId": pid,
-                "page": 1,
-                "items": full_items,
-                "hasMore": False,
-            }
-            _person_cache[cache_key] = (now, data)
-            if len(_person_cache) > 128:
-                _person_cache.clear()
-            return _wrap(data)
+    # 影人作品统一按 TMDB 一次性取全部分页；匹配不到回退原源接口
+    if src == "tmdb":
+        try:
+            tmdb_pid = int(pid)
+        except ValueError:
+            raise HTTPException(status_code=400, detail="影人 ID 无效") from None
+        full_items = _tmdb_person_full_credits(tmdb_pid)
+        data = {"personId": pid, "page": 1, "items": full_items, "hasMore": False}
+        _person_cache[cache_key] = (now, data)
+        if len(_person_cache) > 128:
+            _person_cache.clear()
+        return _wrap(data)
+
+    full_items = _tmdb_full_credits_for_person(src, pid)
+    if full_items:
+        data = {
+            "personId": pid,
+            "page": 1,
+            "items": full_items,
+            "hasMore": False,
+        }
+        _person_cache[cache_key] = (now, data)
+        if len(_person_cache) > 128:
+            _person_cache.clear()
+        return _wrap(data)
 
     rows = _mp_get(
         f"{src}/person/credits/{_seg(_resolve_person_id(src, pid), '影人 ID')}",
@@ -538,7 +554,7 @@ def moviepilot_person_credits(
         item = _normalize_item(raw)
         if not item:
             continue
-        uniq = f"{item['source']}:{item['id']}"
+        uniq = f"{item['source']}:{item.get('mediaType') or ''}:{item['id']}"
         if uniq in seen:
             continue
         seen.add(uniq)
@@ -592,31 +608,50 @@ def moviepilot_media_search(
     if hit and now - hit[0] < _SEARCH_CACHE_TTL_S:
         return _wrap(hit[1])
 
-    rows = _mp_get(
-        "media/search",
-        {
-            "title": kw,
-            "page": str(page_no),
-            "count": str(_MEDIA_SEARCH_PAGE_SIZE),
-            "media_source": mp_source,
-        },
-    )
-    raw_rows = rows if isinstance(rows, list) else []
+    terms: list[str] = []
+    for part in re.split(r"[，、,]", kw):
+        t = part.strip()
+        if t and t not in terms:
+            terms.append(t)
+    if not terms:
+        terms = [kw]
     items: list[dict[str, Any]] = []
     seen: set[str] = set()
-    for raw in raw_rows:
-        item = _normalize_item(raw)
-        if not item:
+    ok_terms = 0
+    first_exc: HTTPException | None = None
+    for term in terms:
+        try:
+            rows = _mp_get(
+                "media/search",
+                {
+                    "title": term,
+                    "page": str(page_no),
+                    "count": str(_MEDIA_SEARCH_PAGE_SIZE),
+                    "media_source": mp_source,
+                },
+            )
+        except HTTPException as exc:
+            if first_exc is None:
+                first_exc = exc
             continue
-        uniq = f"{item['source']}:{item['id']}"
-        if uniq in seen:
-            continue
-        seen.add(uniq)
-        items.append(item)
+        ok_terms += 1
+        raw_rows = rows if isinstance(rows, list) else []
+        for raw in raw_rows:
+            item = _normalize_item(raw)
+            if not item:
+                continue
+            uniq = f"{item['source']}:{item.get('mediaType') or ''}:{item['id']}"
+            if uniq in seen:
+                continue
+            seen.add(uniq)
+            items.append(item)
+    if ok_terms == 0 and first_exc is not None:
+        raise first_exc
 
     data = {
         "source": "tmdb" if mp_source == "themoviedb" else mp_source,
         "keyword": kw,
+        "terms": terms,
         "page": page_no,
         "items": items,
         # MoviePilot 的媒体搜索单次最多返回 20 条且不提供总数（第 2 页恒为空），
@@ -988,4 +1023,5 @@ def put_moviepilot_settings(
         }
 
     settings_store.update_setting(MOVIEPILOT_KEY, _merge)
+    clear_moviepilot_caches()
     return _wrap(get_config(include_secrets=False), "saved")

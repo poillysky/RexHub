@@ -144,7 +144,7 @@ def browse_resources(
             if kw_sql:
                 # 关键词搜索先按标题命中帖子，避免只搜索最新一批帖子
                 picked_sql = f"""
-  SELECT a.tid
+  SELECT a.tid, a.forum_id
   FROM article a
   WHERE COALESCE(NULLIF(a.section, ''), a.category) = ANY(%s)
     AND a.rejected = false
@@ -174,11 +174,12 @@ ed2k AS (
     a.publish_date AS published_at,
     a.title AS title,
     al.tid AS tid,
+    al.forum_id AS forum_id,
     al.row_index AS row_index,
     al.is_primary AS is_primary
   FROM picked p
-  JOIN article a ON a.tid = p.tid
-  JOIN article_links al ON al.tid = p.tid
+  JOIN article a ON a.forum_id = p.forum_id AND a.tid = p.tid
+  JOIN article_links al ON al.forum_id = p.forum_id AND al.tid = p.tid
   WHERE COALESCE(al.link, '') <> ''
 ),
 matched AS (
@@ -190,9 +191,9 @@ matched AS (
   {kw_sql}
 ),
 grouped AS (
-  SELECT DISTINCT ON (r.tid) {FILTERED_CORE_COLS}
+  SELECT DISTINCT ON (r.forum_id, r.tid) {FILTERED_CORE_COLS}
   FROM matched r
-  ORDER BY r.tid, r.is_primary DESC NULLS LAST, r.created_at DESC, r.updated_at DESC NULLS LAST
+  ORDER BY r.forum_id, r.tid, r.is_primary DESC NULLS LAST, r.created_at DESC, r.updated_at DESC NULLS LAST
 ),
 deduped AS (
   SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
@@ -214,15 +215,18 @@ filtered AS (
             )
             if with_total_count:
                 count_sql = f"""
-SELECT COUNT(DISTINCT a.tid)::int AS total_count
+SELECT COUNT(*)::int AS total_count
 FROM article a
-JOIN article_links al ON al.tid = a.tid
 WHERE COALESCE(NULLIF(a.section, ''), a.category) = ANY(%s)
   AND a.rejected = false
-  AND COALESCE(al.link, '') <> ''
-{PUBLIC_RESOURCE_FILTER.replace("r.ed2k_link", "al.link")}
-{link_sql.replace("r.ed2k_link", "al.link")}
-{kw_sql.replace("r.title", "a.title")}
+  AND EXISTS (
+    SELECT 1 FROM article_links al
+    WHERE al.forum_id = a.forum_id AND al.tid = a.tid
+      AND COALESCE(al.link, '') <> ''
+      {PUBLIC_RESOURCE_FILTER.replace("r.ed2k_link", "al.link")}
+      {link_sql.replace("r.ed2k_link", "al.link")}
+      {kw_sql.replace("r.title", "a.title")}
+  )
 """
                 try:
                     total = int(
@@ -255,30 +259,58 @@ WHERE COALESCE(NULLIF(a.section, ''), a.category) = ANY(%s)
                 "has_more": has_more,
             }
 
-        # 未知 fid（论坛板块树未收录）：退回 board_fid 匹配
-        fid_params: list[Any] = [fid, f"{fid}:%%", *kw_params]
+        # 未知 fid（论坛板块树未收录）：按 article.board_fid 过滤，先取帖子再走复合索引关联
+        picked_limit = offset + fetch_limit * 8 + 64
+        picked_params: list[Any] = [fid, f"{fid}:%"]
+        picked_kw = ""
+        if kw_sql:
+            picked_kw = f"AND a.title ILIKE %s {_ILIKE_ESC}"
+            picked_params.append(kw_params[0])
+        picked_params.append(picked_limit)
         list_sql = f"""
-WITH base AS (
+WITH picked AS (
+  SELECT a.tid, a.forum_id
+  FROM article a
+  WHERE (COALESCE(a.board_fid, '') = %s OR COALESCE(a.board_fid, '') LIKE %s)
+    AND a.rejected = false
+    {picked_kw}
+  ORDER BY a.publish_date DESC NULLS LAST,
+           COALESCE(a.update_time, a.create_time) DESC NULLS LAST,
+           a.tid DESC
+  LIMIT %s
+),
+ed2k AS (
   SELECT
-    r.hash, r.filename, r.size, r.ed2k_link, r.extension, r.created_at, r.updated_at,
-    rs.published_at AS published_at,
-    r.title AS title, rs.tid AS tid, rs.row_index AS row_index, rs.is_primary AS is_primary
-  FROM {RESOURCE_SOURCES} rs
-  JOIN {ED2K_RESOURCES} r ON r.hash = rs.hash
-  WHERE (rs.board_fid = %s OR rs.board_fid LIKE %s)
+    al.hash AS hash,
+    al.filename AS filename,
+    COALESCE(al.size_bytes, a.size_bytes, 0) AS size,
+    al.link AS ed2k_link,
+    COALESCE(al.extension, '') AS extension,
+    a.create_time AS created_at,
+    COALESCE(a.update_time, al.updated_at) AS updated_at,
+    a.publish_date AS published_at,
+    a.title AS title,
+    al.tid AS tid,
+    al.forum_id AS forum_id,
+    al.row_index AS row_index,
+    al.is_primary AS is_primary
+  FROM picked p
+  JOIN article a ON a.forum_id = p.forum_id AND a.tid = p.tid
+  JOIN article_links al ON al.forum_id = p.forum_id AND al.tid = p.tid
+  WHERE COALESCE(al.link, '') <> ''
 ),
 matched AS (
   SELECT *
-  FROM base r
+  FROM ed2k r
   WHERE TRUE
   {PUBLIC_RESOURCE_FILTER}
   {link_sql}
   {kw_sql}
 ),
 grouped AS (
-  SELECT DISTINCT ON (r.tid) {FILTERED_CORE_COLS}
+  SELECT DISTINCT ON (r.forum_id, r.tid) {FILTERED_CORE_COLS}
   FROM matched r
-  ORDER BY r.tid, r.is_primary DESC NULLS LAST, r.created_at DESC, r.updated_at DESC NULLS LAST
+  ORDER BY r.forum_id, r.tid, r.is_primary DESC NULLS LAST, r.created_at DESC, r.updated_at DESC NULLS LAST
 ),
 deduped AS (
   SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
@@ -295,29 +327,30 @@ filtered AS (
 """
         rows = pg.query(
             list_sql,
-            [*fid_params, fetch_limit, offset],
+            [*picked_params, *kw_params, fetch_limit, offset],
             statement_timeout_ms=_BROWSE_TIMEOUT_MS,
         )
         if with_total_count:
             count_sql = f"""
 SELECT COUNT(*)::int AS total_count
-FROM (
-  SELECT 1
-  FROM {RESOURCE_SOURCES} rs
-  JOIN {ED2K_RESOURCES} r ON r.hash = rs.hash
-  WHERE (rs.board_fid = %s OR rs.board_fid LIKE %s)
-  {PUBLIC_RESOURCE_FILTER}
-  {link_sql}
-  {kw_sql}
-  GROUP BY rs.tid
-) g
+FROM article a
+WHERE (COALESCE(a.board_fid, '') = %s OR COALESCE(a.board_fid, '') LIKE %s)
+  AND a.rejected = false
+  AND EXISTS (
+    SELECT 1 FROM article_links al
+    WHERE al.forum_id = a.forum_id AND al.tid = a.tid
+      AND COALESCE(al.link, '') <> ''
+      {PUBLIC_RESOURCE_FILTER.replace("r.ed2k_link", "al.link")}
+      {link_sql.replace("r.ed2k_link", "al.link")}
+      {kw_sql.replace("r.title", "a.title")}
+  )
 """
             try:
                 total = int(
                     (
                         pg.query(
                             count_sql,
-                            fid_params,
+                            [fid, f"{fid}:%", *kw_params],
                             statement_timeout_ms=_BROWSE_TIMEOUT_MS,
                         )
                         or [{}]
@@ -367,7 +400,7 @@ FROM (
         picked_params: list[Any] = [*board_params, *kw_params, picked_limit]
         list_sql = f"""
 WITH picked AS (
-  SELECT a.tid
+  SELECT a.tid, a.forum_id
   FROM article a
   WHERE a.rejected = false
   {board_sql}
@@ -389,11 +422,12 @@ ed2k AS (
     a.publish_date AS published_at,
     a.title AS title,
     al.tid AS tid,
+    al.forum_id AS forum_id,
     al.row_index AS row_index,
     al.is_primary AS is_primary
   FROM picked p
-  JOIN article a ON a.tid = p.tid
-  JOIN article_links al ON al.tid = p.tid
+  JOIN article a ON a.forum_id = p.forum_id AND a.tid = p.tid
+  JOIN article_links al ON al.forum_id = p.forum_id AND al.tid = p.tid
   WHERE COALESCE(al.link, '') <> ''
 ),
 matched AS (
@@ -405,9 +439,9 @@ matched AS (
   {kw_sql}
 ),
 grouped AS (
-  SELECT DISTINCT ON (r.tid) {FILTERED_CORE_COLS}
+  SELECT DISTINCT ON (r.forum_id, r.tid) {FILTERED_CORE_COLS}
   FROM matched r
-  ORDER BY r.tid, r.is_primary DESC NULLS LAST, r.created_at DESC, r.updated_at DESC NULLS LAST
+  ORDER BY r.forum_id, r.tid, r.is_primary DESC NULLS LAST, r.created_at DESC, r.updated_at DESC NULLS LAST
 ),
 deduped AS (
   SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
@@ -429,15 +463,18 @@ filtered AS (
         )
         if with_total_count:
             count_sql = f"""
-SELECT COUNT(DISTINCT a.tid)::int AS total_count
+SELECT COUNT(*)::int AS total_count
 FROM article a
-JOIN article_links al ON al.tid = a.tid
 WHERE a.rejected = false
-  AND COALESCE(al.link, '') <> ''
 {board_sql}
-{PUBLIC_RESOURCE_FILTER.replace("r.ed2k_link", "al.link")}
-{link_sql.replace("r.ed2k_link", "al.link")}
-{kw_sql.replace("r.title", "a.title")}
+  AND EXISTS (
+    SELECT 1 FROM article_links al
+    WHERE al.forum_id = a.forum_id AND al.tid = a.tid
+      AND COALESCE(al.link, '') <> ''
+      {PUBLIC_RESOURCE_FILTER.replace("r.ed2k_link", "al.link")}
+      {link_sql.replace("r.ed2k_link", "al.link")}
+      {kw_sql.replace("r.title", "a.title")}
+  )
 """
             try:
                 total = int(
@@ -475,7 +512,7 @@ WHERE a.rejected = false
     picked_params: list[Any] = [*kw_params, max(picked_limit, 2000) if kw_sql else picked_limit]
     list_sql = f"""
 WITH picked AS (
-  SELECT a.tid
+  SELECT a.tid, a.forum_id
   FROM article a
   WHERE a.rejected = false
   {picked_kw}
@@ -496,11 +533,12 @@ ed2k AS (
     a.publish_date AS published_at,
     a.title AS title,
     al.tid AS tid,
+    al.forum_id AS forum_id,
     al.row_index AS row_index,
     al.is_primary AS is_primary
   FROM picked p
-  JOIN article a ON a.tid = p.tid
-  JOIN article_links al ON al.tid = p.tid
+  JOIN article a ON a.forum_id = p.forum_id AND a.tid = p.tid
+  JOIN article_links al ON al.forum_id = p.forum_id AND al.tid = p.tid
   WHERE COALESCE(al.link, '') <> ''
 ),
 matched AS (
@@ -512,9 +550,9 @@ matched AS (
   {kw_sql}
 ),
 grouped AS (
-  SELECT DISTINCT ON (r.tid) {FILTERED_CORE_COLS}
+  SELECT DISTINCT ON (r.forum_id, r.tid) {FILTERED_CORE_COLS}
   FROM matched r
-  ORDER BY r.tid, r.is_primary DESC NULLS LAST, r.created_at DESC, r.updated_at DESC NULLS LAST
+  ORDER BY r.forum_id, r.tid, r.is_primary DESC NULLS LAST, r.created_at DESC, r.updated_at DESC NULLS LAST
 ),
 deduped AS (
   SELECT DISTINCT ON (r.hash) {FILTERED_CORE_COLS}
@@ -537,14 +575,17 @@ filtered AS (
     )
     if with_total_count:
         count_sql = f"""
-SELECT COUNT(DISTINCT a.tid)::int AS total_count
+SELECT COUNT(*)::int AS total_count
 FROM article a
-JOIN article_links al ON al.tid = a.tid
 WHERE a.rejected = false
-  AND COALESCE(al.link, '') <> ''
-{PUBLIC_RESOURCE_FILTER.replace("r.ed2k_link", "al.link")}
-{link_sql.replace("r.ed2k_link", "al.link")}
-{kw_sql.replace("r.title", "a.title")}
+  AND EXISTS (
+    SELECT 1 FROM article_links al
+    WHERE al.forum_id = a.forum_id AND al.tid = a.tid
+      AND COALESCE(al.link, '') <> ''
+      {PUBLIC_RESOURCE_FILTER.replace("r.ed2k_link", "al.link")}
+      {link_sql.replace("r.ed2k_link", "al.link")}
+      {kw_sql.replace("r.title", "a.title")}
+  )
 """
         try:
             total = int(
@@ -607,6 +648,7 @@ LIMIT 1
     resources: list[dict[str, Any]] = []
     tid = row.get("tid")
     if tid:
+        forum_id = str(row.get("forum_id") or "") or "sehuatang"
         resource_rows = pg.query(
             """
 SELECT row_index,
@@ -615,10 +657,10 @@ SELECT row_index,
        COALESCE(size_bytes, label_size, 0) AS size_bytes,
        COALESCE(preview_images, '') AS preview_images
 FROM article_resources
-WHERE tid = %s
+WHERE forum_id = %s AND tid = %s
 ORDER BY row_index ASC
 """,
-            [tid],
+            [forum_id, tid],
         )
         link_rows = pg.query(
             """
@@ -628,11 +670,11 @@ SELECT row_index,
        hash,
        COALESCE(preview_images, '') AS preview_images
 FROM article_links
-WHERE tid = %s
+WHERE forum_id = %s AND tid = %s
   AND COALESCE(link, '') <> ''
 ORDER BY row_index ASC, is_primary DESC, ordinal ASC, id ASC
 """,
-            [tid],
+            [forum_id, tid],
         )
         links_by_group: dict[int, list[dict[str, Any]]] = {}
         for link_row in link_rows:

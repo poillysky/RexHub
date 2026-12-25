@@ -1,15 +1,11 @@
 'use client';
 
 import {
-  AlertCircle,
-  CheckCircle2,
-  Clock3,
   CloudDownload,
   LoaderCircle,
   RefreshCw,
   Trash2,
 } from 'lucide-react';
-import { AppFootnote } from '@/components/ui/AppMsg';
 import { cn } from '@/lib/utils';
 import {
   TASK_FILTERS,
@@ -177,7 +173,7 @@ export function P115TasksTab({ p }: { p: P115PanelState }) {
             const chipText = runLike && pct > 0 ? `${statusText} ${pct}%` : statusText;
             const metaText = [timeText, sizeText, show.isHash ? show.subtitle : '']
               .filter(Boolean)
-              .join(' · ');
+              .join('，');
             const failText = tone === 'warn' ? String(t.error || '').trim() : '';
             return (
               <li
@@ -189,19 +185,7 @@ export function P115TasksTab({ p }: { p: P115PanelState }) {
                 )}
               >
                 <span className={cn('p115-task__mark', `is-${tone}`)} aria-hidden>
-                  {tone === 'ok' ? (
-                    <CheckCircle2 size={15} strokeWidth={2.1} />
-                  ) : tone === 'warn' ? (
-                    <AlertCircle size={15} strokeWidth={2.1} />
-                  ) : tone === 'run' ? (
-                    <LoaderCircle
-                      size={15}
-                      strokeWidth={2.1}
-                      className="p115-spin"
-                    />
-                  ) : (
-                    <Clock3 size={15} strokeWidth={2.1} />
-                  )}
+                  <span className="file-type-icon" data-icon="folder" />
                 </span>
                 <div className="p115-task__body">
                   <p className="p115-task__name allow-select">{show.title}</p>
@@ -244,7 +228,6 @@ export function P115TasksTab({ p }: { p: P115PanelState }) {
           })}
         </ul>
       )}
-      <AppFootnote>删除和清理只移除云下载队列记录，不会删除已转存到网盘的文件。</AppFootnote>
     </div>
   );
 }

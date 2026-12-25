@@ -51,7 +51,7 @@ export function MoviePilotPanel({ onBack }: { onBack: () => void }) {
   const linkBase = /^https?:\/\//i.test(base) ? base : '';
   const settingPage = linkBase ? `${linkBase}/setting` : '';
   const exampleUrl = linkBase ? `${linkBase}/api/v1/user/?apikey={token}` : '';
-  const configured = enabled && hasApiKey;
+  const configured = enabled && Boolean(linkBase) && hasApiKey;
 
   function parseTimeout(): number | null {
     const n = Number(timeoutSec);
@@ -140,7 +140,7 @@ export function MoviePilotPanel({ onBack }: { onBack: () => void }) {
               </span>
               <span className="settings-nav__main">
                 <span className="settings-nav__title">启用 MoviePilot</span>
-                <span className="settings-nav__desc">媒体订阅 · apikey 鉴权</span>
+                <span className="settings-nav__desc">媒体订阅、apikey 鉴权</span>
               </span>
               <Switch
                 checked={enabled}

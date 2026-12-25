@@ -49,9 +49,9 @@ function stateLine(item: P115ExtractItem): string {
   if (item.state === 'done') return '已完成';
   if (item.state === 'failed') return '已失败';
   const stage = item.stage || '';
-  if (item.state === 'running') return stage ? `正在执行 · ${stage}` : '正在执行';
-  if (item.state === 'waiting') return stage ? `等待复查 · ${stage}` : '等待复查';
-  return stage ? `排队等待 · ${stage}` : '排队等待';
+  if (item.state === 'running') return stage ? `正在执行：${stage}` : '正在执行';
+  if (item.state === 'waiting') return stage ? `等待复查：${stage}` : '等待复查';
+  return stage ? `排队等待：${stage}` : '排队等待';
 }
 
 export function P115ExtractTab({ p }: { p: P115PanelState }) {
@@ -105,7 +105,7 @@ export function P115ExtractTab({ p }: { p: P115PanelState }) {
                   {folderDisplayName(extractConfig)}
                 </span>
                 <span className="settings-nav__desc allow-select">
-                  解压目录 · CID {extractConfig.folderCid || '0'}
+                  解压目录（CID {extractConfig.folderCid || '0'}）
                 </span>
               </span>
               <button
@@ -126,7 +126,7 @@ export function P115ExtractTab({ p }: { p: P115PanelState }) {
               <span className="settings-nav__main">
                 <span className="settings-nav__title">解压密码</span>
                 <span className="settings-nav__desc allow-select">
-                  {extractConfig.password || '未设置 · 自动尝试常见密码'}
+                  {extractConfig.password || '未设置（自动尝试常见密码）'}
                 </span>
               </span>
               <button
@@ -207,12 +207,14 @@ export function P115ExtractTab({ p }: { p: P115PanelState }) {
           <p className="settings-group-label">解压进度</p>
           <span className="p115-task__meta allow-select">
             {sameFolder && counts && counts.total > 0
-              ? `共 ${counts.total} · 完成 ${counts.done} · 失败 ${counts.failed} · 等待复查 ${counts.waiting} · 执行/排队 ${counts.queued}`
+              ? `共 ${counts.total} 个，完成 ${counts.done}，失败 ${counts.failed}，待复查 ${counts.waiting}，执行/排队 ${counts.queued}`
               : previewPending || previewSkipped
-                ? `待解压 ${previewPending}${previewSkipped ? ` · 跳过 ${previewSkipped}` : ''}`
+                ? `待解压 ${previewPending}${previewSkipped ? `，跳过 ${previewSkipped}` : ''}`
                 : extractPreviewBusy
                   ? '扫描中…'
-                  : '未扫描'}
+                  : extractPreview
+                    ? '无待解压压缩包'
+                    : '未扫描'}
           </span>
         </div>
 
@@ -263,8 +265,8 @@ export function P115ExtractTab({ p }: { p: P115PanelState }) {
                   <div className="p115-task__body">
                     <p className="p115-task__name allow-select">{item.name}</p>
                     <p className="p115-task__line allow-select">
-                      {stateLine(item)} · {laneLabel(item)} · {formatBytes(item.size)}
-                      {item.attempts > 0 ? ` · 第 ${item.attempts} 次等待` : ''}
+                      {stateLine(item)}，{laneLabel(item)}，{formatBytes(item.size)}
+                      {item.attempts > 0 ? `（第 ${item.attempts} 次）` : ''}
                     </p>
                     {pct > 0 || item.state === 'running' ? (
                       <div
@@ -336,9 +338,6 @@ export function P115ExtractTab({ p }: { p: P115PanelState }) {
             autoFocus
           />
         </div>
-        <p className="p115-stat__hint">
-          密码顺序：压缩包名里的【密码:xxx】→ 配置密码（这里填写的）→ 空密码 → 兜底密码（预设：98t.la 系列、sehuatang、98tang、1314、1024）。名字里带密码时以名字为准。
-        </p>
       </AppCenterModal>
 
       <AppCenterModal

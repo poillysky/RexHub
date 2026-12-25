@@ -6,66 +6,34 @@ import { Copy } from 'lucide-react';
 import {
   fetchMagnetDetail,
   fetchMagnetPreview,
-  proxiedCoverUrl,
   type MagnetHit,
   type P115SaveSource,
 } from '@/lib/api';
-import { SoftImg } from '@/components/SoftImg';
 import { copyText } from '@/lib/clipboard';
 import { formatByteSize, formatDate } from '@/lib/format';
 import { AppMsg } from '@/components/ui/AppMsg';
 import { P115SaveButton } from '@/features/home/P115SaveButton';
+import {
+  CopyableCode,
+  KvRow,
+  PreviewGrid,
+} from '@/features/home/ResourceDetailBody';
 import { BitmagnetFileList } from './BitmagnetFileList';
 
 function magnetOf(item: MagnetHit) {
   return (item.magnet_uri || item.magnet || item.magnets?.[0] || '').trim();
 }
 
-function PreviewGrid({ images }: { images: string[] }) {
-  /** 失败标记带上图片指纹：换图后旧标记自然失效，无需 effect 重置 */
-  const [failed, setFailed] = useState<{
-    key: string;
-    map: Record<number, true>;
-  }>({ key: '', map: {} });
-  const proxied = images.map((u) => proxiedCoverUrl(u)).filter(Boolean);
-  const key = proxied.join('\0');
-  const failedMap = failed.key === key ? failed.map : {};
-
-  const visible = proxied
-    .map((src, index) => ({ src, index }))
-    .filter(({ index }) => !failedMap[index]);
-  if (!visible.length) return null;
-
-  return (
-    <section className="bm-card">
-      <header className="bm-card__head bm-card__head--static">内容预览</header>
-      <div className="bm-card__body bm-card__body--preview">
-        <div className="detail-preview-grid detail-preview-grid--video">
-          {visible.map(({ src, index }) => (
-            <SoftImg
-              key={`${src}-${index}`}
-              src={src}
-              loading="lazy"
-              className="detail-preview-grid__img"
-              onError={() =>
-                setFailed({ key, map: { ...failedMap, [index]: true } })
-              }
-            />
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-/** 对齐 Bitmagnet-Next-Web DetailContent：标题 / 详情 / 磁力 / 预览 / 文件列表 */
+/** Bitmagnet 详情：与色花 / 聚合搜索详情共用同一套帖子信息 + 资源卡片模板 */
 export function BitmagnetDetailBody({
   hash,
   source,
+  kindHint,
 }: {
   hash: string;
-  /** 转存目录：电影 → movie，电视剧 → tv，片商 → maker，搜索/AI → search */
+  /** 转存目录：影视 → media，片商 → maker，搜索/AI → search */
   source?: P115SaveSource;
+  kindHint?: string;
 }) {
   const [msg, setMsg] = useState('');
   const detailQuery = useQuery({
@@ -106,11 +74,11 @@ export function BitmagnetDetailBody({
   if (!item) return null;
 
   const name = item.name || item.title || hash;
+  const infoHash = (item.hash || hash).toLowerCase();
   const magnet = magnetOf(item);
+  const link = magnet || `magnet:?xt=urn:btih:${infoHash}`;
   const count = item.files_count ?? item.fileCount ?? item.files?.length ?? 0;
   const created = item.created_at || 0;
-  const infoHash = (item.hash || hash).toLowerCase();
-  const shortMagnet = `magnet:?xt=urn:btih:${infoHash}`;
 
   return (
     <div className="bm-detail">
@@ -120,95 +88,124 @@ export function BitmagnetDetailBody({
 
       <div className="bm-detail__stack">
         <section className="bm-card">
-          <header className="bm-card__head bm-card__head--static">详情</header>
+          <header className="bm-card__head bm-card__head--static">帖子信息</header>
           <div className="bm-card__body">
             <div className="bm-kv">
-              <div className="bm-kv__row">
-                <span className="bm-kv__k">大小</span>
-                <span className="bm-kv__v">{formatByteSize(item.size || 0)}</span>
-              </div>
-              <div className="bm-kv__row">
-                <span className="bm-kv__k">文件</span>
-                <span className="bm-kv__v">{count}</span>
-              </div>
-              <div className="bm-kv__row">
-                <span className="bm-kv__k">创建</span>
-                <span className="bm-kv__v">{formatDate(created)}</span>
-              </div>
-              <div className="bm-kv__row">
-                <span className="bm-kv__k">Hash</span>
-                <span className="bm-kv__v">
-                  <code
-                    className="bm-hash allow-select"
-                    title="点击复制"
-                    role="button"
-                    tabIndex={0}
-                    onClick={() => void onCopy(infoHash, '已复制 Hash')}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        void onCopy(infoHash, '已复制 Hash');
-                      }
-                    }}
-                  >
-                    {infoHash}
-                  </code>
-                </span>
-              </div>
+              <KvRow label="大小">{formatByteSize(item.size || 0)}</KvRow>
+              <KvRow label="文件">{count}</KvRow>
+              <KvRow label="创建">{formatDate(created)}</KvRow>
+              <KvRow label="Hash">
+                <CopyableCode
+                  value={infoHash}
+                  onCopy={(v) => void onCopy(v, '已复制 Hash')}
+                />
+              </KvRow>
             </div>
           </div>
         </section>
 
-        <section className="bm-card">
-          <header className="bm-card__head bm-card__head--static bm-card__head--actions">
-            <span>磁力链接</span>
-            <div className="bm-card__actions">
-              <P115SaveButton
-                item={{
-                  hash: infoHash,
-                  name,
-                  title: name,
-                  ed2k_link: magnet,
-                  ed2k_links: magnet ? [magnet] : [],
-                  link_kind: 'magnet',
-                }}
-                source={source}
-                compact
-                onToast={setMsg}
-              />
-              <button
-                type="button"
-                className="bm-action-btn"
-                onClick={() => void onCopy(magnet, '已复制磁力')}
-              >
-                <Copy size={13} strokeWidth={2.25} aria-hidden />
-                复制
-              </button>
-            </div>
+        <article className="bm-card bm-resource-card">
+          <header className="bm-card__head bm-card__head--static bm-resource-card__head">
+            <span className="bm-resource-card__title">资源 01</span>
+            <span className="bm-card__chip bm-resource-card__count">
+              链接 {link ? 1 : 0}
+            </span>
           </header>
-          <div className="bm-card__body">
-            <a className="bm-magnet-line allow-select" href={magnet}>
-              <span aria-hidden>🧲</span>
-              <span>{shortMagnet}</span>
-            </a>
-          </div>
-        </section>
+          <div className="bm-card__body bm-resource-card__body">
+            <section className="bm-resource-subcard">
+              <header className="bm-resource-subcard__head">信息</header>
+              <div className="bm-resource-subcard__body">
+                <div className="bm-kv">
+                  <KvRow label="资源名称">
+                    <span className="allow-select">{name}</span>
+                  </KvRow>
+                  <KvRow label="资源大小">
+                    {formatByteSize(item.size || 0)}
+                  </KvRow>
+                </div>
+              </div>
+            </section>
 
-        {previewImages.length > 0 ? <PreviewGrid images={previewImages} /> : null}
+            <section className="bm-resource-subcard">
+              <header className="bm-resource-subcard__head bm-resource-subcard__head--actions">
+                <span>链接</span>
+                <div className="bm-card__actions">
+                  <P115SaveButton
+                    item={{
+                      hash: infoHash,
+                      name,
+                      title: name,
+                      ed2k_link: link,
+                      ed2k_links: link ? [link] : [],
+                      link_kind: 'magnet',
+                    }}
+                    urls={link ? [link] : []}
+                    source={source}
+                    kindHint={kindHint}
+                    compact
+                    onToast={setMsg}
+                  />
+                  {link ? (
+                    <button
+                      type="button"
+                      className="bm-action-btn"
+                      onClick={() => void onCopy(link, '已复制磁力')}
+                    >
+                      <Copy size={13} strokeWidth={2.25} aria-hidden />
+                      复制磁力
+                    </button>
+                  ) : null}
+                </div>
+              </header>
+              <div className="bm-resource-subcard__body">
+                {!link ? (
+                  <p className="detail-stub-hint">暂无链接</p>
+                ) : (
+                  <ul className="bm-card__links">
+                    <li className="bm-card__link-row">
+                      <span className="bm-card__link-idx" aria-hidden>
+                        01.
+                      </span>
+                      <div className="bm-card__link-main">
+                        <span className="bm-card__link-code allow-select">
+                          {link}
+                        </span>
+                        <button
+                          type="button"
+                          className="bm-card__link-copy"
+                          aria-label="复制链接 1"
+                          onClick={() => void onCopy(link, '已复制磁力')}
+                        >
+                          复制代码
+                        </button>
+                      </div>
+                    </li>
+                  </ul>
+                )}
+              </div>
+            </section>
 
-        <section className="bm-card">
-          <header className="bm-card__head bm-card__head--static">文件列表</header>
-          <div className="bm-card__body">
-            <BitmagnetFileList torrent={item} />
+            <section className="bm-resource-subcard">
+              <header className="bm-resource-subcard__head">图片</header>
+              <div className="bm-resource-subcard__body">
+                {previewQuery.isPending ? (
+                  <p className="detail-stub-hint">加载中…</p>
+                ) : previewImages.length > 0 ? (
+                  <PreviewGrid images={previewImages} bare />
+                ) : (
+                  <p className="detail-stub-hint">暂无图片</p>
+                )}
+              </div>
+            </section>
+
+            <section className="bm-resource-subcard">
+              <header className="bm-resource-subcard__head">文件列表</header>
+              <div className="bm-resource-subcard__body">
+                <BitmagnetFileList torrent={item} />
+              </div>
+            </section>
           </div>
-          <footer className="bm-card__foot">
-            <div className="bm-card__meta">
-              <span>大小 {formatByteSize(item.size || 0)}</span>
-              <span>文件 {count}</span>
-              <span>创建 {formatDate(created)}</span>
-            </div>
-          </footer>
-        </section>
+        </article>
       </div>
     </div>
   );

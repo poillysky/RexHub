@@ -9,7 +9,9 @@
 from __future__ import annotations
 
 import copy
+import hashlib
 import logging
+import math
 import re
 import threading
 import time
@@ -19,11 +21,13 @@ from typing import Any
 
 from fastapi import APIRouter, Depends, Query
 
+import app.core.pg as pg
 import app.search.bitmagnet_client as bitmagnet_client
 import app.search.cloudsaver_client as cloudsaver_client
 import app.search.p2psearch_client as p2psearch_client
 import app.search.resource_service as resource_service
 from app.auth.routes import require_user
+from app.search.keywords import name_rank
 from app.makers.service import TORRENT_LIMIT_MAX, fetch_torrents
 
 log = logging.getLogger(__name__)
@@ -53,10 +57,17 @@ _SCOPE_POOL = ThreadPoolExecutor(max_workers=32, thread_name_prefix="scope-searc
 # CloudSaver 多词拆词搜索使用独立小池，避免与 scope 池互相等待
 _TERM_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="scope-terms")
 
-# 聚合结果短缓存：同一关键词短时间内重复搜索不再打满所有上游
+# 深翻页硬上限：防止 page*page_size 无界放大各源前缀拉取
+_SCOPE_MAX_PAGE = 100
+_SCOPE_MAX_PAGE_SIZE = 100
+_SCOPE_MAX_WANT = 5000
+
+# 聚合结果短缓存 + 同 key single-flight：避免并发未命中重复打满上游
 _SCOPE_CACHE_TTL_S = 10.0
 _SCOPE_CACHE_MAX = 64
+_SCOPE_SINGLEFLIGHT_TIMEOUT_S = 75.0
 _SCOPE_CACHE: dict[tuple[Any, ...], tuple[float, dict[str, Any]]] = {}
+_SCOPE_INFLIGHT: dict[tuple[Any, ...], dict[str, Any]] = {}
 _SCOPE_CACHE_LOCK = threading.Lock()
 
 _TIME_CUTOFF_SECONDS = {
@@ -112,12 +123,29 @@ def _size_label(size: Any) -> str:
     return f"{int(n)} B" if idx == 0 else f"{n:.1f} {units[idx]}"
 
 
+def _epoch_datetime(num: float) -> datetime | None:
+    try:
+        if not math.isfinite(num) or num <= 0:
+            return None
+        secs = num / 1000.0 if abs(num) >= 1e11 else num
+        if secs <= 0 or secs >= 1e11:
+            return None
+        return datetime.fromtimestamp(secs, tz=timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        return None
+
+
 def _parse_datetime(value: Any) -> datetime | None:
-    if isinstance(value, (int, float)) and value > 0:
-        return datetime.fromtimestamp(float(value), tz=timezone.utc)
+    if isinstance(value, (int, float)):
+        return _epoch_datetime(float(value))
     text = str(value or "").strip()
     if not text:
         return None
+    if all(c in "0123456789." for c in text):
+        try:
+            return _epoch_datetime(float(text))
+        except ValueError:
+            return None
 
     def _finish(dt: datetime) -> datetime:
         return dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
@@ -319,11 +347,18 @@ def _cloudsaver_items(
                 magnet = url
         if not links:
             continue
+        id_raw = str(row.get("id") or "")
+        title_raw = str(row.get("title") or "")
+        base_id = (
+            id_raw
+            if id_raw
+            else hashlib.sha1(f"{title_raw}{links[0]['url']}".encode("utf-8")).hexdigest()[:16]
+        )
         items.append(
             _make_item(
                 source="cloudsaver",
                 category="pan",
-                item_id=f"{row.get('id') or row.get('title') or 'item'}#{len(items)}",
+                item_id=base_id,
                 title=str(row.get("title") or "未命名资源"),
                 published=_parse_datetime(row.get("datetime")),
                 magnet=magnet,
@@ -337,11 +372,76 @@ def _cloudsaver_items(
             it, filter_time=filter_time, filter_size=filter_size
         )
     ]
-    items.sort(
-        key=lambda it: it["_published"].timestamp() if it["_published"] else 0,
-        reverse=True,
-    )
     return items[:want]
+
+
+def _is_public_download_link(url: str) -> bool:
+    low = url.strip().lower()
+    if not low or low.startswith("unavailable://"):
+        return False
+    return (
+        low.startswith("ed2k://")
+        or low.startswith("magnet:")
+        or "115cdn.com/s/" in low
+        or "115.com/s/" in low
+    )
+
+
+def _scope_link_label(url: str, hint: str) -> str:
+    from urllib.parse import parse_qs, unquote, urlsplit
+
+    if url.lower().startswith("ed2k://"):
+        parts = url.split("|")
+        if len(parts) >= 3 and parts[2].strip():
+            name = unquote(parts[2]).strip()
+            if name:
+                return name
+    if url.lower().startswith("magnet:"):
+        dn = (parse_qs(urlsplit(url).query).get("dn") or [""])[0]
+        if dn.strip():
+            return dn.strip()
+    if hint and hint.strip():
+        return hint.strip()
+    return "链接"
+
+
+def _build_scope_links(pairs: list[tuple[str, str]]) -> list[dict[str, str]]:
+    out: list[dict[str, str]] = []
+    seen: set[str] = set()
+    for url, hint in pairs:
+        u = (url or "").strip()
+        if not _is_public_download_link(u) or u in seen:
+            continue
+        seen.add(u)
+        out.append({"label": _scope_link_label(u, hint), "url": u, "password": ""})
+    return out
+
+
+def _fetch_post_links_by_hashes(hashes: list[str]) -> dict[str, list[tuple[str, str]]]:
+    out: dict[str, list[tuple[str, str]]] = {}
+    if not hashes:
+        return out
+    sql = (
+        "SELECT l.hash AS match_hash, l2.link AS link, COALESCE(l2.filename, '') AS filename "
+        "FROM (SELECT DISTINCT hash, forum_id, tid FROM article_links WHERE hash = ANY(%s::text[]) AND COALESCE(hash, '') <> '') l "
+        "JOIN article a ON a.forum_id = l.forum_id AND a.tid = l.tid AND a.rejected = false "
+        "JOIN article_links l2 ON l2.forum_id = l.forum_id AND l2.tid = l.tid AND COALESCE(l2.link, '') <> '' "
+        "ORDER BY l.tid ASC, l2.row_index ASC, l2.is_primary DESC, l2.ordinal ASC, l2.id ASC"
+    )
+    try:
+        rows = pg.query(sql, [hashes], statement_timeout_ms=4000)
+    except Exception:
+        return out
+    for r in rows or []:
+        mh = str(r.get("match_hash") or "").strip().upper()
+        link = str(r.get("link") or "").strip()
+        hint = str(r.get("filename") or "").strip()
+        if not mh or not _is_public_download_link(link):
+            continue
+        entry = out.setdefault(mh, [])
+        if not any(u == link for u, _ in entry):
+            entry.append((link, hint))
+    return out
 
 
 def _sehuatang_items(
@@ -355,24 +455,33 @@ def _sehuatang_items(
     if len(keyword) < 2:
         return []
     # 合并前各源都要给出「从头到 want」的连续前缀，深页才能正确切片。
-    # 分页大小必须固定：上游按 (page-1)*ps 取窗口，ps 每次变化会让下一页和前页重叠，
-    # 去重后条目数不增，hasMore 就会误判「没有更多」。
+    # 分页大小固定为 20：小步长避免重型 LATERAL 子查询超时，且固定窗口不重叠。
     items: list[dict[str, Any]] = []
+    fallbacks: list[list[tuple[str, str]]] = []
     seen: set[str] = set()
     seen_pairs: set[tuple[str, int]] = set()
     page = 1
-    step = 80
+    step = 20
     while len(items) < want:
-        data = resource_service.search_resources(
-            keyword=keyword,
-            p=page,
-            ps=step,
-            sort_type=sort_type,
-            filter_time=filter_time,
-            filter_size=filter_size,
-            match_mode="exact",
-            with_total_count=False,
-        )
+        try:
+            data = resource_service.search_resources(
+                keyword=keyword,
+                p=page,
+                ps=step,
+                sort_type=sort_type,
+                filter_time=filter_time,
+                filter_size=filter_size,
+                match_mode="exact",
+                with_total_count=False,
+            )
+        except Exception as exc:
+            if items:
+                break
+            msg = str(getattr(exc, "detail", None) or exc or "")
+            low = msg.lower()
+            if "timeout" in low or "canceling statement" in low or "超时" in msg:
+                raise RuntimeError("色花堂搜索超时") from exc
+            raise
         rows = data.get("resources") or []
         for row in rows:
             if not isinstance(row, dict):
@@ -392,6 +501,11 @@ def _sehuatang_items(
             seen.add(hard_id)
             seen_pairs.add(pair)
             previews = row.get("preview_images") or []
+            rname = str(row.get("name") or "")
+            fb: list[tuple[str, str]] = []
+            for u in ([link] if link else []) + [str(x).strip() for x in magnets]:
+                if u and not any(eu == u for eu, _ in fb):
+                    fb.append((u, rname))
             items.append(
                 _make_item(
                     source="sehuatang",
@@ -399,9 +513,10 @@ def _sehuatang_items(
                     item_id=hard_id,
                     title=title,
                     size_bytes=row.get("size"),
-                    published=_parse_datetime(row.get("created_at")),
+                    published=_parse_datetime(row.get("published_at")) or _parse_datetime(row.get("created_at")),
                     magnet=magnet or (link if link.startswith("magnet:") else None),
                     ed2k=link if link.startswith("ed2k://") else None,
+                    links=[],
                     thumb_url=str(previews[0]) if previews else None,
                     info_hash=str(row.get("hash") or "").strip(),
                     board_fid=str(row.get("board_fid") or "").strip() or None,
@@ -413,10 +528,20 @@ def _sehuatang_items(
                     resource_count=int(row.get("resource_count") or 0),
                 )
             )
+            fallbacks.append(fb)
         if len(rows) < step:
             break
         page += 1
-    return items[:want]
+        if page > 200:
+            break
+    items = items[: max(0, want)]
+    hashes = sorted({str(it.get("hash") or "").strip().upper() for it in items if it.get("hash")})
+    post_map = _fetch_post_links_by_hashes(hashes)
+    for idx, it in enumerate(items):
+        h = str(it.get("hash") or "").strip().upper()
+        pairs = post_map.get(h) or (fallbacks[idx] if idx < len(fallbacks) else [])
+        it["links"] = _build_scope_links(pairs)
+    return items
 
 
 def _avdb_items(
@@ -561,14 +686,12 @@ def run_scope_search(
     kw = (keyword or "").strip()
     if not kw:
         raise ValueError("关键词不能为空")
-    # 多取 1 条才能判断「还有下一页」（各源取到 want，合并后 > start+page_size 即 hasMore）
-    want = page * page_size + 1
-    budget_s = min(_SCOPE_BUDGET_MAX_S, _SCOPE_BUDGET_S + (page - 1) * 2.0)
-    sources = SCOPE_SOURCES[scope_key]
-    if source != "all" and source in sources:
-        sources = (source,)
-    sort_key = sort_type if sort_type in ("relevance", "date", "size") else "relevance"
+    if not 1 <= page <= _SCOPE_MAX_PAGE:
+        raise ValueError(f"页码超出允许范围（1-{_SCOPE_MAX_PAGE}）")
+    if not 1 <= page_size <= _SCOPE_MAX_PAGE_SIZE:
+        raise ValueError(f"每页条数超出允许范围（1-{_SCOPE_MAX_PAGE_SIZE}）")
 
+    sort_key = sort_type if sort_type in ("relevance", "date", "size") else "relevance"
     cache_key = (
         scope_key,
         kw.lower(),
@@ -579,6 +702,7 @@ def run_scope_search(
         filter_size,
         source,
     )
+
     now = time.monotonic()
     with _SCOPE_CACHE_LOCK:
         cached = _SCOPE_CACHE.get(cache_key)
@@ -586,6 +710,76 @@ def run_scope_search(
             return copy.deepcopy(cached[1])
         if cached:
             _SCOPE_CACHE.pop(cache_key, None)
+
+        box = _SCOPE_INFLIGHT.get(cache_key)
+        if box is None:
+            box = {"event": threading.Event(), "result": None, "error": None}
+            _SCOPE_INFLIGHT[cache_key] = box
+            is_leader = True
+        else:
+            is_leader = False
+
+    if not is_leader:
+        # 跟随者等待首请求完成；超时则自行计算（有界等待，不永久阻塞/死锁）
+        if box["event"].wait(timeout=_SCOPE_SINGLEFLIGHT_TIMEOUT_S):
+            if box["result"] is not None:
+                return copy.deepcopy(box["result"])
+            if box["error"] is not None:
+                raise box["error"]
+        return _compute_scope_search(
+            scope_key=scope_key,
+            kw=kw,
+            page=page,
+            page_size=page_size,
+            sort_key=sort_key,
+            filter_time=filter_time,
+            filter_size=filter_size,
+            source=source,
+            cache_key=cache_key,
+        )
+
+    try:
+        result = _compute_scope_search(
+            scope_key=scope_key,
+            kw=kw,
+            page=page,
+            page_size=page_size,
+            sort_key=sort_key,
+            filter_time=filter_time,
+            filter_size=filter_size,
+            source=source,
+            cache_key=cache_key,
+        )
+        box["result"] = result
+        return result
+    except Exception as exc:
+        box["error"] = exc
+        raise
+    finally:
+        with _SCOPE_CACHE_LOCK:
+            if _SCOPE_INFLIGHT.get(cache_key) is box:
+                _SCOPE_INFLIGHT.pop(cache_key, None)
+        box["event"].set()
+
+
+def _compute_scope_search(
+    *,
+    scope_key: str,
+    kw: str,
+    page: int,
+    page_size: int,
+    sort_key: str,
+    filter_time: str,
+    filter_size: str,
+    source: str,
+    cache_key: tuple[Any, ...],
+) -> dict[str, Any]:
+    # 多取 1 条才能判断「还有下一页」，同时受 _SCOPE_MAX_WANT 硬上限约束
+    want = min(_SCOPE_MAX_WANT, page * page_size + 1)
+    budget_s = min(_SCOPE_BUDGET_MAX_S, _SCOPE_BUDGET_S + (page - 1) * 2.0)
+    sources = SCOPE_SOURCES[scope_key]
+    if source != "all" and source in sources:
+        sources = (source,)
 
     results: dict[str, list[dict[str, Any]]] = {}
     source_errors: dict[str, str] = {}
@@ -648,7 +842,16 @@ def run_scope_search(
         seen.add(key)
         deduped.append(item)
 
-    if sort_key == "size":
+    if sort_key == "relevance":
+        rank_terms = _keyword_terms(kw)
+
+        def _relevance_key(it: dict[str, Any]) -> tuple[int, int]:
+            title = str(it.get("title") or "")
+            rank = min((name_rank(title, t) for t in rank_terms), default=6)
+            return (rank, len(title))
+
+        deduped.sort(key=_relevance_key)
+    elif sort_key == "size":
         deduped.sort(key=lambda it: it["sizeBytes"], reverse=True)
     elif sort_key == "date":
         deduped.sort(
@@ -691,8 +894,8 @@ def run_scope_search(
 def search_scope(
     scope: str = Query("movie"),
     keyword: str = Query(..., min_length=1),
-    page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1),
+    page: int = Query(1, ge=1, le=_SCOPE_MAX_PAGE),
+    page_size: int = Query(20, ge=1, le=_SCOPE_MAX_PAGE_SIZE),
     sort_type: str = Query("relevance"),
     filter_time: str = Query("all"),
     filter_size: str = Query("all"),

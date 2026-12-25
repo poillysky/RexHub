@@ -1,0 +1,8460 @@
+{
+  "meta": {
+    "function": "app.search.forum_title.clean.clean_forum_zh_title",
+    "non_empty_expected_count": 552,
+    "notes": [
+      "input.actors 为 null 时不传 actors 参数（等价默认 None，不剥末尾女优）；非 null 时为 list，调用时传 actors=list(...)。",
+      "弱模式 allow_weak=True 可保留合集/短题片段，但假壳与元信息残渣仍可能返回空串。"
+    ]
+  },
+  "vectors": [
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "【中文字幕】SSIS-001 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "SSIS-001 高清无码破解版 1080P 2.35GB",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "【中文字幕】SSIS-001 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "[BT种子]SSIS-001 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "[BT种子]SSIS-001 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "【4K】SSIS-001 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "【4K】SSIS-001 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "1080P - 1.5G",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "【合集】SSIS-001 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "【合集】SSIS-001 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "黑客最新发布 50部 SSIS-001 打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "黑客最新发布 50部 SSIS-001 打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "下载地址 SSIS-001 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "下载地址 SSIS-001 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "20240115★SSIS-001 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "20240115★SSIS-001 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "2024-03-05 SSIS-001 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "2024-03-05 SSIS-001 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】SSIS-001 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】SSIS-001 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "亚洲无码 SSIS-001 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "亚洲无码 SSIS-001 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】SSIS-001 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】SSIS-001 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SA國際傳媒) (20230104)SSIS-001 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SA國際傳媒) (20230104)SSIS-001 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": ") (20230104)SSIS-001 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": ") (20230104)SSIS-001 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "（果冻传媒）(SSIS-001) 上海滩往事"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "（果冻传媒）(SSIS-001) 上海滩往事"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "果冻传媒 SSIS-001 魔都夜色"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "果冻传媒 SSIS-001 魔都夜色"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "麻豆传媒 SSIS-001 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "麻豆传媒 SSIS-001 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 上海滩"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 上海滩"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 绿帽"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 绿帽"
+      }
+    },
+    {
+      "expected": "1SSIS-001 初恋那件小事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "1SSIS-001 初恋那件小事"
+      }
+    },
+    {
+      "expected": "1SSIS-001 初恋那件小事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "1SSIS-001 初恋那件小事"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "❤ -1 SSIS-001 极品嫂子"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "❤ -1 SSIS-001 极品嫂子"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "無修正 ブルーレイ 1080P 字幕版",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "无码流出中文字幕听译修正版",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "中文字幕 三上悠亚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "女大学生放学后",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "女大学生放学后 三上悠亞",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "【自购】【115网盘】SSIS-001【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "【自购】【115网盘】SSIS-001【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "［BT磁力］SSIS-001 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "［BT磁力］SSIS-001 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "增强ED2K】SSIS-001 雨夜未班车"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "增强ED2K】SSIS-001 雨夜未班车"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "【无码新片】SSIS-001（无码新片）"
+      }
+    },
+    {
+      "expected": "SSIS-001（无码新片）",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "【无码新片】SSIS-001（无码新片）"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "【】SSIS-001（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "【】SSIS-001（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "MP4/SSIS-001 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "MP4/SSIS-001 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "1080P - SSIS-001 青涩时代"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "1080P - SSIS-001 青涩时代"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "★★ SSIS-001 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "★★ SSIS-001 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 年糕妈妈"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 年糕妈妈"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "无码 SSIS-001 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "无码 SSIS-001 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "SSIS-001 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "三上悠亚 26歳",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SSIS-001",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SSIS-001",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "【中文字幕】IPX-123 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "IPX-123 高清无码破解版 1080P 2.35GB",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "【中文字幕】IPX-123 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "[BT种子]IPX-123 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "[BT种子]IPX-123 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "【4K】IPX-123 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "【4K】IPX-123 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "1080P - 1.5G",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "【合集】IPX-123 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "【合集】IPX-123 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "黑客最新发布 50部 IPX-123 打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "黑客最新发布 50部 IPX-123 打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "下载地址 IPX-123 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "下载地址 IPX-123 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "20240115★IPX-123 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "20240115★IPX-123 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "2024-03-05 IPX-123 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "2024-03-05 IPX-123 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】IPX-123 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】IPX-123 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "亚洲无码 IPX-123 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "亚洲无码 IPX-123 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】IPX-123 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】IPX-123 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "SA國際傳媒) (20230104)IPX-123 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "SA國際傳媒) (20230104)IPX-123 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": ") (20230104)IPX-123 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": ") (20230104)IPX-123 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "（果冻传媒）(IPX-123) 上海滩往事"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "（果冻传媒）(IPX-123) 上海滩往事"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "果冻传媒 IPX-123 魔都夜色"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "果冻传媒 IPX-123 魔都夜色"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "麻豆传媒 IPX-123 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "麻豆传媒 IPX-123 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 上海滩"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 上海滩"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 绿帽"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 绿帽"
+      }
+    },
+    {
+      "expected": "1IPX-123 初恋那件小事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "1IPX-123 初恋那件小事"
+      }
+    },
+    {
+      "expected": "1IPX-123 初恋那件小事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "1IPX-123 初恋那件小事"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "❤ -1 IPX-123 极品嫂子"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "❤ -1 IPX-123 极品嫂子"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "無修正 ブルーレイ 1080P 字幕版",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "无码流出中文字幕听译修正版",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "中文字幕 三上悠亚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "女大学生放学后",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "女大学生放学后 三上悠亞",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "【自购】【115网盘】IPX-123【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "【自购】【115网盘】IPX-123【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "［BT磁力］IPX-123 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "［BT磁力］IPX-123 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "增强ED2K】IPX-123 雨夜未班车"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "增强ED2K】IPX-123 雨夜未班车"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "【无码新片】IPX-123（无码新片）"
+      }
+    },
+    {
+      "expected": "IPX-123（无码新片）",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "【无码新片】IPX-123（无码新片）"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "【】IPX-123（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "【】IPX-123（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "MP4/IPX-123 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "MP4/IPX-123 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "1080P - IPX-123 青涩时代"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "1080P - IPX-123 青涩时代"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "★★ IPX-123 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "★★ IPX-123 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 年糕妈妈"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 年糕妈妈"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "无码 IPX-123 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "无码 IPX-123 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "IPX-123 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "IPX-123 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "三上悠亚 26歳",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "IPX-123",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "IPX-123",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "【中文字幕】HEYZO-3291 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "HEYZO-3291 高清无码破解版 1080P 2.35GB",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "【中文字幕】HEYZO-3291 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "[BT种子]HEYZO-3291 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "[BT种子]HEYZO-3291 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "【4K】HEYZO-3291 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "【4K】HEYZO-3291 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "1080P - 1.5G",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "【合集】HEYZO-3291 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "【合集】HEYZO-3291 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "黑客最新发布 50部 HEYZO-3291 打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "黑客最新发布 50部 HEYZO-3291 打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "下载地址 HEYZO-3291 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "下载地址 HEYZO-3291 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "20240115★HEYZO-3291 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "20240115★HEYZO-3291 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "2024-03-05 HEYZO-3291 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "2024-03-05 HEYZO-3291 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】HEYZO-3291 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】HEYZO-3291 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "亚洲无码 HEYZO-3291 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "亚洲无码 HEYZO-3291 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】HEYZO-3291 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】HEYZO-3291 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "SA國際傳媒) (20230104)HEYZO-3291 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "SA國際傳媒) (20230104)HEYZO-3291 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": ") (20230104)HEYZO-3291 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": ") (20230104)HEYZO-3291 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "（果冻传媒）(HEYZO-3291) 上海滩往事"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "（果冻传媒）(HEYZO-3291) 上海滩往事"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "果冻传媒 HEYZO-3291 魔都夜色"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "果冻传媒 HEYZO-3291 魔都夜色"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "麻豆传媒 HEYZO-3291 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "麻豆传媒 HEYZO-3291 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 上海滩"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 上海滩"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 绿帽"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 绿帽"
+      }
+    },
+    {
+      "expected": "1HEYZO-3291 初恋那件小事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "1HEYZO-3291 初恋那件小事"
+      }
+    },
+    {
+      "expected": "1HEYZO-3291 初恋那件小事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "1HEYZO-3291 初恋那件小事"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "❤ -1 HEYZO-3291 极品嫂子"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "❤ -1 HEYZO-3291 极品嫂子"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "無修正 ブルーレイ 1080P 字幕版",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "无码流出中文字幕听译修正版",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "中文字幕 三上悠亚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "女大学生放学后",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "女大学生放学后 三上悠亞",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "【自购】【115网盘】HEYZO-3291【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "【自购】【115网盘】HEYZO-3291【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "［BT磁力］HEYZO-3291 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "［BT磁力］HEYZO-3291 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "增强ED2K】HEYZO-3291 雨夜未班车"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "增强ED2K】HEYZO-3291 雨夜未班车"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "【无码新片】HEYZO-3291（无码新片）"
+      }
+    },
+    {
+      "expected": "HEYZO-3291（无码新片）",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "【无码新片】HEYZO-3291（无码新片）"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "【】HEYZO-3291（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "【】HEYZO-3291（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "MP4/HEYZO-3291 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "MP4/HEYZO-3291 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "1080P - HEYZO-3291 青涩时代"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "1080P - HEYZO-3291 青涩时代"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "★★ HEYZO-3291 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "★★ HEYZO-3291 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 年糕妈妈"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 年糕妈妈"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "无码 HEYZO-3291 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "无码 HEYZO-3291 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "HEYZO-3291 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "三上悠亚 26歳",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "HEYZO-3291",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "HEYZO-3291",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "【中文字幕】FC2-PPV-1234567 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "FC2-PPV-1234567 高清无码破解版 1080P 2.35GB",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "【中文字幕】FC2-PPV-1234567 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "[BT种子]FC2-PPV-1234567 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "[BT种子]FC2-PPV-1234567 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "【4K】FC2-PPV-1234567 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "【4K】FC2-PPV-1234567 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "1080P - 1.5G",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "【合集】FC2-PPV-1234567 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "【合集】FC2-PPV-1234567 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "黑客最新发布 50部 FC2-PPV-1234567 打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "黑客最新发布 50部 FC2-PPV-1234567 打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "下载地址 FC2-PPV-1234567 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "下载地址 FC2-PPV-1234567 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "20240115★FC2-PPV-1234567 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "20240115★FC2-PPV-1234567 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "2024-03-05 FC2-PPV-1234567 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "2024-03-05 FC2-PPV-1234567 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】FC2-PPV-1234567 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】FC2-PPV-1234567 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "亚洲无码 FC2-PPV-1234567 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "亚洲无码 FC2-PPV-1234567 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】FC2-PPV-1234567 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】FC2-PPV-1234567 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "SA國際傳媒) (20230104)FC2-PPV-1234567 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "SA國際傳媒) (20230104)FC2-PPV-1234567 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": ") (20230104)FC2-PPV-1234567 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": ") (20230104)FC2-PPV-1234567 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "（果冻传媒）(FC2-PPV-1234567) 上海滩往事"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "（果冻传媒）(FC2-PPV-1234567) 上海滩往事"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "果冻传媒 FC2-PPV-1234567 魔都夜色"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "果冻传媒 FC2-PPV-1234567 魔都夜色"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "麻豆传媒 FC2-PPV-1234567 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "麻豆传媒 FC2-PPV-1234567 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 上海滩"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 上海滩"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 绿帽"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 绿帽"
+      }
+    },
+    {
+      "expected": "1FC2-PPV-1234567 初恋那件小事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "1FC2-PPV-1234567 初恋那件小事"
+      }
+    },
+    {
+      "expected": "1FC2-PPV-1234567 初恋那件小事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "1FC2-PPV-1234567 初恋那件小事"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "❤ -1 FC2-PPV-1234567 极品嫂子"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "❤ -1 FC2-PPV-1234567 极品嫂子"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "無修正 ブルーレイ 1080P 字幕版",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "无码流出中文字幕听译修正版",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "中文字幕 三上悠亚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "女大学生放学后",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "女大学生放学后 三上悠亞",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "【自购】【115网盘】FC2-PPV-1234567【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "【自购】【115网盘】FC2-PPV-1234567【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "［BT磁力］FC2-PPV-1234567 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "［BT磁力］FC2-PPV-1234567 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "增强ED2K】FC2-PPV-1234567 雨夜未班车"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "增强ED2K】FC2-PPV-1234567 雨夜未班车"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "【无码新片】FC2-PPV-1234567（无码新片）"
+      }
+    },
+    {
+      "expected": "FC2-PPV-1234567（无码新片）",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "【无码新片】FC2-PPV-1234567（无码新片）"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "【】FC2-PPV-1234567（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "【】FC2-PPV-1234567（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "MP4/FC2-PPV-1234567 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "MP4/FC2-PPV-1234567 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "1080P - FC2-PPV-1234567 青涩时代"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "1080P - FC2-PPV-1234567 青涩时代"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "★★ FC2-PPV-1234567 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "★★ FC2-PPV-1234567 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 年糕妈妈"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 年糕妈妈"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "无码 FC2-PPV-1234567 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "无码 FC2-PPV-1234567 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "FC2-PPV-1234567 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "三上悠亚 26歳",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "FC2-PPV-1234567",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "FC2-PPV-1234567",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "【中文字幕】MIDV_456 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "MIDV_456 高清无码破解版 1080P 2.35GB",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "【中文字幕】MIDV_456 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "[BT种子]MIDV_456 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "[BT种子]MIDV_456 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "【4K】MIDV_456 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "【4K】MIDV_456 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "MIDV_456 - 1080P - 1.5G",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "【合集】MIDV_456 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "【合集】MIDV_456 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "黑客最新发布 50部 MIDV_456 打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "黑客最新发布 50部 MIDV_456 打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "下载地址 MIDV_456 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "下载地址 MIDV_456 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "20240115★MIDV_456 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "20240115★MIDV_456 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "2024-03-05 MIDV_456 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "2024-03-05 MIDV_456 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】MIDV_456 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】MIDV_456 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "亚洲无码 MIDV_456 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "亚洲无码 MIDV_456 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】MIDV_456 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】MIDV_456 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "SA國際傳媒) (20230104)MIDV_456 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "SA國際傳媒) (20230104)MIDV_456 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": ") (20230104)MIDV_456 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": ") (20230104)MIDV_456 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "（果冻传媒）(MIDV_456) 上海滩往事"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "（果冻传媒）(MIDV_456) 上海滩往事"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "果冻传媒 MIDV_456 魔都夜色"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "果冻传媒 MIDV_456 魔都夜色"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "麻豆传媒 MIDV_456 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "麻豆传媒 MIDV_456 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 上海滩"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 上海滩"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 绿帽"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 绿帽"
+      }
+    },
+    {
+      "expected": "1MIDV_456 初恋那件小事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "1MIDV_456 初恋那件小事"
+      }
+    },
+    {
+      "expected": "1MIDV_456 初恋那件小事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "1MIDV_456 初恋那件小事"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "❤ -1 MIDV_456 极品嫂子"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "❤ -1 MIDV_456 极品嫂子"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "MIDV_456 無修正 ブルーレイ 1080P 字幕版",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "MIDV_456 无码流出中文字幕听译修正版",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "中文字幕 三上悠亚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "女大学生放学后",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "女大学生放学后 三上悠亞",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "【自购】【115网盘】MIDV_456【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "【自购】【115网盘】MIDV_456【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "［BT磁力］MIDV_456 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "［BT磁力］MIDV_456 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "增强ED2K】MIDV_456 雨夜未班车"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "增强ED2K】MIDV_456 雨夜未班车"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "【无码新片】MIDV_456（无码新片）"
+      }
+    },
+    {
+      "expected": "MIDV_456（无码新片）",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "【无码新片】MIDV_456（无码新片）"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "【】MIDV_456（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "【】MIDV_456（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MP4/MIDV_456 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MP4/MIDV_456 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "1080P - MIDV_456 青涩时代"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "1080P - MIDV_456 青涩时代"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "★★ MIDV_456 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "★★ MIDV_456 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 年糕妈妈"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 年糕妈妈"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "无码 MIDV_456 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "无码 MIDV_456 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "MIDV_456 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "三上悠亚 26歳",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MIDV-456",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MIDV-456",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "H0930- 清纯少女的爱情故事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "H0930- 清纯少女的爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "【中文字幕】H0930-ki123456 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "【中文字幕】H0930-ki123456 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "H0930- 新婚夫妇的旅行日记",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "[BT种子]H0930-ki123456 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "H0930- 新婚夫妇的旅行日记",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "[BT种子]H0930-ki123456 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "H0930- 雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "【4K】H0930-ki123456 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "H0930- 雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "【4K】H0930-ki123456 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "【合集】H0930-ki123456 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "【合集】H0930-ki123456 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 H0930- 打包",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "黑客最新发布 50部 H0930-ki123456 打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 H0930- 打包",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "黑客最新发布 50部 H0930-ki123456 打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "下载地址 H0930-ki123456 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "下载地址 H0930-ki123456 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "H0930- 完整版中文字幕★",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "20240115★H0930-ki123456 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "H0930- 完整版中文字幕★",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "20240115★H0930-ki123456 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "H0930- 午夜食堂的秘密",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "2024-03-05 H0930-ki123456 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "H0930- 午夜食堂的秘密",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "2024-03-05 H0930-ki123456 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "【磁 力】H0930- 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】H0930-ki123456 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "【磁 力】H0930- 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】H0930-ki123456 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "H0930- 极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "亚洲无码 H0930-ki123456 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "H0930- 极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "亚洲无码 H0930-ki123456 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "H0930- 春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】H0930-ki123456 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "H0930- 春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】H0930-ki123456 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "H0930- 期末复习的夜晚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "SA國際傳媒) (20230104)H0930-ki123456 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "H0930- 期末复习的夜晚",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "SA國際傳媒) (20230104)H0930-ki123456 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "H0930- 不完美的婚姻",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": ") (20230104)H0930-ki123456 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "H0930- 不完美的婚姻",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": ") (20230104)H0930-ki123456 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "（ (H0930- ) 上海滩往事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "（果冻传媒）(H0930-ki123456) 上海滩往事"
+      }
+    },
+    {
+      "expected": "（ (H0930- ) 上海滩往事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "（果冻传媒）(H0930-ki123456) 上海滩往事"
+      }
+    },
+    {
+      "expected": "H0930- 魔都夜色",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "果冻传媒 H0930-ki123456 魔都夜色"
+      }
+    },
+    {
+      "expected": "H0930- 魔都夜色",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "果冻传媒 H0930-ki123456 魔都夜色"
+      }
+    },
+    {
+      "expected": "H0930- 朋友的妻子【 】",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "麻豆传媒 H0930-ki123456 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "H0930- 朋友的妻子【 】",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "麻豆传媒 H0930-ki123456 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "H0930- 上海滩",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 上海滩"
+      }
+    },
+    {
+      "expected": "H0930- 上海滩",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 上海滩"
+      }
+    },
+    {
+      "expected": "H0930- 绿帽",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 绿帽"
+      }
+    },
+    {
+      "expected": "H0930- 绿帽",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 绿帽"
+      }
+    },
+    {
+      "expected": "1H0930- 初恋那件小事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "1H0930-ki123456 初恋那件小事"
+      }
+    },
+    {
+      "expected": "1H0930- 初恋那件小事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "1H0930-ki123456 初恋那件小事"
+      }
+    },
+    {
+      "expected": "❤ -1 H0930- 极品嫂子",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "❤ -1 H0930-ki123456 极品嫂子"
+      }
+    },
+    {
+      "expected": "❤ -1 H0930- 极品嫂子",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "❤ -1 H0930-ki123456 极品嫂子"
+      }
+    },
+    {
+      "expected": "H0930- 宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "H0930- 宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "H0930- 無",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "H0930- 無",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "H0930- 中文字幕 三上悠亚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "H0930- 中文字幕",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "H0930- 女大学生放学后",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "H0930- 女大学生放学后 三上悠亞",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "H0930- 青涩回忆 明日花绮罗",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "H0930- 青涩回忆 明日花绮罗",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "H0930- 温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "【自购】【115网盘】H0930-ki123456【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "H0930- 温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "【自购】【115网盘】H0930-ki123456【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "H0930- 桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "［BT磁力］H0930-ki123456 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "H0930- 桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "［BT磁力］H0930-ki123456 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "H0930- 雨夜未班车",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "增强ED2K】H0930-ki123456 雨夜未班车"
+      }
+    },
+    {
+      "expected": "H0930- 雨夜未班车",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "增强ED2K】H0930-ki123456 雨夜未班车"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "【无码新片】H0930-ki123456（无码新片）"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "【无码新片】H0930-ki123456（无码新片）"
+      }
+    },
+    {
+      "expected": "【】H0930- 午后阳光",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "【】H0930-ki123456（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "【】H0930- 午后阳光",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "【】H0930-ki123456（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "/H0930- 春日野炊",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "MP4/H0930-ki123456 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "/H0930- 春日野炊",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "MP4/H0930-ki123456 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "H0930- 青涩时代",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "1080P - H0930-ki123456 青涩时代"
+      }
+    },
+    {
+      "expected": "H0930- 青涩时代",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "1080P - H0930-ki123456 青涩时代"
+      }
+    },
+    {
+      "expected": "H0930- 日本女子的一天",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "H0930- 日本女子的一天",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "H0930- 夏日烟火大会",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "★★ H0930-ki123456 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "H0930- 夏日烟火大会",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "★★ H0930-ki123456 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "H0930- 年糕妈妈",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 年糕妈妈"
+      }
+    },
+    {
+      "expected": "H0930- 年糕妈妈",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 年糕妈妈"
+      }
+    },
+    {
+      "expected": "H0930- 绿野仙踪",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "无码 H0930-ki123456 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "H0930- 绿野仙踪",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "无码 H0930-ki123456 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 麻豆传媒"
+      }
+    },
+    {
+      "expected": "H0930- 一本道",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 一本道"
+      }
+    },
+    {
+      "expected": "H0930- 一本道",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "H0930-ki123456 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "三上悠亚 26歳",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "H0930-ki123456",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "H0930-ki123456",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "【中文字幕】MD-012 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "MD-012 高清无码破解版 1080P 2.35GB",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "【中文字幕】MD-012 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "[BT种子]MD-012 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "[BT种子]MD-012 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "【4K】MD-012 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "【4K】MD-012 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "1080P - 1.5G",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "【合集】MD-012 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "【合集】MD-012 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "黑客最新发布 50部 MD-012 打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "黑客最新发布 50部 MD-012 打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "下载地址 MD-012 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "下载地址 MD-012 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "20240115★MD-012 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "20240115★MD-012 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "2024-03-05 MD-012 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "2024-03-05 MD-012 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】MD-012 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】MD-012 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "亚洲无码 MD-012 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "亚洲无码 MD-012 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】MD-012 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】MD-012 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "SA國際傳媒) (20230104)MD-012 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "SA國際傳媒) (20230104)MD-012 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": ") (20230104)MD-012 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": ") (20230104)MD-012 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "（果冻传媒）(MD-012) 上海滩往事"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "（果冻传媒）(MD-012) 上海滩往事"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "果冻传媒 MD-012 魔都夜色"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "果冻传媒 MD-012 魔都夜色"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "麻豆传媒 MD-012 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "麻豆传媒 MD-012 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 上海滩"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 上海滩"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 绿帽"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 绿帽"
+      }
+    },
+    {
+      "expected": "1MD-012 初恋那件小事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "1MD-012 初恋那件小事"
+      }
+    },
+    {
+      "expected": "1MD-012 初恋那件小事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "1MD-012 初恋那件小事"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "❤ -1 MD-012 极品嫂子"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "❤ -1 MD-012 极品嫂子"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "無修正 ブルーレイ 1080P 字幕版",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "无码流出中文字幕听译修正版",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "中文字幕 三上悠亚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "女大学生放学后",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "女大学生放学后 三上悠亞",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "【自购】【115网盘】MD-012【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "【自购】【115网盘】MD-012【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "［BT磁力］MD-012 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "［BT磁力］MD-012 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "增强ED2K】MD-012 雨夜未班车"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "增强ED2K】MD-012 雨夜未班车"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "【无码新片】MD-012（无码新片）"
+      }
+    },
+    {
+      "expected": "MD-012（无码新片）",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "【无码新片】MD-012（无码新片）"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "【】MD-012（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "【】MD-012（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MP4/MD-012 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MP4/MD-012 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "1080P - MD-012 青涩时代"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "1080P - MD-012 青涩时代"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "★★ MD-012 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "★★ MD-012 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 年糕妈妈"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 年糕妈妈"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "无码 MD-012 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "无码 MD-012 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "MD-012 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "MD-012 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "三上悠亚 26歳",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "MD-012",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "MD-012",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "清纯少女的爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 清纯少女的爱情故事"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "【中文字幕】SONE-777 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "SONE-777 高清无码破解版 1080P 2.35GB",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "【中文字幕】SONE-777 高清无码破解版 1080P 2.35GB"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "[BT种子]SONE-777 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "新婚夫妇的旅行日记",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "[BT种子]SONE-777 新婚夫妇的旅行日记 [MP4/1080P]"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "【4K】SONE-777 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "雨后街头的邂逅",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "【4K】SONE-777 【AI画质修复】 雨后街头的邂逅 4.2G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "1080P - 1.5G",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 - 1080P - 1.5G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777.mp4"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 汇总"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "【合集】SONE-777 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "【合集】SONE-777 共10部 大合集打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "黑客最新发布 50部 SONE-777 打包"
+      }
+    },
+    {
+      "expected": "黑客最新发布 50部 打包",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "黑客最新发布 50部 SONE-777 打包"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "下载地址 SONE-777 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "下载地址 SONE-777 作品合集更新至12月"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "20240115★SONE-777 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "完整版中文字幕★",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "20240115★SONE-777 完整版中文字幕★"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "2024-03-05 SONE-777 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "午夜食堂的秘密",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "2024-03-05 SONE-777 午夜食堂的秘密【1V/2.5GB】"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】SONE-777 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "【磁 力】 温柔的邻居太太",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "[HD/926MB] 【HD版/3.15GB】【磁 力】SONE-777 温柔的邻居太太"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "亚洲无码 SONE-777 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "极品少妇的诱惑 3.8G/1V/25分钟",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "亚洲无码 SONE-777 极品少妇的诱惑 3.8G/1V/25分钟"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】SONE-777 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "春日祭典 4.39 GB/1V/26分钟（无右括号",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "【破解/调色/ED2K/Lada0.90】【CPU自转码H265/115ED2K链接】SONE-777 春日祭典 4.39 GB/1V/26分钟（无右括号"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SA國際傳媒) (20230104)SONE-777 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "期末复习的夜晚",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SA國際傳媒) (20230104)SONE-777 期末复习的夜晚"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": ") (20230104)SONE-777 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "不完美的婚姻",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": ") (20230104)SONE-777 不完美的婚姻"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "（果冻传媒）(SONE-777) 上海滩往事"
+      }
+    },
+    {
+      "expected": "（ 上海滩往事",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "（果冻传媒）(SONE-777) 上海滩往事"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "果冻传媒 SONE-777 魔都夜色"
+      }
+    },
+    {
+      "expected": "魔都夜色",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "果冻传媒 SONE-777 魔都夜色"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "麻豆传媒 SONE-777 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "朋友的妻子【 】",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "麻豆传媒 SONE-777 朋友的妻子【麻豆传媒】"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 上海滩"
+      }
+    },
+    {
+      "expected": "上海滩",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 上海滩"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 绿帽"
+      }
+    },
+    {
+      "expected": "绿帽",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 绿帽"
+      }
+    },
+    {
+      "expected": "1SONE-777 初恋那件小事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "1SONE-777 初恋那件小事"
+      }
+    },
+    {
+      "expected": "1SONE-777 初恋那件小事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "1SONE-777 初恋那件小事"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "❤ -1 SONE-777 极品嫂子"
+      }
+    },
+    {
+      "expected": "极品嫂子",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "❤ -1 SONE-777 极品嫂子"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "宫本-东京爱情故事",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 宫本-东京爱情故事 — 特别篇"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "無修正 ブルーレイ 1080P 字幕版",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 無修正 ブルーレイ 1080P 字幕版"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "无码流出中文字幕听译修正版",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 无码流出中文字幕听译修正版"
+      }
+    },
+    {
+      "expected": "中文字幕 三上悠亚",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 中文字幕 三上悠亚"
+      }
+    },
+    {
+      "expected": "女大学生放学后",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "女大学生放学后 三上悠亞",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 女大学生放学后 三上悠亞"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "青涩回忆 明日花绮罗",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 青涩回忆 明日花绮罗 1.8GB"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "【自购】【115网盘】SONE-777【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "温泉旅馆的周末",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "【自购】【115网盘】SONE-777【HD/3.2G】温泉旅馆的周末"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "［BT磁力］SONE-777 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "桃子味的夏天 -4K60fps",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "［BT磁力］SONE-777 桃子味的夏天 -4K60fps-"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "增强ED2K】SONE-777 雨夜未班车"
+      }
+    },
+    {
+      "expected": "雨夜未班车",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "增强ED2K】SONE-777 雨夜未班车"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "【无码新片】SONE-777（无码新片）"
+      }
+    },
+    {
+      "expected": "SONE-777（无码新片）",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "【无码新片】SONE-777（无码新片）"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "【】SONE-777（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "【】 午后阳光",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "【】SONE-777（ ）午后阳光"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "MP4/SONE-777 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "/ 春日野炊",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "MP4/SONE-777 【MP4/中文字幕】春日野炊"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "1080P - SONE-777 青涩时代"
+      }
+    },
+    {
+      "expected": "青涩时代",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "1080P - SONE-777 青涩时代"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "日本女子的一天",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 1920x1080 (1080P) 日本女子的一天"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "★★ SONE-777 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "夏日烟火大会",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "★★ SONE-777 夏日烟火大会 ★★"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 年糕妈妈"
+      }
+    },
+    {
+      "expected": "年糕妈妈",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 年糕妈妈"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "无码 SONE-777 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "绿野仙踪",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "无码 SONE-777 绿野仙踪 0.8G"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "SONE-777 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "SONE-777 一本道"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "麻豆传媒"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "三上悠亚 26歳",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "三上悠亚 26歳"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": null,
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亚"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": "短"
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "三上悠亞",
+          "三上悠亚"
+        ],
+        "allow_weak": false,
+        "code": "SONE-777",
+        "raw": ""
+      }
+    },
+    {
+      "expected": "",
+      "input": {
+        "actors": [
+          "明日花绮罗",
+          "明日花キララ"
+        ],
+        "allow_weak": true,
+        "code": "SONE-777",
+        "raw": ""
+      }
+    }
+  ]
+}

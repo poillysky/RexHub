@@ -1,0 +1,46 @@
+[package]
+name = "rexhub-server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+tokio.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+anyhow.workspace = true
+tracing.workspace = true
+bytes.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+rexhub-core.workspace = true
+rexhub-text.workspace = true
+rexhub-search.workspace = true
+rexhub-media.workspace = true
+rexhub-pan.workspace = true
+rexhub-auth.workspace = true
+rexhub-system.workspace = true
+rexhub-mcp.workspace = true
+axum.workspace = true
+axum-core.workspace = true
+tower.workspace = true
+tower-http.workspace = true
+reqwest.workspace = true
+http.workspace = true
+http-body.workspace = true
+http-body-util.workspace = true
+futures.workspace = true
+tokio-util.workspace = true
+url.workspace = true
+tracing-subscriber.workspace = true
+dashmap.workspace = true
+
+[dev-dependencies]
+sqlx.workspace = true
+tempfile.workspace = true
+tokio.workspace = true
+serde_json.workspace = true
+tower.workspace = true
+reqwest.workspace = true

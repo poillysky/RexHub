@@ -61,14 +61,13 @@ RexHub 后端内置 Streamable HTTP MCP 端点，供 DeepSeek Harness（DSH）�
 | 能力 | 原因 |
 |---|---|
 | RexHub `p115_save`、`/api/p115/*`（115 文件/转存/离线） | 115 写入统一交给 115 网盘管理 MCP（`@115master/mcp`），避免同账号双客户端叠加请求 |
-| MoviePilot PT 搜索/下载、MorePlay 播放源、短剧/片花、播放代理、翻译 | 非资源发现主链路，或涉及播放/写入 |
+| MoviePilot PT 搜索/下载、MorePlay 播放源、短剧/片花、播放代理 | 非资源发现主链路，或涉及播放/写入 |
 | 设置、用户、插件、服务管理接口 | 管理面不对外暴露 |
-| 小花 AI 对话 | DSH 本身就是对话端，不需要再调 RexHub 的 LLM 对话接口 |
 | AVDB 榜单/最新/演员库浏览等展示接口 | 已由 `scope=maker` + `av_*` 覆盖主要检索；需要可再加 |
 
 ## 鉴权与「API 直接登录」
 
-- **设置页生成的 API Key（推荐给其他服务）**：PWA「更多 → 权限管理 → API 生成」创建命名令牌（`rxh_` 前缀，明文只显示一次），其他服务携带 `Authorization: Bearer <API Key>` 即可调用所有需要登录的 REST API 与 `/api/mcp`，权限与该账号一致，可随时在设置页撤销。
+- **设置页生成的 API Key（推荐给其他服务）**：PWA「更多 → 权限管理 → API 生成」创建命名令牌（`rxh_` 前缀，明文只显示一次）。令牌默认 `read` 只读作用域（仅 GET/HEAD/OPTIONS 与只读 `/api/mcp`），需要写操作时在创建时选择 `full` 完整权限；有效期 90 天，修改密码或管理员重置密码会吊销该用户全部 API 令牌，也可随时在设置页撤销。
 - **DSH 静态 token**：也可继续配置 `REXHUB_MCP_TOKEN` 环境变量，带 `Authorization: Bearer <token>` 直连 `/api/mcp`。
 - **REST / 需要用户会话的场景**：`POST /api/auth/login`（JSON：`{"username":"...","password":"..."}`）会返回 `data.token`，该 token 可直接作为 `Authorization: Bearer <token>` 调所有需要登录的 REST API 与 `/api/mcp`，有效期 30 天（Cookie 会话同源）。
 
@@ -99,7 +98,7 @@ curl -i -X POST http://192.168.2.38:3020/api/mcp \
   -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"smoke","version":"1"}}}'
 ```
 
-4. `web_search` 需要在 RexHub「设置 → AI 模型 → 小花」里启用网络搜索（NAS 上已有 SearXNG `http://192.168.2.38:8085`）；`media_*` 依赖 MoviePilot 设置（NAS 上已配置）。
+4. `web_search` 需要配置网络搜索（`GET/PUT /api/settings/web-search`，管理员；设置键 `web.search`，读取时兼容旧版设置键，NAS 上已有 SearXNG `http://192.168.2.38:8085`）；`media_*` 依赖 MoviePilot 设置（NAS 上已配置）。
 
 ## DSH 接入
 
@@ -124,9 +123,4 @@ curl -i -X POST http://192.168.2.38:3020/api/mcp \
 
 ## 测试
 
-```bash
-cd server/api
-.venv/bin/python -m unittest discover -s tests
-```
-
-`tests/test_mcp_api.py` 覆盖 Bearer 鉴权与只读工具注册；本地已用 MCP Python SDK 验证直连与 Next `/api` 代理两种链路。
+`server/api` 的 Python 实现已遗弃、不再维护，其测试仅作历史留档，日常回归请使用 Rust 后端测试。

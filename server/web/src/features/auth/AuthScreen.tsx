@@ -17,7 +17,7 @@ type Phase = 'gate' | 'login' | 'register';
 type NavDir = 'push' | 'pop';
 type DocKind = 'terms' | 'privacy';
 
-const PUSH_MS = 360;
+const PUSH_MS = 250;
 const BRAND = 'RexHub';
 
 const DOC_TITLES: Record<DocKind, string> = {
@@ -27,15 +27,15 @@ const DOC_TITLES: Record<DocKind, string> = {
 
 const DOC_TEXT: Record<DocKind, string[]> = {
   terms: [
-    '本系统为私人自部署工具，仅限持有有效邀请码的用户注册使用。',
-    '请勿转借账号或邀请码，请勿用于任何违法用途。',
-    '管理员可随时停用或删除账号。',
+    '本系统为私人自部署工具，首次部署由部署者创建管理员账号，其余账号由管理员创建。',
+    '请勿转借账号，请勿用于任何违法用途。',
+    '管理员可随时重置密码、强制下线或删除账号。',
   ],
   privacy: [
     '账号、会话与设置仅保存在部署者自己的服务器（SQLite 元库），不会上传到外部服务。',
     '本系统不接入第三方统计或广告。',
     '搜索、播放会请求你在设置页配置的第三方服务，其数据处理受对应服务条款约束。',
-    '管理员删除账号时会一并删除该账号的会话记录。',
+    '管理员删除账号时会一并删除该账号的会话与 API 令牌记录。',
   ],
 };
 
@@ -71,7 +71,7 @@ export function AuthScreen() {
 
   useEffect(() => {
     if (gateActionsSettled || phase !== 'gate') return;
-    const id = window.setTimeout(() => setGateActionsSettled(true), 800);
+    const id = window.setTimeout(() => setGateActionsSettled(true), 250);
     return () => window.clearTimeout(id);
   }, [phase, gateActionsSettled]);
 
@@ -125,9 +125,20 @@ export function AuthScreen() {
     e.preventDefault();
     if (submitting) return;
     if (!requireAgree()) return;
-    if (phase === 'register' && password !== confirmPassword) {
-      setError('两次输入的密码不一致');
-      return;
+    if (phase === 'register') {
+      const chars = Array.from(password).length;
+      if (chars < 8 || chars > 128) {
+        setError('密码须为 8–128 位');
+        return;
+      }
+      if (new TextEncoder().encode(password).length > 72) {
+        setError('密码过长：最多 72 字节（中文约 24 个字符）');
+        return;
+      }
+      if (password !== confirmPassword) {
+        setError('两次输入的密码不一致');
+        return;
+      }
     }
     setSubmitting(true);
     setError('');
@@ -165,7 +176,7 @@ export function AuthScreen() {
             />
           </div>
           <h1 className="login-brand">{BRAND}</h1>
-          <p className="login-tagline">资源检索 · 磁力收藏</p>
+          <p className="login-tagline">资源检索，磁力收藏</p>
         </div>
         <div className="login-gate-spacer" aria-hidden />
         <div

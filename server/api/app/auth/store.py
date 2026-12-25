@@ -247,6 +247,9 @@ def public_user(user: dict[str, Any]) -> dict[str, Any]:
 
 API_TOKEN_PREFIX = "rxh_"
 API_TOKEN_NAME_MAX = 40
+API_TOKEN_DAYS = 90
+API_TOKEN_SCOPE_READ = "read"
+API_TOKEN_SCOPE_FULL = "full"
 
 
 def _api_token_row(row: Any) -> dict[str, Any]:
@@ -254,6 +257,8 @@ def _api_token_row(row: Any) -> dict[str, Any]:
         "id": row["id"],
         "name": row["name"],
         "prefix": row["token_prefix"],
+        "scope": row["scope"] or API_TOKEN_SCOPE_READ,
+        "expires_at": row["expires_at"],
         "created_at": row["created_at"],
         "last_used_at": row["last_used_at"],
     }
@@ -263,7 +268,7 @@ def list_api_tokens(user_id: int) -> list[dict[str, Any]]:
     with connect() as conn:
         rows = conn.execute(
             """
-            SELECT id, name, token_prefix, created_at, last_used_at
+            SELECT id, name, token_prefix, scope, expires_at, created_at, last_used_at
             FROM api_tokens
             WHERE user_id = ?
             ORDER BY id DESC
@@ -273,27 +278,31 @@ def list_api_tokens(user_id: int) -> list[dict[str, Any]]:
     return [_api_token_row(r) for r in rows]
 
 
-def create_api_token(user_id: int, name: str) -> dict[str, Any]:
+def create_api_token(user_id: int, name: str, scope: str = API_TOKEN_SCOPE_READ) -> dict[str, Any]:
     """生成 API Key：明文只返回这一次，库里只存哈希与展示用前缀。"""
     label = name.strip()
     if not label:
         raise ValueError("请填写令牌名称")
     if len(label) > API_TOKEN_NAME_MAX:
         raise ValueError(f"令牌名称最多 {API_TOKEN_NAME_MAX} 个字符")
+    normalized_scope = scope.strip().lower()
+    if normalized_scope not in {API_TOKEN_SCOPE_READ, API_TOKEN_SCOPE_FULL}:
+        raise ValueError("scope 必须是 read 或 full")
     raw = API_TOKEN_PREFIX + secrets.token_urlsafe(32)
     prefix = raw[: len(API_TOKEN_PREFIX) + 6]
+    expires_at = _fmt(_utc_now() + timedelta(days=API_TOKEN_DAYS))
     with connect() as conn:
         cur = conn.execute(
             """
-            INSERT INTO api_tokens (user_id, name, token_hash, token_prefix)
-            VALUES (?, ?, ?, ?)
+            INSERT INTO api_tokens (user_id, name, token_hash, token_prefix, scope, expires_at)
+            VALUES (?, ?, ?, ?, ?, ?)
             """,
-            (user_id, label, hash_token(raw), prefix),
+            (user_id, label, hash_token(raw), prefix, normalized_scope, expires_at),
         )
         conn.commit()
         row = conn.execute(
             """
-            SELECT id, name, token_prefix, created_at, last_used_at
+            SELECT id, name, token_prefix, scope, expires_at, created_at, last_used_at
             FROM api_tokens WHERE id = ?
             """,
             (cur.lastrowid,),
@@ -312,13 +321,30 @@ def revoke_api_token(user_id: int, token_id: int) -> None:
         raise ValueError("令牌不存在")
 
 
+def api_token_scope(raw_token: str | None) -> str | None:
+    if not raw_token or not raw_token.startswith(API_TOKEN_PREFIX):
+        return None
+    with connect() as conn:
+        row = conn.execute(
+            "SELECT scope, expires_at FROM api_tokens WHERE token_hash = ?",
+            (hash_token(raw_token),),
+        ).fetchone()
+    if not row:
+        return None
+    expires_at = row["expires_at"]
+    if not expires_at or _parse(str(expires_at)) <= _utc_now():
+        return None
+    return str(row["scope"] or API_TOKEN_SCOPE_READ).strip().lower()
+
+
 def user_from_api_token(raw_token: str | None) -> dict[str, Any] | None:
     if not raw_token or not raw_token.startswith(API_TOKEN_PREFIX):
         return None
     with connect() as conn:
         row = conn.execute(
             """
-            SELECT u.id, u.username, u.is_admin, u.created_at, t.id AS token_id
+            SELECT u.id, u.username, u.is_admin, u.created_at, t.id AS token_id,
+                   t.scope, t.expires_at
             FROM api_tokens t
             JOIN users u ON u.id = t.user_id
             WHERE t.token_hash = ?
@@ -327,6 +353,10 @@ def user_from_api_token(raw_token: str | None) -> dict[str, Any] | None:
         ).fetchone()
         if not row:
             return None
+        expires_at = row["expires_at"]
+        if not expires_at or _parse(str(expires_at)) <= _utc_now():
+            return None
+        scope = str(row["scope"] or API_TOKEN_SCOPE_READ).strip().lower()
         # 使用时间按分钟粒度刷新，避免每个请求都写库
         conn.execute(
             """
@@ -341,7 +371,7 @@ def user_from_api_token(raw_token: str | None) -> dict[str, Any] | None:
     return {
         "id": row["id"],
         "username": row["username"],
-        "is_admin": bool(row["is_admin"]),
+        "is_admin": bool(row["is_admin"]) and scope == API_TOKEN_SCOPE_FULL,
         "created_at": row["created_at"],
     }
 
@@ -388,6 +418,7 @@ def change_password(
             """,
             (user_id, hash_token(keep_token or "")),
         )
+        conn.execute("DELETE FROM api_tokens WHERE user_id = ?", (user_id,))
         conn.commit()
 
 
@@ -434,6 +465,7 @@ def admin_set_password(user_id: int, new_password: str) -> None:
             """,
             (user_id,),
         )
+        conn.execute("DELETE FROM api_tokens WHERE user_id = ?", (user_id,))
         conn.commit()
 
 
@@ -447,27 +479,32 @@ def set_user_role(
     if int(user_id) == int(actor_id) and not is_admin:
         raise ValueError("不能取消自己的管理员权限")
     with connect() as conn:
-        row = conn.execute(
-            "SELECT id, is_admin FROM users WHERE id = ?",
-            (user_id,),
-        ).fetchone()
-        if not row:
-            raise ValueError("用户不存在")
-        if int(row["is_admin"] or 0) == 1 and not is_admin:
-            count = conn.execute(
-                "SELECT COUNT(*) AS c FROM users WHERE is_admin = 1"
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            row = conn.execute(
+                "SELECT id, is_admin FROM users WHERE id = ?",
+                (user_id,),
             ).fetchone()
-            if int(count["c"] or 0) <= 1:
-                raise ValueError("不能取消最后一个管理员")
-        conn.execute(
-            "UPDATE users SET is_admin = ? WHERE id = ?",
-            (1 if is_admin else 0, user_id),
-        )
-        conn.commit()
-        out = conn.execute(
-            "SELECT id, username, is_admin, created_at FROM users WHERE id = ?",
-            (user_id,),
-        ).fetchone()
+            if not row:
+                raise ValueError("用户不存在")
+            if int(row["is_admin"] or 0) == 1 and not is_admin:
+                count = conn.execute(
+                    "SELECT COUNT(*) AS c FROM users WHERE is_admin = 1"
+                ).fetchone()
+                if int(count["c"] or 0) <= 1:
+                    raise ValueError("不能取消最后一个管理员")
+            conn.execute(
+                "UPDATE users SET is_admin = ? WHERE id = ?",
+                (1 if is_admin else 0, user_id),
+            )
+            conn.commit()
+            out = conn.execute(
+                "SELECT id, username, is_admin, created_at FROM users WHERE id = ?",
+                (user_id,),
+            ).fetchone()
+        except Exception:
+            conn.rollback()
+            raise
     return dict(out)
 
 
@@ -498,18 +535,23 @@ def delete_user(user_id: int, *, actor_id: int) -> None:
     if int(user_id) == int(actor_id):
         raise ValueError("不能删除当前登录账号")
     with connect() as conn:
-        row = conn.execute(
-            "SELECT id, is_admin FROM users WHERE id = ?",
-            (user_id,),
-        ).fetchone()
-        if not row:
-            raise ValueError("用户不存在")
-        if int(row["is_admin"] or 0) == 1:
-            admin_count = conn.execute(
-                "SELECT COUNT(*) AS c FROM users WHERE is_admin = 1"
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            row = conn.execute(
+                "SELECT id, is_admin FROM users WHERE id = ?",
+                (user_id,),
             ).fetchone()
-            if int(admin_count["c"] or 0) <= 1:
-                raise ValueError("不能删除最后一个管理员")
-        conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
-        conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
-        conn.commit()
+            if not row:
+                raise ValueError("用户不存在")
+            if int(row["is_admin"] or 0) == 1:
+                admin_count = conn.execute(
+                    "SELECT COUNT(*) AS c FROM users WHERE is_admin = 1"
+                ).fetchone()
+                if int(admin_count["c"] or 0) <= 1:
+                    raise ValueError("不能删除最后一个管理员")
+            conn.execute("DELETE FROM sessions WHERE user_id = ?", (user_id,))
+            conn.execute("DELETE FROM users WHERE id = ?", (user_id,))
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise

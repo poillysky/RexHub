@@ -54,7 +54,7 @@ export function P115SaveButton({
   const urls = urlsOverride?.length ? urlsOverride : linksForResource(item);
   const password = getExtractPassword(item);
   const titleHint = (item.title || item.name || '').trim();
-  const kind = normalizeLinkKind(item.link_kind || linkKindOf(urls[0]));
+  const kind = normalizeLinkKind(linkKindOf(urls[0]) || item.link_kind);
 
   if (!urls.length) return null;
 
@@ -77,6 +77,17 @@ export function P115SaveButton({
         if (result.needConfig) {
           window.setTimeout(() => tabCtx?.scrollToTab('/settings'), 600);
         }
+        return;
+      }
+      if (result.failed && result.failed.length > 0) {
+        const firstReason = String(result.failed[0]?.message || '')
+          .trim()
+          .slice(0, 60);
+        const fallback = `部分成功，失败 ${result.failed.length} 条${firstReason ? `；${firstReason}` : ''}`;
+        const tip = (result.message || fallback)
+          .replace(/\s*·\s*/g, '；')
+          .trim();
+        onToast?.(tip || fallback);
         return;
       }
       const destLabel = (result.destName || '').trim();

@@ -11,10 +11,11 @@
 
 from .browse import browse_resources, resource_by_hash
 from .cache import pg_trgm_available
-from .filters import SIZE_FILTERS, SORT_SQL, TIME_FILTERS
+from .filters import ED2K_TIME_FILTERS, SIZE_FILTERS, SORT_SQL, TIME_FILTERS
 from .search import search_resources
 
 __all__ = [
+    "ED2K_TIME_FILTERS",
     "SIZE_FILTERS",
     "SORT_SQL",
     "TIME_FILTERS",

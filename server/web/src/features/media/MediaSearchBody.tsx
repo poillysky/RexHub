@@ -5,6 +5,7 @@ import { Search } from 'lucide-react';
 import type { MediaItem, MediaSourceId } from '@/lib/api';
 import { SEARCH_KEYWORD_LENGTH_MIN } from '@/config/search';
 import { MediaPosterCard } from './MediaPosterCard';
+import { mediaItemKey } from './mediaUi';
 import { useMediaSearch } from './useMediaQueries';
 
 export function MediaSearchBody({
@@ -37,8 +38,9 @@ export function MediaSearchBody({
   const items: MediaItem[] = result.data?.items || [];
   const terms = Array.isArray(result.data?.terms) ? result.data.terms : [];
   const hasMore = Boolean(result.data?.hasMore);
-  // query 为空时查询是 disabled，isPending 会一直为 true，不能当成加载中
-  const loading = Boolean(query) && (result.isPending || result.isPlaceholderData);
+  // query 为空或低于最小长度时查询 disabled，isPending 一直为 true，不能当成加载中
+  const canSearch = query.length >= SEARCH_KEYWORD_LENGTH_MIN;
+  const loading = canSearch && (result.isPending || result.isPlaceholderData);
   const rawErr = result.isError
     ? result.error instanceof Error
       ? result.error.message
@@ -100,13 +102,10 @@ export function MediaSearchBody({
         </button>
       </form>
 
-      {!query ? (
-        <div className="media-empty">
-          输入片名、演员或关键词
-          <p className="media-empty__hint">
-            多片名请用逗号、顿号分隔；英文片名含空格时也请用逗号
-          </p>
-        </div>
+      {!query ? <div className="media-empty">输入片名、演员或关键词</div> : null}
+
+      {!loading && !err && query && !canSearch ? (
+        <p className="media-empty">请输入至少 {SEARCH_KEYWORD_LENGTH_MIN} 个字</p>
       ) : null}
 
       {!loading && !err && multi ? (
@@ -126,7 +125,7 @@ export function MediaSearchBody({
       {!loading && err ? (
         <p className="media-empty allow-select">{err}</p>
       ) : null}
-      {!loading && !err && query && items.length === 0 ? (
+      {!loading && !err && canSearch && items.length === 0 ? (
         <p className="media-empty">没有匹配结果</p>
       ) : null}
 
@@ -134,7 +133,7 @@ export function MediaSearchBody({
         <div className="media-wall">
           {items.map((it) => (
             <MediaPosterCard
-              key={`${it.source}-${it.id}`}
+              key={mediaItemKey(it)}
               item={it}
               size="md"
               onClick={() => onOpen(it)}

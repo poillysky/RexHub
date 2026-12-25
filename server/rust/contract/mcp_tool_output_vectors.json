@@ -1,0 +1,3117 @@
+[
+  {
+    "tool": "search_scope",
+    "input": {
+      "keyword": "  ABC-123  ",
+      "scope": "maker",
+      "page": 999,
+      "page_size": 50,
+      "sort_type": "date",
+      "filter_time": "gt-7day",
+      "filter_size": "gt1gb-lt5gb",
+      "source": " "
+    },
+    "ok": true,
+    "expected": {
+      "items": [
+        {
+          "title": "x"
+        }
+      ],
+      "sourceErrors": {},
+      "hasMore": false
+    },
+    "calls": {
+      "run_scope_search": [
+        {
+          "args": [],
+          "kwargs": {
+            "scope": "maker",
+            "keyword": "ABC-123",
+            "page": 100,
+            "page_size": 20,
+            "sort_type": "date",
+            "filter_time": "gt-7day",
+            "filter_size": "gt1gb-lt5gb",
+            "source": "all"
+          },
+          "retval": {
+            "items": [
+              {
+                "title": "x"
+              }
+            ],
+            "sourceErrors": {},
+            "hasMore": false
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "search_scope",
+    "input": {
+      "keyword": "",
+      "page": 0
+    },
+    "ok": false,
+    "expected_error": "keyword 不能为空",
+    "error_type": "ToolError",
+    "calls": {}
+  },
+  {
+    "tool": "sehuatang_search",
+    "input": {
+      "keyword": "东京",
+      "page": 600,
+      "page_size": 100,
+      "region": " japan_censored "
+    },
+    "ok": true,
+    "expected": {
+      "resources": [
+        {
+          "hash": "h1",
+          "title": "样本"
+        }
+      ],
+      "total_count": 12,
+      "page": 2,
+      "page_size": 20,
+      "has_more": true
+    },
+    "calls": {
+      "search_resources": [
+        {
+          "args": [],
+          "kwargs": {
+            "keyword": "东京",
+            "p": 500,
+            "ps": 20,
+            "sort_type": "relevance",
+            "filter_time": "all",
+            "filter_size": "all",
+            "match_mode": "exact",
+            "with_total_count": true,
+            "region": "japan_censored"
+          },
+          "retval": {
+            "resources": [
+              {
+                "hash": "h1",
+                "title": "样本"
+              }
+            ],
+            "total_count": 12,
+            "page": 2,
+            "page_size": 20,
+            "has_more": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "sehuatang_search",
+    "input": {
+      "keyword": "一"
+    },
+    "ok": false,
+    "expected_error": "关键词至少 2 个字符",
+    "error_type": "ToolError",
+    "calls": {}
+  },
+  {
+    "tool": "sehuatang_detail",
+    "input": {
+      "hash": " abc "
+    },
+    "ok": true,
+    "expected": {
+      "hash": "abc123",
+      "title": "详情"
+    },
+    "calls": {
+      "resource_by_hash": [
+        {
+          "args": [
+            "abc"
+          ],
+          "kwargs": {},
+          "retval": {
+            "hash": "abc123",
+            "title": "详情"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "sehuatang_detail",
+    "input": {
+      "hash": "   "
+    },
+    "ok": false,
+    "expected_error": "hash 不能为空",
+    "error_type": "ToolError",
+    "calls": {}
+  },
+  {
+    "tool": "sehuatang_detail",
+    "input": {
+      "hash": "missing"
+    },
+    "ok": false,
+    "expected_error": "色花堂资源不存在: missing",
+    "error_type": "ToolError",
+    "calls": {
+      "resource_by_hash": [
+        {
+          "args": [
+            "missing"
+          ],
+          "kwargs": {},
+          "retval": null
+        }
+      ]
+    }
+  },
+  {
+    "tool": "bitmagnet_search",
+    "input": {
+      "keyword": " BluRay ",
+      "page": 0,
+      "sort_type": "size"
+    },
+    "ok": true,
+    "expected": {
+      "items": [
+        {
+          "infohash": "aa"
+        }
+      ],
+      "total": 1
+    },
+    "calls": {
+      "bitmagnet_search": [
+        {
+          "args": [
+            "BluRay"
+          ],
+          "kwargs": {
+            "page": 1,
+            "sort_type": "size",
+            "filter_time": "all",
+            "filter_size": "all"
+          },
+          "retval": {
+            "items": [
+              {
+                "infohash": "aa"
+              }
+            ],
+            "total": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "bitmagnet_detail",
+    "input": {
+      "hash": " HASH1 "
+    },
+    "ok": true,
+    "expected": {
+      "infohash": "aa",
+      "files": []
+    },
+    "calls": {
+      "bitmagnet_get": [
+        {
+          "args": [
+            "HASH1"
+          ],
+          "kwargs": {},
+          "retval": {
+            "infohash": "aa",
+            "files": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "cloudsaver_search",
+    "input": {
+      "keyword": " 庆余年 "
+    },
+    "ok": true,
+    "expected": [
+      {
+        "title": "cs1"
+      }
+    ],
+    "calls": {
+      "cloudsaver_search": [
+        {
+          "args": [
+            "庆余年"
+          ],
+          "kwargs": {},
+          "retval": [
+            {
+              "title": "cs1"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tool": "sehuatang_browse",
+    "input": {
+      "page": 2,
+      "page_size": 99,
+      "keyword": " 关键词 ",
+      "link_kind": "magnet",
+      "board_fid": "123"
+    },
+    "ok": true,
+    "expected": {
+      "resources": [
+        {
+          "hash": "h1",
+          "title": "样本"
+        }
+      ],
+      "total_count": 12,
+      "page": 2,
+      "page_size": 20,
+      "has_more": true
+    },
+    "calls": {
+      "browse_resources": [
+        {
+          "args": [],
+          "kwargs": {
+            "p": 2,
+            "ps": 20,
+            "keyword": "关键词",
+            "link_kind": "magnet",
+            "board": null,
+            "board_fid": "123",
+            "board_parent": null,
+            "with_total_count": false
+          },
+          "retval": {
+            "resources": [
+              {
+                "hash": "h1",
+                "title": "样本"
+              }
+            ],
+            "total_count": 12,
+            "page": 2,
+            "page_size": 20,
+            "has_more": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "media_search",
+    "input": {
+      "query": " 流浪地球 ",
+      "source": "douban",
+      "limit": 100
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "facts": []
+    },
+    "calls": {
+      "run_media_search": [
+        {
+          "args": [
+            {
+              "query": "流浪地球",
+              "source": "douban",
+              "limit": 12
+            }
+          ],
+          "kwargs": {},
+          "retval": {
+            "ok": true,
+            "facts": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "media_detail",
+    "input": {
+      "media_id": " tmdb:movie/123 "
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "title": "影视详情"
+    },
+    "calls": {
+      "run_media_detail": [
+        {
+          "args": [
+            {
+              "media_id": "tmdb:movie/123"
+            }
+          ],
+          "kwargs": {},
+          "retval": {
+            "ok": true,
+            "title": "影视详情"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "media_person_works",
+    "input": {
+      "person_id": " p1 ",
+      "name": " 吴孟达 ",
+      "limit": 0
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "works": []
+    },
+    "calls": {
+      "run_media_person_works": [
+        {
+          "args": [
+            {
+              "person_id": "p1",
+              "name": "吴孟达",
+              "limit": 1
+            }
+          ],
+          "kwargs": {},
+          "retval": {
+            "ok": true,
+            "works": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "av_search",
+    "input": {
+      "query": "SSIS",
+      "type": "actor",
+      "limit": 20
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "facts": {
+        "results": []
+      }
+    },
+    "calls": {
+      "run_av_search": [
+        {
+          "args": [
+            {
+              "query": "SSIS",
+              "type": "actor",
+              "limit": 12
+            }
+          ],
+          "kwargs": {},
+          "retval": {
+            "ok": true,
+            "facts": {
+              "results": []
+            }
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "av_movie",
+    "input": {
+      "movie_id": " mid1 ",
+      "limit": -5
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "magnets": []
+    },
+    "calls": {
+      "run_av_movie": [
+        {
+          "args": [
+            {
+              "movie_id": "mid1",
+              "limit": 1
+            }
+          ],
+          "kwargs": {},
+          "retval": {
+            "ok": true,
+            "magnets": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "av_actor_works",
+    "input": {
+      "actor_id": "a1",
+      "name": " 某演员 ",
+      "limit": 99,
+      "page": 999
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "page": 1
+    },
+    "calls": {
+      "run_av_actor_works": [
+        {
+          "args": [
+            {
+              "actor_id": "a1",
+              "name": "某演员",
+              "limit": 12,
+              "page": 500
+            }
+          ],
+          "kwargs": {},
+          "retval": {
+            "ok": true,
+            "page": 1
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "av_browse",
+    "input": {
+      "category": "1",
+      "group": "subject",
+      "tag_ids": "t1,t2",
+      "page": 600,
+      "limit": 100
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "source": "av",
+      "mode": "browse",
+      "page": 500,
+      "hasMore": true,
+      "total": 1,
+      "facts": [
+        {
+          "page": 500,
+          "hasMore": true,
+          "results": [
+            {
+              "movieId": "m-123",
+              "code": "ABCD-123",
+              "title": "测试影片标题",
+              "releaseDate": "2025-12-01",
+              "magnets": 7,
+              "cnsub": true
+            }
+          ]
+        }
+      ],
+      "summary": "AV 浏览第 500 页 1 部"
+    },
+    "calls": {
+      "fetch_browse": [
+        {
+          "args": [],
+          "kwargs": {
+            "category": "1",
+            "group": "subject",
+            "tag_id": "",
+            "tag_ids": "t1,t2",
+            "actor_id": "",
+            "year": "",
+            "main_filter": "",
+            "month": "",
+            "duration": "",
+            "maker_id": "",
+            "director_id": "",
+            "list_id": "",
+            "publisher_id": "",
+            "series_id": "",
+            "series_type": "",
+            "sort_by": "",
+            "order_by": "",
+            "page": 500,
+            "limit": 20
+          },
+          "retval": {
+            "items": [
+              {
+                "id": "m-123",
+                "number": "ABCD-123",
+                "title": "测试影片标题",
+                "releaseDate": "2025-12-01",
+                "magnetsCount": 7,
+                "hasCnsub": true
+              }
+            ],
+            "hasMore": true,
+            "total": 99
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "av_tags",
+    "input": {
+      "category": "2"
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "source": "av",
+      "mode": "tags",
+      "category": "0",
+      "categoryLabel": "有码",
+      "categories": [
+        {
+          "id": "g1",
+          "tags": [
+            {
+              "id": "t1"
+            },
+            {
+              "id": "t2"
+            }
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "categories": [
+            {
+              "id": "g1",
+              "tags": [
+                {
+                  "id": "t1"
+                },
+                {
+                  "id": "t2"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "summary": "有码 标签 2 个"
+    },
+    "calls": {
+      "fetch_tags": [
+        {
+          "args": [
+            "2"
+          ],
+          "kwargs": {},
+          "retval": {
+            "category": "0",
+            "categoryLabel": "有码",
+            "categories": [
+              {
+                "id": "g1",
+                "tags": [
+                  {
+                    "id": "t1"
+                  },
+                  {
+                    "id": "t2"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "av_maker_works",
+    "input": {
+      "name": " S1 ",
+      "page": 0,
+      "limit": 50
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "source": "av",
+      "mode": "maker",
+      "query": "S1",
+      "makerId": "mk1",
+      "page": 1,
+      "hasMore": true,
+      "total": 1,
+      "facts": [
+        {
+          "maker": "S1",
+          "makerId": "mk1",
+          "page": 1,
+          "hasMore": true,
+          "results": [
+            {
+              "movieId": "m-123",
+              "code": "ABCD-123",
+              "title": "测试影片标题",
+              "releaseDate": "2025-12-01",
+              "magnets": 7,
+              "cnsub": true
+            }
+          ]
+        }
+      ],
+      "summary": "片商「S1」第 1 页 1 部"
+    },
+    "calls": {
+      "fetch_maker_movies": [
+        {
+          "args": [
+            "S1",
+            1,
+            20
+          ],
+          "kwargs": {},
+          "retval": {
+            "items": [
+              {
+                "id": "m-123",
+                "number": "ABCD-123",
+                "title": "测试影片标题",
+                "releaseDate": "2025-12-01",
+                "magnetsCount": 7,
+                "hasCnsub": true
+              }
+            ],
+            "hasMore": true,
+            "makerId": "mk1"
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "av_maker_works",
+    "input": {
+      "name": ""
+    },
+    "ok": false,
+    "expected_error": "name 不能为空",
+    "error_type": "ToolError",
+    "calls": {}
+  },
+  {
+    "tool": "av_rank",
+    "input": {
+      "category": "1",
+      "period": "weekly"
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "source": "av",
+      "mode": "rank",
+      "category": "0",
+      "categoryLabel": "有码",
+      "period": "daily",
+      "periodLabel": "日榜",
+      "supported": true,
+      "total": 1,
+      "facts": [
+        {
+          "results": [
+            {
+              "movieId": "m-123",
+              "code": "ABCD-123",
+              "title": "测试影片标题",
+              "releaseDate": "2025-12-01",
+              "magnets": 7,
+              "cnsub": true
+            }
+          ]
+        }
+      ],
+      "summary": "有码 日榜 1 部"
+    },
+    "calls": {
+      "fetch_rank": [
+        {
+          "args": [
+            "1",
+            "weekly"
+          ],
+          "kwargs": {},
+          "retval": {
+            "category": "0",
+            "categoryLabel": "有码",
+            "period": "daily",
+            "periodLabel": "日榜",
+            "supported": true,
+            "items": [
+              {
+                "id": "m-123",
+                "number": "ABCD-123",
+                "title": "测试影片标题",
+                "releaseDate": "2025-12-01",
+                "magnetsCount": 7,
+                "hasCnsub": true
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "av_latest",
+    "input": {
+      "category": "3",
+      "page": 3,
+      "limit": 15,
+      "sort_by": "release",
+      "filter_by": "magnets"
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "source": "av",
+      "mode": "latest",
+      "category": "0",
+      "categoryLabel": "有码",
+      "page": 3,
+      "hasMore": true,
+      "total": 1,
+      "facts": [
+        {
+          "page": 3,
+          "hasMore": true,
+          "results": [
+            {
+              "movieId": "m-123",
+              "code": "ABCD-123",
+              "title": "测试影片标题",
+              "releaseDate": "2025-12-01",
+              "magnets": 7,
+              "cnsub": true
+            }
+          ]
+        }
+      ],
+      "summary": "有码最新第 3 页 1 部"
+    },
+    "calls": {
+      "fetch_latest": [
+        {
+          "args": [
+            "3",
+            3,
+            15,
+            "release",
+            "magnets"
+          ],
+          "kwargs": {},
+          "retval": {
+            "category": "0",
+            "categoryLabel": "有码",
+            "items": [
+              {
+                "id": "m-123",
+                "number": "ABCD-123",
+                "title": "测试影片标题",
+                "releaseDate": "2025-12-01",
+                "magnetsCount": 7,
+                "hasCnsub": true
+              }
+            ],
+            "hasMore": true
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "av_entity",
+    "input": {
+      "kind": "maker",
+      "id": " mk9 "
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "source": "av",
+      "mode": "maker",
+      "entity": {
+        "name": "S1",
+        "videosCount": 12
+      },
+      "facts": [
+        {
+          "entity": {
+            "name": "S1",
+            "videosCount": 12
+          }
+        }
+      ],
+      "summary": "S1（maker）作品 12 部"
+    },
+    "calls": {
+      "fetch_entity": [
+        {
+          "args": [
+            "maker",
+            "mk9"
+          ],
+          "kwargs": {},
+          "retval": {
+            "name": "S1",
+            "videosCount": 12
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "av_entity",
+    "input": {
+      "kind": "director",
+      "id": ""
+    },
+    "ok": false,
+    "expected_error": "id 不能为空",
+    "error_type": "ToolError",
+    "calls": {}
+  },
+  {
+    "tool": "av_list_detail",
+    "input": {
+      "id": " L88 "
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "source": "av",
+      "mode": "list",
+      "list": {
+        "name": "精选片单",
+        "videosCount": 20
+      },
+      "facts": [
+        {
+          "list": {
+            "name": "精选片单",
+            "videosCount": 20
+          }
+        }
+      ],
+      "summary": "片单「精选片单」"
+    },
+    "calls": {
+      "fetch_list_detail": [
+        {
+          "args": [
+            "L88"
+          ],
+          "kwargs": {},
+          "retval": {
+            "name": "精选片单",
+            "videosCount": 20
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "media_discover",
+    "input": {
+      "source": "tmdb",
+      "media_type": "tv",
+      "genre": "18",
+      "sort": "vote_average.desc",
+      "vote_average": 7.5,
+      "page": 999
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "source": "media",
+      "mode": "discover:tmdb",
+      "page": 100,
+      "total": 2,
+      "cards": [],
+      "facts": [
+        {
+          "results": [
+            {
+              "mediaId": "tmdb:movie/12345",
+              "title": "流浪地球",
+              "year": "2019",
+              "rating": 8.2,
+              "mediaType": "movie"
+            },
+            {
+              "mediaId": "tmdb:tv/99",
+              "title": "剧集",
+              "year": "",
+              "rating": null,
+              "mediaType": "tv"
+            }
+          ]
+        }
+      ],
+      "summary": "影视发现(tmdb) 第 100 页 2 条"
+    },
+    "calls": {
+      "fetch_media_list": [
+        {
+          "args": [
+            "discover/tmdb_tvs",
+            {
+              "page": "100",
+              "sort_by": "vote_average.desc",
+              "with_genres": "18",
+              "vote_average": "7.5"
+            }
+          ],
+          "kwargs": {},
+          "retval": [
+            {
+              "id": "12345",
+              "title": "流浪地球",
+              "year": "2019",
+              "rating": 8.2,
+              "mediaType": "movie"
+            },
+            {
+              "id": "tmdb:tv/99",
+              "title": "剧集"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tool": "media_discover",
+    "input": {
+      "source": "douban",
+      "media_type": "movie",
+      "genre": "喜剧",
+      "year": "2024",
+      "tags": "",
+      "page": 0
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "source": "media",
+      "mode": "discover:douban",
+      "page": 1,
+      "total": 2,
+      "cards": [],
+      "facts": [
+        {
+          "results": [
+            {
+              "mediaId": "douban:movie/12345",
+              "title": "流浪地球",
+              "year": "2019",
+              "rating": 8.2,
+              "mediaType": "movie"
+            },
+            {
+              "mediaId": "tmdb:tv/99",
+              "title": "剧集",
+              "year": "",
+              "rating": null,
+              "mediaType": "movie"
+            }
+          ]
+        }
+      ],
+      "summary": "影视发现(douban) 第 1 页 2 条"
+    },
+    "calls": {
+      "fetch_media_list": [
+        {
+          "args": [
+            "discover/douban_movies",
+            {
+              "page": "1",
+              "count": "30",
+              "sort": "U",
+              "tags": "喜剧,,2024"
+            }
+          ],
+          "kwargs": {},
+          "retval": [
+            {
+              "id": "12345",
+              "title": "流浪地球",
+              "year": "2019",
+              "rating": 8.2,
+              "mediaType": "movie"
+            },
+            {
+              "id": "tmdb:tv/99",
+              "title": "剧集"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tool": "media_discover",
+    "input": {
+      "source": "bangumi",
+      "media_type": "tv",
+      "genre": "4",
+      "year": "2023"
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "source": "media",
+      "mode": "discover:bangumi",
+      "page": 1,
+      "total": 2,
+      "cards": [],
+      "facts": [
+        {
+          "results": [
+            {
+              "mediaId": "bangumi:movie/12345",
+              "title": "流浪地球",
+              "year": "2019",
+              "rating": 8.2,
+              "mediaType": "movie"
+            },
+            {
+              "mediaId": "tmdb:tv/99",
+              "title": "剧集",
+              "year": "",
+              "rating": null,
+              "mediaType": "tv"
+            }
+          ]
+        }
+      ],
+      "summary": "影视发现(bangumi) 第 1 页 2 条"
+    },
+    "calls": {
+      "fetch_media_list": [
+        {
+          "args": [
+            "discover/bangumi",
+            {
+              "page": "1",
+              "count": "30",
+              "type": "2",
+              "sort": "rank",
+              "year": "2023",
+              "cat": "4"
+            }
+          ],
+          "kwargs": {},
+          "retval": [
+            {
+              "id": "12345",
+              "title": "流浪地球",
+              "year": "2019",
+              "rating": 8.2,
+              "mediaType": "movie"
+            },
+            {
+              "id": "tmdb:tv/99",
+              "title": "剧集"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tool": "media_discover",
+    "input": {
+      "source": "anilist",
+      "media_type": "tv",
+      "genre": "Action",
+      "year": "2022"
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "source": "media",
+      "mode": "discover:anilist",
+      "page": 1,
+      "total": 2,
+      "cards": [],
+      "facts": [
+        {
+          "results": [
+            {
+              "mediaId": "anilist:movie/12345",
+              "title": "流浪地球",
+              "year": "2019",
+              "rating": 8.2,
+              "mediaType": "movie"
+            },
+            {
+              "mediaId": "tmdb:tv/99",
+              "title": "剧集",
+              "year": "",
+              "rating": null,
+              "mediaType": "tv"
+            }
+          ]
+        }
+      ],
+      "summary": "影视发现(anilist) 第 1 页 2 条"
+    },
+    "calls": {
+      "fetch_media_list": [
+        {
+          "args": [
+            "anilist/discover",
+            {
+              "page": "1",
+              "sort": "POPULARITY_DESC",
+              "genre": "Action",
+              "season_year": "2022"
+            }
+          ],
+          "kwargs": {},
+          "retval": [
+            {
+              "id": "12345",
+              "title": "流浪地球",
+              "year": "2019",
+              "rating": 8.2,
+              "mediaType": "movie"
+            },
+            {
+              "id": "tmdb:tv/99",
+              "title": "剧集"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "tool": "web_search",
+    "input": {
+      "query": " 测试资料 ",
+      "limit": 99
+    },
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "results": []
+    },
+    "calls": {
+      "run_web_search": [
+        {
+          "args": [
+            {
+              "query": "测试资料",
+              "limit": 8
+            }
+          ],
+          "kwargs": {},
+          "retval": {
+            "ok": true,
+            "results": []
+          }
+        }
+      ]
+    }
+  },
+  {
+    "tool": "sehuatang_boards",
+    "input": {},
+    "ok": true,
+    "expected": {
+      "ok": true,
+      "source": "sehuatang",
+      "mode": "boards",
+      "categories": [
+        {
+          "category": "综合讨论区",
+          "boards": [
+            {
+              "name": "综合讨论区",
+              "fid": "95",
+              "types": [
+                {
+                  "key": "95:716",
+                  "name": "综合讨论区 · 情色分享",
+                  "fid": "95",
+                  "typeid": "716"
+                }
+              ]
+            },
+            {
+              "name": "网友原创区",
+              "fid": "141",
+              "types": [
+                {
+                  "key": "141:689",
+                  "name": "网友原创区 · 国产合集",
+                  "fid": "141",
+                  "typeid": "689"
+                },
+                {
+                  "key": "141:690",
+                  "name": "网友原创区 · 欧美合集",
+                  "fid": "141",
+                  "typeid": "690"
+                },
+                {
+                  "key": "141:691",
+                  "name": "网友原创区 · 日本合集",
+                  "fid": "141",
+                  "typeid": "691"
+                },
+                {
+                  "key": "141:844",
+                  "name": "网友原创区 · 合集推荐",
+                  "fid": "141",
+                  "typeid": "844"
+                },
+                {
+                  "key": "141:692",
+                  "name": "网友原创区 · 破解",
+                  "fid": "141",
+                  "typeid": "692"
+                },
+                {
+                  "key": "141:705",
+                  "name": "网友原创区 · 增强",
+                  "fid": "141",
+                  "typeid": "705"
+                },
+                {
+                  "key": "141:867",
+                  "name": "网友原创区 · 换脸",
+                  "fid": "141",
+                  "typeid": "867"
+                },
+                {
+                  "key": "141:866",
+                  "name": "网友原创区 · 自压",
+                  "fid": "141",
+                  "typeid": "866"
+                },
+                {
+                  "key": "141:879",
+                  "name": "网友原创区 · 主播录播",
+                  "fid": "141",
+                  "typeid": "879"
+                },
+                {
+                  "key": "141:695",
+                  "name": "网友原创区 · 套图",
+                  "fid": "141",
+                  "typeid": "695"
+                },
+                {
+                  "key": "141:694",
+                  "name": "网友原创区 · 蓝光原盘",
+                  "fid": "141",
+                  "typeid": "694"
+                },
+                {
+                  "key": "141:693",
+                  "name": "网友原创区 · 二次元",
+                  "fid": "141",
+                  "typeid": "693"
+                },
+                {
+                  "key": "141:696",
+                  "name": "网友原创区 · 其它",
+                  "fid": "141",
+                  "typeid": "696"
+                }
+              ]
+            },
+            {
+              "name": "转帖交流区",
+              "fid": "142",
+              "types": [
+                {
+                  "key": "142:697",
+                  "name": "转帖交流区 · 国产自拍",
+                  "fid": "142",
+                  "typeid": "697"
+                },
+                {
+                  "key": "142:698",
+                  "name": "转帖交流区 · 直播视频",
+                  "fid": "142",
+                  "typeid": "698"
+                },
+                {
+                  "key": "142:699",
+                  "name": "转帖交流区 · 亚洲无码",
+                  "fid": "142",
+                  "typeid": "699"
+                },
+                {
+                  "key": "142:700",
+                  "name": "转帖交流区 · 亚洲有码",
+                  "fid": "142",
+                  "typeid": "700"
+                },
+                {
+                  "key": "142:701",
+                  "name": "转帖交流区 · 偷拍視頻",
+                  "fid": "142",
+                  "typeid": "701"
+                },
+                {
+                  "key": "142:702",
+                  "name": "转帖交流区 · 动漫/二次元",
+                  "fid": "142",
+                  "typeid": "702"
+                },
+                {
+                  "key": "142:703",
+                  "name": "转帖交流区 · 欧美风情",
+                  "fid": "142",
+                  "typeid": "703"
+                },
+                {
+                  "key": "142:704",
+                  "name": "转帖交流区 · 其他資源",
+                  "fid": "142",
+                  "typeid": "704"
+                },
+                {
+                  "key": "142:706",
+                  "name": "转帖交流区 · 合集资源",
+                  "fid": "142",
+                  "typeid": "706"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "category": "原创BT电影",
+          "boards": [
+            {
+              "name": "国产原创",
+              "fid": "2",
+              "types": [
+                {
+                  "key": "2:684",
+                  "name": "国产原创 · 国产无码",
+                  "fid": "2",
+                  "typeid": "684"
+                },
+                {
+                  "key": "2:685",
+                  "name": "国产原创 · 主播录制",
+                  "fid": "2",
+                  "typeid": "685"
+                },
+                {
+                  "key": "2:686",
+                  "name": "国产原创 · 360水滴",
+                  "fid": "2",
+                  "typeid": "686"
+                },
+                {
+                  "key": "2:687",
+                  "name": "国产原创 · 厕所偷拍",
+                  "fid": "2",
+                  "typeid": "687"
+                }
+              ]
+            },
+            {
+              "name": "亚洲无码原创",
+              "fid": "36",
+              "types": [
+                {
+                  "key": "36:368",
+                  "name": "亚洲无码原创 · FC2PPV",
+                  "fid": "36",
+                  "typeid": "368"
+                },
+                {
+                  "key": "36:369",
+                  "name": "亚洲无码原创 · HEYZO",
+                  "fid": "36",
+                  "typeid": "369"
+                },
+                {
+                  "key": "36:370",
+                  "name": "亚洲无码原创 · 加勒比系列",
+                  "fid": "36",
+                  "typeid": "370"
+                },
+                {
+                  "key": "36:371",
+                  "name": "亚洲无码原创 · 一本道系列",
+                  "fid": "36",
+                  "typeid": "371"
+                },
+                {
+                  "key": "36:372",
+                  "name": "亚洲无码原创 · 10musume",
+                  "fid": "36",
+                  "typeid": "372"
+                },
+                {
+                  "key": "36:373",
+                  "name": "亚洲无码原创 · 女体のしんぴ",
+                  "fid": "36",
+                  "typeid": "373"
+                },
+                {
+                  "key": "36:374",
+                  "name": "亚洲无码原创 · pacoma",
+                  "fid": "36",
+                  "typeid": "374"
+                },
+                {
+                  "key": "36:375",
+                  "name": "亚洲无码原创 · heyppv",
+                  "fid": "36",
+                  "typeid": "375"
+                },
+                {
+                  "key": "36:379",
+                  "name": "亚洲无码原创 · 店長推薦",
+                  "fid": "36",
+                  "typeid": "379"
+                },
+                {
+                  "key": "36:449",
+                  "name": "亚洲无码原创 · 东京热",
+                  "fid": "36",
+                  "typeid": "449"
+                },
+                {
+                  "key": "36:523",
+                  "name": "亚洲无码原创 · 熟女俱樂部",
+                  "fid": "36",
+                  "typeid": "523"
+                },
+                {
+                  "key": "36:537",
+                  "name": "亚洲无码原创 · xxx-av",
+                  "fid": "36",
+                  "typeid": "537"
+                },
+                {
+                  "key": "36:551",
+                  "name": "亚洲无码原创 · 人妻斬り",
+                  "fid": "36",
+                  "typeid": "551"
+                },
+                {
+                  "key": "36:552",
+                  "name": "亚洲无码原创 · エッチな0930",
+                  "fid": "36",
+                  "typeid": "552"
+                },
+                {
+                  "key": "36:553",
+                  "name": "亚洲无码原创 · エッチな4610",
+                  "fid": "36",
+                  "typeid": "553"
+                },
+                {
+                  "key": "36:583",
+                  "name": "亚洲无码原创 · 本生素人TV",
+                  "fid": "36",
+                  "typeid": "583"
+                },
+                {
+                  "key": "36:586",
+                  "name": "亚洲无码原创 · sm-miracle",
+                  "fid": "36",
+                  "typeid": "586"
+                },
+                {
+                  "key": "36:587",
+                  "name": "亚洲无码原创 · roselip-fetish",
+                  "fid": "36",
+                  "typeid": "587"
+                },
+                {
+                  "key": "36:589",
+                  "name": "亚洲无码原创 · legsjapan",
+                  "fid": "36",
+                  "typeid": "589"
+                },
+                {
+                  "key": "36:590",
+                  "name": "亚洲无码原创 · uralesbian",
+                  "fid": "36",
+                  "typeid": "590"
+                },
+                {
+                  "key": "36:591",
+                  "name": "亚洲无码原创 · fellatiojapan",
+                  "fid": "36",
+                  "typeid": "591"
+                },
+                {
+                  "key": "36:618",
+                  "name": "亚洲无码原创 · spermmania",
+                  "fid": "36",
+                  "typeid": "618"
+                },
+                {
+                  "key": "36:619",
+                  "name": "亚洲无码原创 · handjobjapan",
+                  "fid": "36",
+                  "typeid": "619"
+                },
+                {
+                  "key": "36:631",
+                  "name": "亚洲无码原创 · urabukkake",
+                  "fid": "36",
+                  "typeid": "631"
+                },
+                {
+                  "key": "36:654",
+                  "name": "亚洲无码原创 · 无码流出",
+                  "fid": "36",
+                  "typeid": "654"
+                },
+                {
+                  "key": "36:660",
+                  "name": "亚洲无码原创 · 金髪天國",
+                  "fid": "36",
+                  "typeid": "660"
+                },
+                {
+                  "key": "36:671",
+                  "name": "亚洲无码原创 · 加勒比PPV",
+                  "fid": "36",
+                  "typeid": "671"
+                },
+                {
+                  "key": "36:672",
+                  "name": "亚洲无码原创 · 无码破解",
+                  "fid": "36",
+                  "typeid": "672"
+                },
+                {
+                  "key": "36:683",
+                  "name": "亚洲无码原创 · レズのしんぴ",
+                  "fid": "36",
+                  "typeid": "683"
+                },
+                {
+                  "key": "36:723",
+                  "name": "亚洲无码原创 · japornxxx",
+                  "fid": "36",
+                  "typeid": "723"
+                },
+                {
+                  "key": "36:724",
+                  "name": "亚洲无码原创 · 盗窃系列",
+                  "fid": "36",
+                  "typeid": "724"
+                },
+                {
+                  "key": "36:822",
+                  "name": "亚洲无码原创 · cospuri",
+                  "fid": "36",
+                  "typeid": "822"
+                }
+              ]
+            },
+            {
+              "name": "亚洲有码原创",
+              "fid": "37",
+              "types": []
+            },
+            {
+              "name": "高清中文字幕",
+              "fid": "103",
+              "types": [
+                {
+                  "key": "103:480",
+                  "name": "高清中文字幕 · 有码高清",
+                  "fid": "103",
+                  "typeid": "480"
+                },
+                {
+                  "key": "103:481",
+                  "name": "高清中文字幕 · 无码高清",
+                  "fid": "103",
+                  "typeid": "481"
+                }
+              ]
+            },
+            {
+              "name": "三级写真",
+              "fid": "107",
+              "types": [
+                {
+                  "key": "107:592",
+                  "name": "三级写真 · 日本写真",
+                  "fid": "107",
+                  "typeid": "592"
+                },
+                {
+                  "key": "107:593",
+                  "name": "三级写真 · 韩国三级",
+                  "fid": "107",
+                  "typeid": "593"
+                },
+                {
+                  "key": "107:594",
+                  "name": "三级写真 · 日本三级",
+                  "fid": "107",
+                  "typeid": "594"
+                },
+                {
+                  "key": "107:595",
+                  "name": "三级写真 · 美国三级",
+                  "fid": "107",
+                  "typeid": "595"
+                },
+                {
+                  "key": "107:596",
+                  "name": "三级写真 · 香港三级",
+                  "fid": "107",
+                  "typeid": "596"
+                },
+                {
+                  "key": "107:597",
+                  "name": "三级写真 · 国产三级",
+                  "fid": "107",
+                  "typeid": "597"
+                },
+                {
+                  "key": "107:598",
+                  "name": "三级写真 · 法国三级",
+                  "fid": "107",
+                  "typeid": "598"
+                },
+                {
+                  "key": "107:599",
+                  "name": "三级写真 · 美国四级",
+                  "fid": "107",
+                  "typeid": "599"
+                },
+                {
+                  "key": "107:600",
+                  "name": "三级写真 · 国产四级",
+                  "fid": "107",
+                  "typeid": "600"
+                },
+                {
+                  "key": "107:601",
+                  "name": "三级写真 · 英国四级",
+                  "fid": "107",
+                  "typeid": "601"
+                },
+                {
+                  "key": "107:602",
+                  "name": "三级写真 · 英国三级",
+                  "fid": "107",
+                  "typeid": "602"
+                },
+                {
+                  "key": "107:603",
+                  "name": "三级写真 · 台湾四级",
+                  "fid": "107",
+                  "typeid": "603"
+                },
+                {
+                  "key": "107:604",
+                  "name": "三级写真 · 泰国三级",
+                  "fid": "107",
+                  "typeid": "604"
+                },
+                {
+                  "key": "107:605",
+                  "name": "三级写真 · 法国四级",
+                  "fid": "107",
+                  "typeid": "605"
+                },
+                {
+                  "key": "107:606",
+                  "name": "三级写真 · 加拿大三级",
+                  "fid": "107",
+                  "typeid": "606"
+                },
+                {
+                  "key": "107:607",
+                  "name": "三级写真 · 意大利三级",
+                  "fid": "107",
+                  "typeid": "607"
+                },
+                {
+                  "key": "107:608",
+                  "name": "三级写真 · 荷兰三级",
+                  "fid": "107",
+                  "typeid": "608"
+                },
+                {
+                  "key": "107:609",
+                  "name": "三级写真 · 台湾三级",
+                  "fid": "107",
+                  "typeid": "609"
+                },
+                {
+                  "key": "107:610",
+                  "name": "三级写真 · 挪威三级",
+                  "fid": "107",
+                  "typeid": "610"
+                },
+                {
+                  "key": "107:611",
+                  "name": "三级写真 · 瑞士三级",
+                  "fid": "107",
+                  "typeid": "611"
+                },
+                {
+                  "key": "107:612",
+                  "name": "三级写真 · 瑞士四级",
+                  "fid": "107",
+                  "typeid": "612"
+                },
+                {
+                  "key": "107:613",
+                  "name": "三级写真 · 香港四级",
+                  "fid": "107",
+                  "typeid": "613"
+                },
+                {
+                  "key": "107:614",
+                  "name": "三级写真 · 阿根廷三级",
+                  "fid": "107",
+                  "typeid": "614"
+                },
+                {
+                  "key": "107:615",
+                  "name": "三级写真 · 泰国四级",
+                  "fid": "107",
+                  "typeid": "615"
+                },
+                {
+                  "key": "107:616",
+                  "name": "三级写真 · 波兰三级",
+                  "fid": "107",
+                  "typeid": "616"
+                },
+                {
+                  "key": "107:617",
+                  "name": "三级写真 · 国产写真",
+                  "fid": "107",
+                  "typeid": "617"
+                },
+                {
+                  "key": "107:620",
+                  "name": "三级写真 · 西班牙三级",
+                  "fid": "107",
+                  "typeid": "620"
+                },
+                {
+                  "key": "107:621",
+                  "name": "三级写真 · 墨西哥三级",
+                  "fid": "107",
+                  "typeid": "621"
+                },
+                {
+                  "key": "107:622",
+                  "name": "三级写真 · 俄罗斯三级",
+                  "fid": "107",
+                  "typeid": "622"
+                },
+                {
+                  "key": "107:623",
+                  "name": "三级写真 · 美国写真",
+                  "fid": "107",
+                  "typeid": "623"
+                },
+                {
+                  "key": "107:624",
+                  "name": "三级写真 · 德国三级",
+                  "fid": "107",
+                  "typeid": "624"
+                },
+                {
+                  "key": "107:625",
+                  "name": "三级写真 · 丹麦三级",
+                  "fid": "107",
+                  "typeid": "625"
+                },
+                {
+                  "key": "107:628",
+                  "name": "三级写真 · 克罗地亚三级",
+                  "fid": "107",
+                  "typeid": "628"
+                },
+                {
+                  "key": "107:629",
+                  "name": "三级写真 · 巴西三级",
+                  "fid": "107",
+                  "typeid": "629"
+                },
+                {
+                  "key": "107:630",
+                  "name": "三级写真 · 意大利四级",
+                  "fid": "107",
+                  "typeid": "630"
+                },
+                {
+                  "key": "107:633",
+                  "name": "三级写真 · 德国四级",
+                  "fid": "107",
+                  "typeid": "633"
+                },
+                {
+                  "key": "107:634",
+                  "name": "三级写真 · 瑞典四级",
+                  "fid": "107",
+                  "typeid": "634"
+                },
+                {
+                  "key": "107:645",
+                  "name": "三级写真 · 丹麦四级",
+                  "fid": "107",
+                  "typeid": "645"
+                },
+                {
+                  "key": "107:646",
+                  "name": "三级写真 · 荷兰写真",
+                  "fid": "107",
+                  "typeid": "646"
+                },
+                {
+                  "key": "107:650",
+                  "name": "三级写真 · 比利时四级",
+                  "fid": "107",
+                  "typeid": "650"
+                },
+                {
+                  "key": "107:655",
+                  "name": "三级写真 · 澳大利亚三级",
+                  "fid": "107",
+                  "typeid": "655"
+                },
+                {
+                  "key": "107:656",
+                  "name": "三级写真 · 印度三级",
+                  "fid": "107",
+                  "typeid": "656"
+                },
+                {
+                  "key": "107:657",
+                  "name": "三级写真 · 菲律宾三级",
+                  "fid": "107",
+                  "typeid": "657"
+                },
+                {
+                  "key": "107:658",
+                  "name": "三级写真 · 新加坡写真",
+                  "fid": "107",
+                  "typeid": "658"
+                },
+                {
+                  "key": "107:659",
+                  "name": "三级写真 · 韩国写真",
+                  "fid": "107",
+                  "typeid": "659"
+                },
+                {
+                  "key": "107:667",
+                  "name": "三级写真 · 法国写真",
+                  "fid": "107",
+                  "typeid": "667"
+                },
+                {
+                  "key": "107:668",
+                  "name": "三级写真 · 英国写真",
+                  "fid": "107",
+                  "typeid": "668"
+                },
+                {
+                  "key": "107:669",
+                  "name": "三级写真 · 俄罗斯写真",
+                  "fid": "107",
+                  "typeid": "669"
+                },
+                {
+                  "key": "107:670",
+                  "name": "三级写真 · 智利三级",
+                  "fid": "107",
+                  "typeid": "670"
+                }
+              ]
+            },
+            {
+              "name": "VR视频区",
+              "fid": "160",
+              "types": []
+            },
+            {
+              "name": "素人有码系列",
+              "fid": "104",
+              "types": [
+                {
+                  "key": "104:726",
+                  "name": "素人有码系列 · SIRO",
+                  "fid": "104",
+                  "typeid": "726"
+                },
+                {
+                  "key": "104:727",
+                  "name": "素人有码系列 · 259LUXU",
+                  "fid": "104",
+                  "typeid": "727"
+                },
+                {
+                  "key": "104:728",
+                  "name": "素人有码系列 · 300MIUM",
+                  "fid": "104",
+                  "typeid": "728"
+                },
+                {
+                  "key": "104:729",
+                  "name": "素人有码系列 · 332NAMA",
+                  "fid": "104",
+                  "typeid": "729"
+                },
+                {
+                  "key": "104:730",
+                  "name": "素人有码系列 · 326EVA",
+                  "fid": "104",
+                  "typeid": "730"
+                },
+                {
+                  "key": "104:731",
+                  "name": "素人有码系列 · 328HMDN",
+                  "fid": "104",
+                  "typeid": "731"
+                },
+                {
+                  "key": "104:533",
+                  "name": "素人有码系列 · G-area",
+                  "fid": "104",
+                  "typeid": "533"
+                },
+                {
+                  "key": "104:534",
+                  "name": "素人有码系列 · Mywife",
+                  "fid": "104",
+                  "typeid": "534"
+                },
+                {
+                  "key": "104:535",
+                  "name": "素人有码系列 · S-cute",
+                  "fid": "104",
+                  "typeid": "535"
+                },
+                {
+                  "key": "104:536",
+                  "name": "素人有码系列 · FC2",
+                  "fid": "104",
+                  "typeid": "536"
+                },
+                {
+                  "key": "104:557",
+                  "name": "素人有码系列 · himemix",
+                  "fid": "104",
+                  "typeid": "557"
+                },
+                {
+                  "key": "104:563",
+                  "name": "素人有码系列 · getchu",
+                  "fid": "104",
+                  "typeid": "563"
+                },
+                {
+                  "key": "104:588",
+                  "name": "素人有码系列 · siro-hame",
+                  "fid": "104",
+                  "typeid": "588"
+                },
+                {
+                  "key": "104:626",
+                  "name": "素人有码系列 · r-file",
+                  "fid": "104",
+                  "typeid": "626"
+                },
+                {
+                  "key": "104:627",
+                  "name": "素人有码系列 · giga-web",
+                  "fid": "104",
+                  "typeid": "627"
+                },
+                {
+                  "key": "104:632",
+                  "name": "素人有码系列 · knights-visual",
+                  "fid": "104",
+                  "typeid": "632"
+                },
+                {
+                  "key": "104:725",
+                  "name": "素人有码系列 · 230OREX",
+                  "fid": "104",
+                  "typeid": "725"
+                },
+                {
+                  "key": "104:807",
+                  "name": "素人有码系列 · 336KNB",
+                  "fid": "104",
+                  "typeid": "807"
+                },
+                {
+                  "key": "104:808",
+                  "name": "素人有码系列 · 200GANA",
+                  "fid": "104",
+                  "typeid": "808"
+                },
+                {
+                  "key": "104:809",
+                  "name": "素人有码系列 · 300MAAN",
+                  "fid": "104",
+                  "typeid": "809"
+                },
+                {
+                  "key": "104:810",
+                  "name": "素人有码系列 · 300NTK",
+                  "fid": "104",
+                  "typeid": "810"
+                },
+                {
+                  "key": "104:811",
+                  "name": "素人有码系列 · 390JAC",
+                  "fid": "104",
+                  "typeid": "811"
+                },
+                {
+                  "key": "104:812",
+                  "name": "素人有码系列 · 326SCP",
+                  "fid": "104",
+                  "typeid": "812"
+                },
+                {
+                  "key": "104:813",
+                  "name": "素人有码系列 · 其他系列",
+                  "fid": "104",
+                  "typeid": "813"
+                }
+              ]
+            },
+            {
+              "name": "欧美无码",
+              "fid": "38",
+              "types": []
+            },
+            {
+              "name": "4K原版",
+              "fid": "151",
+              "types": [
+                {
+                  "key": "151:823",
+                  "name": "4K原版 · 无码",
+                  "fid": "151",
+                  "typeid": "823"
+                },
+                {
+                  "key": "151:824",
+                  "name": "4K原版 · 有码",
+                  "fid": "151",
+                  "typeid": "824"
+                }
+              ]
+            },
+            {
+              "name": "韩国主播",
+              "fid": "152",
+              "types": []
+            },
+            {
+              "name": "动漫原创",
+              "fid": "39",
+              "types": [
+                {
+                  "key": "39:404",
+                  "name": "动漫原创 · 无码",
+                  "fid": "39",
+                  "typeid": "404"
+                },
+                {
+                  "key": "39:405",
+                  "name": "动漫原创 · 有码",
+                  "fid": "39",
+                  "typeid": "405"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "facts": [
+        {
+          "categories": [
+            {
+              "category": "综合讨论区",
+              "boards": [
+                {
+                  "name": "综合讨论区",
+                  "fid": "95",
+                  "types": [
+                    {
+                      "key": "95:716",
+                      "name": "综合讨论区 · 情色分享",
+                      "fid": "95",
+                      "typeid": "716"
+                    }
+                  ]
+                },
+                {
+                  "name": "网友原创区",
+                  "fid": "141",
+                  "types": [
+                    {
+                      "key": "141:689",
+                      "name": "网友原创区 · 国产合集",
+                      "fid": "141",
+                      "typeid": "689"
+                    },
+                    {
+                      "key": "141:690",
+                      "name": "网友原创区 · 欧美合集",
+                      "fid": "141",
+                      "typeid": "690"
+                    },
+                    {
+                      "key": "141:691",
+                      "name": "网友原创区 · 日本合集",
+                      "fid": "141",
+                      "typeid": "691"
+                    },
+                    {
+                      "key": "141:844",
+                      "name": "网友原创区 · 合集推荐",
+                      "fid": "141",
+                      "typeid": "844"
+                    },
+                    {
+                      "key": "141:692",
+                      "name": "网友原创区 · 破解",
+                      "fid": "141",
+                      "typeid": "692"
+                    },
+                    {
+                      "key": "141:705",
+                      "name": "网友原创区 · 增强",
+                      "fid": "141",
+                      "typeid": "705"
+                    },
+                    {
+                      "key": "141:867",
+                      "name": "网友原创区 · 换脸",
+                      "fid": "141",
+                      "typeid": "867"
+                    },
+                    {
+                      "key": "141:866",
+                      "name": "网友原创区 · 自压",
+                      "fid": "141",
+                      "typeid": "866"
+                    },
+                    {
+                      "key": "141:879",
+                      "name": "网友原创区 · 主播录播",
+                      "fid": "141",
+                      "typeid": "879"
+                    },
+                    {
+                      "key": "141:695",
+                      "name": "网友原创区 · 套图",
+                      "fid": "141",
+                      "typeid": "695"
+                    },
+                    {
+                      "key": "141:694",
+                      "name": "网友原创区 · 蓝光原盘",
+                      "fid": "141",
+                      "typeid": "694"
+                    },
+                    {
+                      "key": "141:693",
+                      "name": "网友原创区 · 二次元",
+                      "fid": "141",
+                      "typeid": "693"
+                    },
+                    {
+                      "key": "141:696",
+                      "name": "网友原创区 · 其它",
+                      "fid": "141",
+                      "typeid": "696"
+                    }
+                  ]
+                },
+                {
+                  "name": "转帖交流区",
+                  "fid": "142",
+                  "types": [
+                    {
+                      "key": "142:697",
+                      "name": "转帖交流区 · 国产自拍",
+                      "fid": "142",
+                      "typeid": "697"
+                    },
+                    {
+                      "key": "142:698",
+                      "name": "转帖交流区 · 直播视频",
+                      "fid": "142",
+                      "typeid": "698"
+                    },
+                    {
+                      "key": "142:699",
+                      "name": "转帖交流区 · 亚洲无码",
+                      "fid": "142",
+                      "typeid": "699"
+                    },
+                    {
+                      "key": "142:700",
+                      "name": "转帖交流区 · 亚洲有码",
+                      "fid": "142",
+                      "typeid": "700"
+                    },
+                    {
+                      "key": "142:701",
+                      "name": "转帖交流区 · 偷拍視頻",
+                      "fid": "142",
+                      "typeid": "701"
+                    },
+                    {
+                      "key": "142:702",
+                      "name": "转帖交流区 · 动漫/二次元",
+                      "fid": "142",
+                      "typeid": "702"
+                    },
+                    {
+                      "key": "142:703",
+                      "name": "转帖交流区 · 欧美风情",
+                      "fid": "142",
+                      "typeid": "703"
+                    },
+                    {
+                      "key": "142:704",
+                      "name": "转帖交流区 · 其他資源",
+                      "fid": "142",
+                      "typeid": "704"
+                    },
+                    {
+                      "key": "142:706",
+                      "name": "转帖交流区 · 合集资源",
+                      "fid": "142",
+                      "typeid": "706"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "category": "原创BT电影",
+              "boards": [
+                {
+                  "name": "国产原创",
+                  "fid": "2",
+                  "types": [
+                    {
+                      "key": "2:684",
+                      "name": "国产原创 · 国产无码",
+                      "fid": "2",
+                      "typeid": "684"
+                    },
+                    {
+                      "key": "2:685",
+                      "name": "国产原创 · 主播录制",
+                      "fid": "2",
+                      "typeid": "685"
+                    },
+                    {
+                      "key": "2:686",
+                      "name": "国产原创 · 360水滴",
+                      "fid": "2",
+                      "typeid": "686"
+                    },
+                    {
+                      "key": "2:687",
+                      "name": "国产原创 · 厕所偷拍",
+                      "fid": "2",
+                      "typeid": "687"
+                    }
+                  ]
+                },
+                {
+                  "name": "亚洲无码原创",
+                  "fid": "36",
+                  "types": [
+                    {
+                      "key": "36:368",
+                      "name": "亚洲无码原创 · FC2PPV",
+                      "fid": "36",
+                      "typeid": "368"
+                    },
+                    {
+                      "key": "36:369",
+                      "name": "亚洲无码原创 · HEYZO",
+                      "fid": "36",
+                      "typeid": "369"
+                    },
+                    {
+                      "key": "36:370",
+                      "name": "亚洲无码原创 · 加勒比系列",
+                      "fid": "36",
+                      "typeid": "370"
+                    },
+                    {
+                      "key": "36:371",
+                      "name": "亚洲无码原创 · 一本道系列",
+                      "fid": "36",
+                      "typeid": "371"
+                    },
+                    {
+                      "key": "36:372",
+                      "name": "亚洲无码原创 · 10musume",
+                      "fid": "36",
+                      "typeid": "372"
+                    },
+                    {
+                      "key": "36:373",
+                      "name": "亚洲无码原创 · 女体のしんぴ",
+                      "fid": "36",
+                      "typeid": "373"
+                    },
+                    {
+                      "key": "36:374",
+                      "name": "亚洲无码原创 · pacoma",
+                      "fid": "36",
+                      "typeid": "374"
+                    },
+                    {
+                      "key": "36:375",
+                      "name": "亚洲无码原创 · heyppv",
+                      "fid": "36",
+                      "typeid": "375"
+                    },
+                    {
+                      "key": "36:379",
+                      "name": "亚洲无码原创 · 店長推薦",
+                      "fid": "36",
+                      "typeid": "379"
+                    },
+                    {
+                      "key": "36:449",
+                      "name": "亚洲无码原创 · 东京热",
+                      "fid": "36",
+                      "typeid": "449"
+                    },
+                    {
+                      "key": "36:523",
+                      "name": "亚洲无码原创 · 熟女俱樂部",
+                      "fid": "36",
+                      "typeid": "523"
+                    },
+                    {
+                      "key": "36:537",
+                      "name": "亚洲无码原创 · xxx-av",
+                      "fid": "36",
+                      "typeid": "537"
+                    },
+                    {
+                      "key": "36:551",
+                      "name": "亚洲无码原创 · 人妻斬り",
+                      "fid": "36",
+                      "typeid": "551"
+                    },
+                    {
+                      "key": "36:552",
+                      "name": "亚洲无码原创 · エッチな0930",
+                      "fid": "36",
+                      "typeid": "552"
+                    },
+                    {
+                      "key": "36:553",
+                      "name": "亚洲无码原创 · エッチな4610",
+                      "fid": "36",
+                      "typeid": "553"
+                    },
+                    {
+                      "key": "36:583",
+                      "name": "亚洲无码原创 · 本生素人TV",
+                      "fid": "36",
+                      "typeid": "583"
+                    },
+                    {
+                      "key": "36:586",
+                      "name": "亚洲无码原创 · sm-miracle",
+                      "fid": "36",
+                      "typeid": "586"
+                    },
+                    {
+                      "key": "36:587",
+                      "name": "亚洲无码原创 · roselip-fetish",
+                      "fid": "36",
+                      "typeid": "587"
+                    },
+                    {
+                      "key": "36:589",
+                      "name": "亚洲无码原创 · legsjapan",
+                      "fid": "36",
+                      "typeid": "589"
+                    },
+                    {
+                      "key": "36:590",
+                      "name": "亚洲无码原创 · uralesbian",
+                      "fid": "36",
+                      "typeid": "590"
+                    },
+                    {
+                      "key": "36:591",
+                      "name": "亚洲无码原创 · fellatiojapan",
+                      "fid": "36",
+                      "typeid": "591"
+                    },
+                    {
+                      "key": "36:618",
+                      "name": "亚洲无码原创 · spermmania",
+                      "fid": "36",
+                      "typeid": "618"
+                    },
+                    {
+                      "key": "36:619",
+                      "name": "亚洲无码原创 · handjobjapan",
+                      "fid": "36",
+                      "typeid": "619"
+                    },
+                    {
+                      "key": "36:631",
+                      "name": "亚洲无码原创 · urabukkake",
+                      "fid": "36",
+                      "typeid": "631"
+                    },
+                    {
+                      "key": "36:654",
+                      "name": "亚洲无码原创 · 无码流出",
+                      "fid": "36",
+                      "typeid": "654"
+                    },
+                    {
+                      "key": "36:660",
+                      "name": "亚洲无码原创 · 金髪天國",
+                      "fid": "36",
+                      "typeid": "660"
+                    },
+                    {
+                      "key": "36:671",
+                      "name": "亚洲无码原创 · 加勒比PPV",
+                      "fid": "36",
+                      "typeid": "671"
+                    },
+                    {
+                      "key": "36:672",
+                      "name": "亚洲无码原创 · 无码破解",
+                      "fid": "36",
+                      "typeid": "672"
+                    },
+                    {
+                      "key": "36:683",
+                      "name": "亚洲无码原创 · レズのしんぴ",
+                      "fid": "36",
+                      "typeid": "683"
+                    },
+                    {
+                      "key": "36:723",
+                      "name": "亚洲无码原创 · japornxxx",
+                      "fid": "36",
+                      "typeid": "723"
+                    },
+                    {
+                      "key": "36:724",
+                      "name": "亚洲无码原创 · 盗窃系列",
+                      "fid": "36",
+                      "typeid": "724"
+                    },
+                    {
+                      "key": "36:822",
+                      "name": "亚洲无码原创 · cospuri",
+                      "fid": "36",
+                      "typeid": "822"
+                    }
+                  ]
+                },
+                {
+                  "name": "亚洲有码原创",
+                  "fid": "37",
+                  "types": []
+                },
+                {
+                  "name": "高清中文字幕",
+                  "fid": "103",
+                  "types": [
+                    {
+                      "key": "103:480",
+                      "name": "高清中文字幕 · 有码高清",
+                      "fid": "103",
+                      "typeid": "480"
+                    },
+                    {
+                      "key": "103:481",
+                      "name": "高清中文字幕 · 无码高清",
+                      "fid": "103",
+                      "typeid": "481"
+                    }
+                  ]
+                },
+                {
+                  "name": "三级写真",
+                  "fid": "107",
+                  "types": [
+                    {
+                      "key": "107:592",
+                      "name": "三级写真 · 日本写真",
+                      "fid": "107",
+                      "typeid": "592"
+                    },
+                    {
+                      "key": "107:593",
+                      "name": "三级写真 · 韩国三级",
+                      "fid": "107",
+                      "typeid": "593"
+                    },
+                    {
+                      "key": "107:594",
+                      "name": "三级写真 · 日本三级",
+                      "fid": "107",
+                      "typeid": "594"
+                    },
+                    {
+                      "key": "107:595",
+                      "name": "三级写真 · 美国三级",
+                      "fid": "107",
+                      "typeid": "595"
+                    },
+                    {
+                      "key": "107:596",
+                      "name": "三级写真 · 香港三级",
+                      "fid": "107",
+                      "typeid": "596"
+                    },
+                    {
+                      "key": "107:597",
+                      "name": "三级写真 · 国产三级",
+                      "fid": "107",
+                      "typeid": "597"
+                    },
+                    {
+                      "key": "107:598",
+                      "name": "三级写真 · 法国三级",
+                      "fid": "107",
+                      "typeid": "598"
+                    },
+                    {
+                      "key": "107:599",
+                      "name": "三级写真 · 美国四级",
+                      "fid": "107",
+                      "typeid": "599"
+                    },
+                    {
+                      "key": "107:600",
+                      "name": "三级写真 · 国产四级",
+                      "fid": "107",
+                      "typeid": "600"
+                    },
+                    {
+                      "key": "107:601",
+                      "name": "三级写真 · 英国四级",
+                      "fid": "107",
+                      "typeid": "601"
+                    },
+                    {
+                      "key": "107:602",
+                      "name": "三级写真 · 英国三级",
+                      "fid": "107",
+                      "typeid": "602"
+                    },
+                    {
+                      "key": "107:603",
+                      "name": "三级写真 · 台湾四级",
+                      "fid": "107",
+                      "typeid": "603"
+                    },
+                    {
+                      "key": "107:604",
+                      "name": "三级写真 · 泰国三级",
+                      "fid": "107",
+                      "typeid": "604"
+                    },
+                    {
+                      "key": "107:605",
+                      "name": "三级写真 · 法国四级",
+                      "fid": "107",
+                      "typeid": "605"
+                    },
+                    {
+                      "key": "107:606",
+                      "name": "三级写真 · 加拿大三级",
+                      "fid": "107",
+                      "typeid": "606"
+                    },
+                    {
+                      "key": "107:607",
+                      "name": "三级写真 · 意大利三级",
+                      "fid": "107",
+                      "typeid": "607"
+                    },
+                    {
+                      "key": "107:608",
+                      "name": "三级写真 · 荷兰三级",
+                      "fid": "107",
+                      "typeid": "608"
+                    },
+                    {
+                      "key": "107:609",
+                      "name": "三级写真 · 台湾三级",
+                      "fid": "107",
+                      "typeid": "609"
+                    },
+                    {
+                      "key": "107:610",
+                      "name": "三级写真 · 挪威三级",
+                      "fid": "107",
+                      "typeid": "610"
+                    },
+                    {
+                      "key": "107:611",
+                      "name": "三级写真 · 瑞士三级",
+                      "fid": "107",
+                      "typeid": "611"
+                    },
+                    {
+                      "key": "107:612",
+                      "name": "三级写真 · 瑞士四级",
+                      "fid": "107",
+                      "typeid": "612"
+                    },
+                    {
+                      "key": "107:613",
+                      "name": "三级写真 · 香港四级",
+                      "fid": "107",
+                      "typeid": "613"
+                    },
+                    {
+                      "key": "107:614",
+                      "name": "三级写真 · 阿根廷三级",
+                      "fid": "107",
+                      "typeid": "614"
+                    },
+                    {
+                      "key": "107:615",
+                      "name": "三级写真 · 泰国四级",
+                      "fid": "107",
+                      "typeid": "615"
+                    },
+                    {
+                      "key": "107:616",
+                      "name": "三级写真 · 波兰三级",
+                      "fid": "107",
+                      "typeid": "616"
+                    },
+                    {
+                      "key": "107:617",
+                      "name": "三级写真 · 国产写真",
+                      "fid": "107",
+                      "typeid": "617"
+                    },
+                    {
+                      "key": "107:620",
+                      "name": "三级写真 · 西班牙三级",
+                      "fid": "107",
+                      "typeid": "620"
+                    },
+                    {
+                      "key": "107:621",
+                      "name": "三级写真 · 墨西哥三级",
+                      "fid": "107",
+                      "typeid": "621"
+                    },
+                    {
+                      "key": "107:622",
+                      "name": "三级写真 · 俄罗斯三级",
+                      "fid": "107",
+                      "typeid": "622"
+                    },
+                    {
+                      "key": "107:623",
+                      "name": "三级写真 · 美国写真",
+                      "fid": "107",
+                      "typeid": "623"
+                    },
+                    {
+                      "key": "107:624",
+                      "name": "三级写真 · 德国三级",
+                      "fid": "107",
+                      "typeid": "624"
+                    },
+                    {
+                      "key": "107:625",
+                      "name": "三级写真 · 丹麦三级",
+                      "fid": "107",
+                      "typeid": "625"
+                    },
+                    {
+                      "key": "107:628",
+                      "name": "三级写真 · 克罗地亚三级",
+                      "fid": "107",
+                      "typeid": "628"
+                    },
+                    {
+                      "key": "107:629",
+                      "name": "三级写真 · 巴西三级",
+                      "fid": "107",
+                      "typeid": "629"
+                    },
+                    {
+                      "key": "107:630",
+                      "name": "三级写真 · 意大利四级",
+                      "fid": "107",
+                      "typeid": "630"
+                    },
+                    {
+                      "key": "107:633",
+                      "name": "三级写真 · 德国四级",
+                      "fid": "107",
+                      "typeid": "633"
+                    },
+                    {
+                      "key": "107:634",
+                      "name": "三级写真 · 瑞典四级",
+                      "fid": "107",
+                      "typeid": "634"
+                    },
+                    {
+                      "key": "107:645",
+                      "name": "三级写真 · 丹麦四级",
+                      "fid": "107",
+                      "typeid": "645"
+                    },
+                    {
+                      "key": "107:646",
+                      "name": "三级写真 · 荷兰写真",
+                      "fid": "107",
+                      "typeid": "646"
+                    },
+                    {
+                      "key": "107:650",
+                      "name": "三级写真 · 比利时四级",
+                      "fid": "107",
+                      "typeid": "650"
+                    },
+                    {
+                      "key": "107:655",
+                      "name": "三级写真 · 澳大利亚三级",
+                      "fid": "107",
+                      "typeid": "655"
+                    },
+                    {
+                      "key": "107:656",
+                      "name": "三级写真 · 印度三级",
+                      "fid": "107",
+                      "typeid": "656"
+                    },
+                    {
+                      "key": "107:657",
+                      "name": "三级写真 · 菲律宾三级",
+                      "fid": "107",
+                      "typeid": "657"
+                    },
+                    {
+                      "key": "107:658",
+                      "name": "三级写真 · 新加坡写真",
+                      "fid": "107",
+                      "typeid": "658"
+                    },
+                    {
+                      "key": "107:659",
+                      "name": "三级写真 · 韩国写真",
+                      "fid": "107",
+                      "typeid": "659"
+                    },
+                    {
+                      "key": "107:667",
+                      "name": "三级写真 · 法国写真",
+                      "fid": "107",
+                      "typeid": "667"
+                    },
+                    {
+                      "key": "107:668",
+                      "name": "三级写真 · 英国写真",
+                      "fid": "107",
+                      "typeid": "668"
+                    },
+                    {
+                      "key": "107:669",
+                      "name": "三级写真 · 俄罗斯写真",
+                      "fid": "107",
+                      "typeid": "669"
+                    },
+                    {
+                      "key": "107:670",
+                      "name": "三级写真 · 智利三级",
+                      "fid": "107",
+                      "typeid": "670"
+                    }
+                  ]
+                },
+                {
+                  "name": "VR视频区",
+                  "fid": "160",
+                  "types": []
+                },
+                {
+                  "name": "素人有码系列",
+                  "fid": "104",
+                  "types": [
+                    {
+                      "key": "104:726",
+                      "name": "素人有码系列 · SIRO",
+                      "fid": "104",
+                      "typeid": "726"
+                    },
+                    {
+                      "key": "104:727",
+                      "name": "素人有码系列 · 259LUXU",
+                      "fid": "104",
+                      "typeid": "727"
+                    },
+                    {
+                      "key": "104:728",
+                      "name": "素人有码系列 · 300MIUM",
+                      "fid": "104",
+                      "typeid": "728"
+                    },
+                    {
+                      "key": "104:729",
+                      "name": "素人有码系列 · 332NAMA",
+                      "fid": "104",
+                      "typeid": "729"
+                    },
+                    {
+                      "key": "104:730",
+                      "name": "素人有码系列 · 326EVA",
+                      "fid": "104",
+                      "typeid": "730"
+                    },
+                    {
+                      "key": "104:731",
+                      "name": "素人有码系列 · 328HMDN",
+                      "fid": "104",
+                      "typeid": "731"
+                    },
+                    {
+                      "key": "104:533",
+                      "name": "素人有码系列 · G-area",
+                      "fid": "104",
+                      "typeid": "533"
+                    },
+                    {
+                      "key": "104:534",
+                      "name": "素人有码系列 · Mywife",
+                      "fid": "104",
+                      "typeid": "534"
+                    },
+                    {
+                      "key": "104:535",
+                      "name": "素人有码系列 · S-cute",
+                      "fid": "104",
+                      "typeid": "535"
+                    },
+                    {
+                      "key": "104:536",
+                      "name": "素人有码系列 · FC2",
+                      "fid": "104",
+                      "typeid": "536"
+                    },
+                    {
+                      "key": "104:557",
+                      "name": "素人有码系列 · himemix",
+                      "fid": "104",
+                      "typeid": "557"
+                    },
+                    {
+                      "key": "104:563",
+                      "name": "素人有码系列 · getchu",
+                      "fid": "104",
+                      "typeid": "563"
+                    },
+                    {
+                      "key": "104:588",
+                      "name": "素人有码系列 · siro-hame",
+                      "fid": "104",
+                      "typeid": "588"
+                    },
+                    {
+                      "key": "104:626",
+                      "name": "素人有码系列 · r-file",
+                      "fid": "104",
+                      "typeid": "626"
+                    },
+                    {
+                      "key": "104:627",
+                      "name": "素人有码系列 · giga-web",
+                      "fid": "104",
+                      "typeid": "627"
+                    },
+                    {
+                      "key": "104:632",
+                      "name": "素人有码系列 · knights-visual",
+                      "fid": "104",
+                      "typeid": "632"
+                    },
+                    {
+                      "key": "104:725",
+                      "name": "素人有码系列 · 230OREX",
+                      "fid": "104",
+                      "typeid": "725"
+                    },
+                    {
+                      "key": "104:807",
+                      "name": "素人有码系列 · 336KNB",
+                      "fid": "104",
+                      "typeid": "807"
+                    },
+                    {
+                      "key": "104:808",
+                      "name": "素人有码系列 · 200GANA",
+                      "fid": "104",
+                      "typeid": "808"
+                    },
+                    {
+                      "key": "104:809",
+                      "name": "素人有码系列 · 300MAAN",
+                      "fid": "104",
+                      "typeid": "809"
+                    },
+                    {
+                      "key": "104:810",
+                      "name": "素人有码系列 · 300NTK",
+                      "fid": "104",
+                      "typeid": "810"
+                    },
+                    {
+                      "key": "104:811",
+                      "name": "素人有码系列 · 390JAC",
+                      "fid": "104",
+                      "typeid": "811"
+                    },
+                    {
+                      "key": "104:812",
+                      "name": "素人有码系列 · 326SCP",
+                      "fid": "104",
+                      "typeid": "812"
+                    },
+                    {
+                      "key": "104:813",
+                      "name": "素人有码系列 · 其他系列",
+                      "fid": "104",
+                      "typeid": "813"
+                    }
+                  ]
+                },
+                {
+                  "name": "欧美无码",
+                  "fid": "38",
+                  "types": []
+                },
+                {
+                  "name": "4K原版",
+                  "fid": "151",
+                  "types": [
+                    {
+                      "key": "151:823",
+                      "name": "4K原版 · 无码",
+                      "fid": "151",
+                      "typeid": "823"
+                    },
+                    {
+                      "key": "151:824",
+                      "name": "4K原版 · 有码",
+                      "fid": "151",
+                      "typeid": "824"
+                    }
+                  ]
+                },
+                {
+                  "name": "韩国主播",
+                  "fid": "152",
+                  "types": []
+                },
+                {
+                  "name": "动漫原创",
+                  "fid": "39",
+                  "types": [
+                    {
+                      "key": "39:404",
+                      "name": "动漫原创 · 无码",
+                      "fid": "39",
+                      "typeid": "404"
+                    },
+                    {
+                      "key": "39:405",
+                      "name": "动漫原创 · 有码",
+                      "fid": "39",
+                      "typeid": "405"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "summary": "色花堂板块 14 个"
+    },
+    "calls": {},
+    "pure_local": true
+  }
+]

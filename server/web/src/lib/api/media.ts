@@ -48,7 +48,8 @@ export function proxiedCoverUrl(
       const joined = `${API_BASE}${s.startsWith("/api/") ? s.slice(4) : s}`;
       return appendParams(joined);
     }
-    return "";
+    // 上游直接透传 TMDB 裸 poster_path（/xxx.jpg）时补全官方图床地址走代理
+    s = `https://image.tmdb.org/t/p/w500${s}`;
   }
   if (!/^https?:\/\//i.test(s)) return s;
   const base = `${API_BASE}/media/cover-proxy?url=${encodeURIComponent(s)}`;
@@ -142,14 +143,25 @@ export async function fetchMpMediaSearch(opts: {
       source?: MediaSourceId;
       page?: number;
       hasMore?: boolean;
+      terms?: string[];
       items?: MediaItem[];
     };
   };
   const data = json.data || {};
+  const fallbackTerms = opts.q
+    .split(/[，、,]/)
+    .map((t) => t.trim())
+    .filter(Boolean);
+  const terms =
+    Array.isArray(data.terms) && data.terms.length > 0
+      ? data.terms
+      : fallbackTerms.length > 0
+        ? fallbackTerms
+        : [opts.q];
   return {
     source: data.source || opts.source,
     query: opts.q,
-    terms: [opts.q],
+    terms,
     page: Number(data.page || page),
     hasMore: Boolean(data.hasMore),
     totalPages: data.hasMore ? page + 1 : page,

@@ -19,7 +19,7 @@ const RESOURCE_DB_SPEC: PostgresDbSpec = {
   fallbackPort: '5435',
   fallbackDatabase: 'ed2k',
   dirHint: 'backups/resource-db/',
-  footnote: '普通用户仅可查看连接状态。色花资源库与 Bitmagnet 分开配置。',
+  footnote: '普通用户仅可查看连接状态',
   get: getResourceDb,
   put: putResourceDb,
   test: testResourceDb,

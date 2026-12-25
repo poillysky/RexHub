@@ -90,7 +90,7 @@ export function MoreplayPanel({ onBack }: { onBack: () => void }) {
       setMsg(
         testResultText(
           r,
-          `连接成功${r.siteCount ? ` · ${r.siteCount} 个站源` : ''}`,
+          `连接成功${r.siteCount ? `，${r.siteCount} 个站源` : ''}`,
           '连接失败',
         ),
       );
@@ -117,7 +117,20 @@ export function MoreplayPanel({ onBack }: { onBack: () => void }) {
       setEnabled(next.enabled !== false);
       setBaseUrl(next.baseUrl || base);
       setTimeoutSec(String(next.timeoutSec ?? 15));
-      setSearchSites(next.searchSites?.length ? next.searchSites : []);
+      const savedSites = next.searchSites?.length ? next.searchSites : [];
+      setSearchSites(savedSites);
+      try {
+        const loaded = await getMorePlaySites();
+        setSites(loaded);
+        if (loaded.length) {
+          setSearchSites((current) => {
+            const valid = current.filter((id) => loaded.some((s) => s.id === id));
+            return valid.length ? valid : savedSites.length ? savedSites : [loaded[0].id];
+          });
+        }
+      } catch {
+        // 保存已生效；站源列表拉取失败时保留当前选择
+      }
       setMsg('已保存');
     });
   }
@@ -172,7 +185,7 @@ export function MoreplayPanel({ onBack }: { onBack: () => void }) {
               </span>
               <span className="settings-nav__main">
                 <span className="settings-nav__title">启用 MorePlay</span>
-                <span className="settings-nav__desc">猫源聚合 · 影视在线播放</span>
+                <span className="settings-nav__desc">猫源聚合、影视在线播放</span>
               </span>
               <Switch
                 checked={enabled}
@@ -288,9 +301,6 @@ export function MoreplayPanel({ onBack }: { onBack: () => void }) {
             )}
           </div>
         </section>
-        <p className="app-hint">
-          播放依赖猫源「网盘播放代理模式」为优化模式，否则网盘直链会因缺少请求头返回 412。
-        </p>
       </div>
     </ConnectionPanelShell>
   );

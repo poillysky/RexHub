@@ -79,6 +79,7 @@ export type P115FolderItem = { cid: string; name: string };
 export type P115FolderList = {
   path: P115FolderItem[];
   folders: P115FolderItem[];
+  hasMore?: boolean;
 };
 
 export async function getP115(): Promise<P115Config> {
@@ -125,12 +126,14 @@ export async function putP115(body: {
 export async function listP115Folders(body: {
   cid?: string;
   cookie?: string;
+  offset?: number;
 }): Promise<P115FolderList> {
   const res = await apiFetch('/settings/p115/folders', {
     method: 'POST',
     body: JSON.stringify({
       cid: body.cid || '0',
       cookie: body.cookie,
+      offset: body.offset ?? 0,
     }),
   });
   if (!res.ok) throw new Error(await parseError(res));

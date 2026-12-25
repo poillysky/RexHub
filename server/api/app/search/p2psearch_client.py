@@ -27,6 +27,12 @@ class P2PSearchError(Exception):
     pass
 
 
+def clear_cache() -> None:
+    """配置切换后清空搜索结果缓存。"""
+    with _SEARCH_CACHE_LOCK:
+        _SEARCH_CACHE.clear()
+
+
 def get_config(*, include_secrets: bool = False) -> dict[str, Any]:
     raw, cfg = read_service(
         P2PSEARCH_KEY,

@@ -16,7 +16,7 @@ from mcp.server.transport_security import TransportSecuritySettings
 import app.search.bitmagnet_client as bitmagnet_client
 import app.search.cloudsaver_client as cloudsaver_client
 import app.search.resource_service as resource_service
-from app.ai import assistant_tools
+from app.mcp_api import search_tools
 from app.search.scope_routes import run_scope_search
 
 MCP_MAX_PAGE_SIZE = 20
@@ -85,7 +85,7 @@ async def search_scope(
     kw = (keyword or "").strip()
     if not kw:
         raise ToolError("keyword 不能为空")
-    page_no = _clamp(page, 1, 1, 500)
+    page_no = _clamp(page, 1, 1, 100)
     ps = _clamp(page_size, 10, 1, MCP_MAX_PAGE_SIZE)
     return await _run_sync(
         run_scope_search,
@@ -265,7 +265,7 @@ async def media_search(
     limit: int = 6,
 ) -> dict[str, Any]:
     """影视元数据搜索（只读）。"""
-    return await assistant_tools.run_media_search(
+    return await search_tools.run_media_search(
         {
             "query": (query or "").strip(),
             "source": source,
@@ -283,7 +283,7 @@ async def media_search(
 )
 async def media_detail(media_id: str) -> dict[str, Any]:
     """影视元数据详情（只读）。"""
-    return await assistant_tools.run_media_detail({"media_id": (media_id or "").strip()})
+    return await search_tools.run_media_detail({"media_id": (media_id or "").strip()})
 
 
 @mcp.tool(
@@ -299,7 +299,7 @@ async def media_person_works(
     limit: int = 8,
 ) -> dict[str, Any]:
     """影人作品（只读）。"""
-    return await assistant_tools.run_media_person_works(
+    return await search_tools.run_media_person_works(
         {
             "person_id": (person_id or "").strip(),
             "name": (name or "").strip(),
@@ -322,7 +322,7 @@ async def av_search(
     limit: int = 8,
 ) -> dict[str, Any]:
     """AV 片库搜索（只读）。"""
-    return await assistant_tools.run_av_search(
+    return await search_tools.run_av_search(
         {
             "query": (query or "").strip(),
             "type": type,
@@ -340,7 +340,7 @@ async def av_search(
 )
 async def av_movie(movie_id: str, limit: int = 8) -> dict[str, Any]:
     """AV 影片详情（只读）。"""
-    return await assistant_tools.run_av_movie(
+    return await search_tools.run_av_movie(
         {
             "movie_id": (movie_id or "").strip(),
             "limit": _clamp(limit, 8, 1, 12),
@@ -362,7 +362,7 @@ async def av_actor_works(
     page: int = 1,
 ) -> dict[str, Any]:
     """AV 演员作品（只读）。"""
-    return await assistant_tools.run_av_actor_works(
+    return await search_tools.run_av_actor_works(
         {
             "actor_id": (actor_id or "").strip(),
             "name": (name or "").strip(),
@@ -796,7 +796,7 @@ async def sehuatang_boards() -> dict[str, Any]:
 )
 async def web_search(query: str, limit: int = 5) -> dict[str, Any]:
     """公开网络搜索（只读）。"""
-    return await assistant_tools.run_web_search(
+    return await search_tools.run_web_search(
         {
             "query": (query or "").strip(),
             "limit": _clamp(limit, 5, 1, 8),

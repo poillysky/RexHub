@@ -120,7 +120,7 @@ export function P115PastePanel({ onBack }: { onBack: () => void }) {
       const result = await runP115Save({
         urls: links,
         password: effectivePassword || undefined,
-        source: 'search',
+        source,
         onProgress: setProgress,
       });
       if (!result.ok) {
@@ -165,8 +165,8 @@ export function P115PastePanel({ onBack }: { onBack: () => void }) {
                     ? '配置读取失败，请检查网络后重试；仍可直接转存'
                     : '请到更多 → 115 填写 Cookie，并设置搜索转存目录'
                   : willTag
-                    ? `直存${destTitle} · 转存后自动标注密码`
-                    : `直存${destTitle} · 离线 / 分享转存`}
+                    ? `直存${destTitle}，转存后自动标注密码`
+                    : `直存${destTitle}（离线 / 分享）`}
               </span>
             </div>
             <span className={`p115-paste__badge${folderOk ? ' is-ok' : ' is-warn'}`}>
@@ -205,7 +205,7 @@ export function P115PastePanel({ onBack }: { onBack: () => void }) {
               placeholder={
                 inferredPassword
                   ? `已识别：${inferredPassword}`
-                  : '可选 · 解压 / 访问码'
+                  : '可选：解压码或访问码'
               }
               autoCapitalize="off"
               autoCorrect="off"

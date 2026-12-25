@@ -10,6 +10,7 @@ import asyncio
 import json
 import os
 import re
+import threading
 import time
 import urllib.request
 from collections import OrderedDict
@@ -734,27 +735,62 @@ def _parse_share_link(link: str, password: str = "") -> tuple[str, str] | None:
     return match.group(1), code
 
 
+_SHARE_SNAP_LIMIT = 100
+_SHARE_MAX_PAGES = 50
+_SHARE_PAGE_INTERVAL_S = 0.2
+
+
 def _share_file_ids(client: Any, share_code: str, receive_code: str) -> list[str]:
-    """取分享根目录下的文件 id，用于接收整个分享。"""
+    """分页取分享根目录下的全部文件/目录 id（按 id 去重），用于接收整个分享。"""
     from p115client import check_response
 
-    snap = client.share_snap(
-        {"share_code": share_code, "receive_code": receive_code, "cid": 0, "limit": 100}
-    )
-    check_response(snap)
-
-    data = snap.get("data") or {}
-    items = data.get("list") if isinstance(data, dict) else data
     ids: list[str] = []
-    for item in items or []:
-        if not isinstance(item, dict):
-            continue
-        fid = str(item.get("fid") or "").strip()
-        folder = str(item.get("cid") or "").strip()
-        if fid and fid != "0":
-            ids.append(fid)
-        elif folder and folder != "0":
-            ids.append(folder)
+    seen: set[str] = set()
+    offset = 0
+
+    for page_no in range(_SHARE_MAX_PAGES):
+        if page_no:
+            time.sleep(_SHARE_PAGE_INTERVAL_S)
+        snap = client.share_snap(
+            {
+                "share_code": share_code,
+                "receive_code": receive_code,
+                "cid": 0,
+                "limit": _SHARE_SNAP_LIMIT,
+                "offset": offset,
+            },
+            timeout=REQ_TIMEOUT,
+        )
+        check_response(snap)
+
+        data = snap.get("data") or {}
+        items = data.get("list") if isinstance(data, dict) else data
+        items = items if isinstance(items, list) else []
+        if not items:
+            break
+
+        total = (
+            _num(data.get("count")) or _num(data.get("total"))
+            if isinstance(data, dict)
+            else None
+        )
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            fid = str(item.get("fid") or item.get("file_id") or "").strip()
+            folder = str(item.get("cid") or "").strip()
+            value = ""
+            if fid and fid != "0":
+                value = fid
+            elif folder and folder != "0":
+                value = folder
+            if value and value not in seen:
+                seen.add(value)
+                ids.append(value)
+
+        offset += len(items)
+        if len(items) < _SHARE_SNAP_LIMIT or (total is not None and offset >= total):
+            break
     return ids
 
 
@@ -902,15 +938,29 @@ def play_url(pickcode: str) -> dict[str, Any]:
 
 _THUMB_LIMIT = 512
 _THUMB_MAX_BYTES = 8 * 1024 * 1024
+_THUMB_BYTES_BUDGET = 64 * 1024 * 1024
 _thumbs: OrderedDict[str, tuple[bytes, str]] = OrderedDict()
+_thumbs_lock = threading.RLock()
+_thumbs_bytes = 0
 
 
 def _remember_thumb(key: str, value: tuple[bytes, str]) -> None:
-    """按最近使用淘汰，避免缩略图无限占用内存。"""
-    _thumbs[key] = value
-    _thumbs.move_to_end(key)
-    while len(_thumbs) > _THUMB_LIMIT:
-        _thumbs.popitem(last=False)
+    """按最近使用与总字节预算淘汰，避免缩略图缓存撑爆内存。"""
+    global _thumbs_bytes
+    size = len(value[0])
+    if size > _THUMB_MAX_BYTES:
+        return
+    with _thumbs_lock:
+        old = _thumbs.pop(key, None)
+        if old is not None:
+            _thumbs_bytes -= len(old[0])
+        _thumbs[key] = value
+        _thumbs_bytes += size
+        while _thumbs and (
+            len(_thumbs) > _THUMB_LIMIT or _thumbs_bytes > _THUMB_BYTES_BUDGET
+        ):
+            _, evicted = _thumbs.popitem(last=False)
+            _thumbs_bytes -= len(evicted[0])
 
 
 def _fetch_thumb(url: str, cookies: dict[str, str]) -> tuple[bytes, str]:
@@ -936,15 +986,16 @@ def _fetch_thumb(url: str, cookies: dict[str, str]) -> tuple[bytes, str]:
 
 
 def thumbnail(sha1: str) -> tuple[bytes, str]:
-    """按文件 sha1 取图片缩略图，命中缓存时直接返回。"""
+    """按文件 sha1 取图片缩略图，命中缓存时直接返回（下载在锁外执行）。"""
     key = (sha1 or "").strip()
     if not key or len(key) > 64:
         raise Pan115Error("缺少缩略图标识")
 
-    hit = _thumbs.get(key)
-    if hit:
-        _thumbs.move_to_end(key)
-        return hit
+    with _thumbs_lock:
+        hit = _thumbs.get(key)
+        if hit is not None:
+            _thumbs.move_to_end(key)
+            return hit
 
     cookies, client = _bound_client()
     try:

@@ -22,7 +22,7 @@ RexHub 是「一套自托管后端 + 两个客户端」的媒体/资源聚合系
                                ▼
                  ┌───────────────────────────────┐
                  │ FastAPI 8020                  │
-                 │ 认证/搜索/影视/片商/短剧/115/AI │
+                 │ 认证/搜索/影视/片商/短剧/115 │
                  │ 服务管理 / 出站调度 / 流代理   │
                  └───────┬───────────────┬───────┘
                          │               │
@@ -55,7 +55,7 @@ RexHub 是「一套自托管后端 + 两个客户端」的媒体/资源聚合系
 
 ### 2.1 技术栈与运行形态
 
-- FastAPI + Pydantic v2 + Uvicorn；同步/异步路由、SSE、NDJSON 混用。
+- FastAPI + Pydantic v2 + Uvicorn；同步/异步路由、NDJSON 与流式响应混用。
 - 依赖：`psycopg`、`httpx[socks]`、`bcrypt`、`p115client`、`py7zr/rarfile`、`quickjs/esprima`、`jieba`。
 - 开发：`dev_server.py` 以 watchfiles 硬重启，监听 `0.0.0.0:8020`。
 - 生产：Docker 内 Supervisor 同时拉起 Next.js 与绑定 `127.0.0.1:8020` 的 Uvicorn。
@@ -93,7 +93,6 @@ API、后台任务与写状态全部在同一个 `app` 实例内完成，挂载 
 | 片商 | AVDB 榜单/演员/实体/评论/种子 | [makers/router.py](file:///Volumes/vol1T/project/RexHub/server/api/app/makers/router.py) |
 | 短剧 | 站点/目录/榜单/筛选/搜索/播放、流代理（drama-hub 适配，按常规 / 私密分区） | [shortdrama.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/routers/shortdrama.py)、[drama_hub.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/routers/drama_hub.py) |
 | 115 | 目录、上传、转存、删除/移动/复制、播放直链、云端与本地解压、观看进度 | [pan.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/routers/pan.py#L219-L726) |
-| AI | OpenAI 兼容对话、SSE、AI 搜索、预设、向量编码 | [assistant_routes.py](file:///Volumes/vol1T/project/RexHub/server/api/app/ai/assistant_routes.py#L573-L621) |
 | 服务管理 | NAS 服务卡片、连通性探测（NAS 走 socket） | [services_store.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/services_store.py)、[admin.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/routers/admin.py) |
 | 设置 | 资源库/Bitmagnet DSN、代理、FlareSolverr | [settings.py](file:///Volumes/vol1T/project/RexHub/server/api/app/rexhub/routers/settings.py) |
 | 流代理 | 逐跳 SSRF 校验、Range 转发、Content-Type 白名单 | [stream_proxy.py](file:///Volumes/vol1T/project/RexHub/server/api/app/core/stream_proxy.py#L29-L183) |
@@ -151,13 +150,13 @@ API、后台任务与写状态全部在同一个 `app` 实例内完成，挂载 
 
 | Tab | 能力 |
 |---|---|
-| 搜索 | 影视（Bitmagnet/CloudSaver）与片商（AVDB/Bitmagnet/色花堂）双范围、筛选、无限分页、详情、115 转存、AI 对话、板块 |
+| 搜索 | 影视（Bitmagnet/CloudSaver）与片商（AVDB/Bitmagnet/色花堂）双范围、筛选、无限分页、详情、115 转存、板块 |
 | 影视 | 货架/榜单/探索、MoviePilot 搜索与下载、影人、PT 搜索、MorePlay 流式片源 |
 | 片商 | AVDB 榜单、标签、演员、实体、片单、评论、种子与播放源 |
 | 短剧 | 站点按常规 / 私密分区、目录（榜单货架 + 分类筛选）、搜索、详情、选集、播放 |
-| 更多 | 用户/管理员、外观、115、Bitmagnet、CloudSaver、色花堂、AVDB、MoviePilot、MorePlay、网络、AI |
+| 更多 | 用户/管理员、外观、115、Bitmagnet、CloudSaver、色花堂、AVDB、MoviePilot、MorePlay、网络 |
 
-普通用户隐藏 AI 管理入口，管理项按 `isAdmin` 显示。
+普通用户隐藏管理入口，管理项按 `isAdmin` 显示。
 
 ### 3.4 认证与缓存
 
@@ -210,14 +209,14 @@ API、后台任务与写状态全部在同一个 `app` 实例内完成，挂载 
 
 - `HTTPTransport` 两个共享 Session：`api`（15s 请求/3600s 资源/每 host 8 连接）与 `transfer`（30s/3600s/6 连接）。
 - `APIClient` 为 `Sendable` 值类型，普通请求 10s、最多 2 次重试、指数退避 + jitter、读 `Retry-After`、每次请求 `X-Request-ID`、统一状态码映射、snake_case 解码、兼容 envelope 与裸模型。
-- SSE 用 `URLSession.bytes` + `AsyncThrowingStream`；115 上传用 1 MiB 分块 multipart 临时文件，不整体读入内存。
+- 流式响应（NDJSON/媒体流）用 `URLSession.bytes` + `AsyncThrowingStream`；115 上传用 1 MiB 分块 multipart 临时文件，不整体读入内存。
 - Token 存 Keychain（`AfterFirstUnlockThisDeviceOnly`），用户快照/过期时间存 UserDefaults；登录密码历史最多 10 条，每条独立 Keychain。
 
 证据：[HTTPTransport.swift](file:///Volumes/vol1T/project/RexHub/ios/RexHub/Core/Networking/HTTPTransport.swift#L5-L56)、[APIClient.swift](file:///Volumes/vol1T/project/RexHub/ios/RexHub/Core/Networking/APIClient.swift#L1916-L2056)、[Keychain.swift](file:///Volumes/vol1T/project/RexHub/ios/RexHub/Core/Security/Keychain.swift#L83-L131)。
 
 ### 4.4 功能与播放器
 
-- 首页服务器摘要/自定义宫格/115 存储卡；聚合搜索；MoviePilot + Makers 合并海报墙；短剧（源取自服务管理）；AI 助手；115 浏览/上传/预览；云下载/离线任务；板块；完整设置。
+- 首页服务器摘要/自定义宫格/115 存储卡；聚合搜索；MoviePilot + Makers 合并海报墙；短剧（源取自服务管理）；115 浏览/上传/预览；云下载/离线任务；板块；完整设置。
 - 视频统一 KSPlayer 内核：`KSAVPlayer` 优先、MKV/AVI 走 FFmpeg、软解失败自动重开；`RexPlaybackEngine` 抽象播放/暂停/seek/倍速/音轨/字幕/PiP/截图。
 - 续播：本地 <5s 或距结尾 <3s 清除；服务端进度只覆盖更旧记录；后台/退出/切集/结束保存并尝试同步。
 - 临时预览（文档/图片/ZIP）下载到 tmp，页面消失即清理，不是持久化离线下载。
@@ -226,7 +225,7 @@ API、后台任务与写状态全部在同一个 `app` 实例内完成，挂载 
 
 3 个 XCTestCase、15 个方法，覆盖 APIClient 状态码/重试/envelope、AuthUser 解码、ServerConfig 解析；全部通过 `StubURLProtocol`，不访问真实网络。
 
-未覆盖：AppState 状态机、Keychain/Session/Credential、SSE/NDJSON、multipart、取消语义、Emby、播放器生命周期、导航与业务交互。
+未覆盖：AppState 状态机、Keychain/Session/Credential、NDJSON、multipart、取消语义、Emby、播放器生命周期、导航与业务交互。
 
 ---
 
@@ -281,12 +280,6 @@ v1.0.9 已移除 `scrape-worker` 容器与 `APP_ROLE` 配置，部署回到单�
 `EmbyClient.send` 的请求头已改为 `authorizationHeader(token: token ?? self.token)`，未显式传 token 时会回落到已保存的登录 token。
 
 证据：[EmbyClient.swift](file:///Volumes/vol1T/project/RexHub/ios/RexHub/Features/Library/EmbyClient.swift#L82-L134)、[EmbyClient.swift](file:///Volumes/vol1T/project/RexHub/ios/RexHub/Features/Library/EmbyClient.swift#L171-L195)。
-
-#### 5. iOS AI 设置的客户端管理员门禁写死为 true（✅ 已修复）
-
-`HomeView` 已改为 `AISettingsView(isAdmin: session.user.isAdmin)`，与相邻的服务、网络设置一致。
-
-证据：[HomeView.swift](file:///Volumes/vol1T/project/RexHub/ios/RexHub/Features/Home/HomeView.swift#L72-L88)、[AISettingsView.swift](file:///Volumes/vol1T/project/RexHub/ios/RexHub/Features/Settings/AISettingsView.swift#L858-L902)。
 
 #### 6. PWA 账号切换没有缓存隔离
 
@@ -367,19 +360,13 @@ install 阶段已预缓存 `/`、manifest 与图标；`cachePut` 改为异步并
 
 #### 18. iOS 取消语义与共享 Session 不一致
 
-`cancelAllInflight()` 取消共享 `HTTPTransport.api` 上的全部任务，而非「本 client 创建的请求」。退出场景通常符合预期，但并行 client / SSE / 上传时可能误伤。
+`cancelAllInflight()` 取消共享 `HTTPTransport.api` 上的全部任务，而非「本 client 创建的请求」。退出场景通常符合预期，但并行 client / 上传时可能误伤。
 
 证据：[APIClient.swift](file:///Volumes/vol1T/project/RexHub/ios/RexHub/Core/Networking/APIClient.swift#L180-L187)、[HTTPTransport.swift](file:///Volumes/vol1T/project/RexHub/ios/RexHub/Core/Networking/HTTPTransport.swift#L5-L13)。
 
-#### 19. iOS AI 配置保存非原子（🟡 已缓解）
-
-两次 PUT 仍非事务，但已用 `AgentSaveError.partial` 区分失败步骤：第二步失败时明确提示「联网搜索配置已保存，但助手配置保存失败」，不再笼统报整体失败。
-
-证据：[AISettingsView.swift](file:///Volumes/vol1T/project/RexHub/ios/RexHub/Features/Settings/AISettingsView.swift#L858-L924)。
-
 #### 20. 核心文件职责过宽
 
-- `APIClient` 同时承担认证、AI SSE、片源 NDJSON、MoviePilot、115、上传、重试、解码与依赖注入。
+- `APIClient` 同时承担认证、片源 NDJSON、MoviePilot、115、上传、重试、解码与依赖注入。
 - `RexPlayerChrome` 同时处理工具栏、设置、手势、系统音量/亮度、截图与播放控制。
 - 后端 `p115`、`search`、`makers` 同样存在超大模块。
 
@@ -419,16 +406,15 @@ install 阶段已预缓存 `/`、manifest 与图标；`cachePut` 改为异步并
 **第三步：修确定的功能 Bug（4 项已修，剩 PWA 缓存隔离）**
 
 1. ✅ iOS Emby token 传递。
-2. ✅ iOS AI 设置 `isAdmin` 使用真实用户。
-3. ✅ iOS 短剧刷新去重顺序。
-4. iOS 记住密码关闭时清理历史凭据（✅ 已完成）。
-5. 待办：PWA 账号切换清缓存 + 登出失败处理（本轮新增了 `offline` 态，但缓存隔离未做）。
+2. ✅ iOS 短剧刷新去重顺序。
+3. iOS 记住密码关闭时清理历史凭据（✅ 已完成）。
+4. 待办：PWA 账号切换清缓存 + 登出失败处理（本轮新增了 `offline` 态，但缓存隔离未做）。
 
 **第四步：补最小可用的质量网**
 
 1. 后端：认证/权限、115 写操作、备份恢复的关键路径测试。
 2. PWA：认证恢复、账号切换、导航深链/返回、SW 缓存的测试。
-3. iOS：AppState 状态机、Keychain、SSE、Emby、播放器续播测试。
+3. iOS：AppState 状态机、Keychain、Emby、播放器续播测试。
 4. 统一 `/health` 深检查 + 最小错误上报（PWA/iOS 至少上报未捕获异常与 SW 状态）。
 
 **第五步：降低跨端重复成本**

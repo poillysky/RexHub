@@ -45,6 +45,11 @@ UPSTREAM_STREAM_HEADERS = (
 _EPISODE_TOTAL_RE = re.compile(r"(?:全|共|更新至|更新)\s*(\d+)\s*集")
 _URI_ATTR_RE = re.compile(r'(URI=")([^"]+)(")')
 
+
+def _is_hls_target(target: str) -> bool:
+    path = urllib.parse.urlparse(target or "").path.lower()
+    return path.endswith((".m3u8", ".m3u"))
+
 # 首页片源卡片置顶顺序（未列出的源按 drama-hub 返回顺序排在后面）
 SITE_PIN_ORDER = ("hongguo", "huangguoai")
 
@@ -247,7 +252,8 @@ def resolve_site(site: str) -> HubSite | None:
         for source in sources:
             if not bool(source.get("enabled", True)):
                 continue
-            if str(source.get("id") or "").strip() == site:
+            sid = str(source.get("id") or "")
+            if f"hub:{service_id}:{sid}" == site or sid.strip() == site:
                 return HubSite(service_id=service_id, base=base, source=source)
     if error is not None:
         raise error
@@ -677,7 +683,7 @@ async def stream_response(
 
     headers = {"Accept": "*/*"}
     range_header = request.headers.get("range")
-    if range_header:
+    if range_header and not _is_hls_target(target):
         headers["Range"] = range_header
 
     try:

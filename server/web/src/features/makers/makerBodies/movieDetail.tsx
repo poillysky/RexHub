@@ -143,7 +143,7 @@ export function MakerMovieBody({
     detail?.watchedCount ? `${detail.watchedCount} 次观看` : '',
   ]
     .filter(Boolean)
-    .join(' · ');
+    .join('，');
   const plainTags = detail?.tags || [];
   const magnets = detail?.magnets || [];
   const resources = detail?.resources || [];
@@ -537,7 +537,7 @@ function MakerOnlinePlay({
       </button>
       <StreamPlayModal
         open={open}
-        title={[number, title].filter(Boolean).join(' · ') || '在线播放'}
+        title={[number, title].filter(Boolean).join('，') || '在线播放'}
         streams={streams}
         total={streams.length}
         reason={reason}

@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "scope-page-limits",
+      "paths": [
+        "/api/search/scope"
+      ],
+      "summary": "聚合搜索新增参数上限 page<=100, page_size<=100；超限返回 422。run_scope_search 内部越界抛中文 ValueError；want 上限为 5000。",
+      "reason": "Phase 0 安全止血：阻止深分页导致每源拉取数十万条数据撑爆内存。MCP search_scope page clamp 同步收敛为 100。",
+      "test_assertion": "Rust 对 page=101 或 page_size=101 返回 422 JSON，对合法参数（1..100）返回与 Python 完全一致的裸 JSON。"
+    },
+    {
+      "id": "pan-share-pagination",
+      "paths": [
+        "/api/pan/save",
+        "/api/pan/share"
+      ],
+      "summary": "分享链接转存从原先只拉取根目录前 100 项改为按 offset 完整分页（最多 50 页、页间 0.2s、按 id 去重）。",
+      "reason": "修复分享根目录 >100 项时静默漏转的功能 Bug。",
+      "test_assertion": "对 mock 返回 >100 项分页数据的场景，Rust 与修复后 Python 均发起后续分页请求并完整接收全部 id。"
+    },
+    {
+      "id": "thumb-cache-byte-budget",
+      "paths": [
+        "/api/pan/thumb"
+      ],
+      "summary": "缩略图缓存加 RLock 并按 64MiB 总字节预算淘汰（保留 512 条数和单张 8MiB 上限）。",
+      "reason": "消除原 512×8MiB=4GiB 理论内存上限超过容器 2GiB 的风险。",
+      "test_assertion": "返回图片字节、Content-Type 和错误码保持兼容。"
+    },
+    {
+      "id": "last-admin-immediate-tx",
+      "paths": [
+        "/api/auth/users/{user_id}/role",
+        "/api/auth/users/{user_id}"
+      ],
+      "summary": "最后管理员降级/删除检查使用 BEGIN IMMEDIATE 事务。",
+      "reason": "消除并发下两个管理员互相降级/删除导致管理员清零的竞态。",
+      "test_assertion": "正常请求响应完全一致；并发压测下始终保留至少一名管理员。"
+    },
+    {
+      "id": "api-unmatched-mcp-mount-catchall",
+      "paths": [],
+      "summary": "未匹配任何业务路由的 /api/<unknown>（例如 /api/nonexistent、/api/shortdrama/<非静态名>）在 Rust 返回自定义 404 {\"detail\":\"Not Found\"}；Python 因 app.mount(\"/api\", mcp_http_app) 的 Mount 前缀兜底落入 MCPAuthMiddleware 返回 MCP 401。",
+      "reason": "计划 T-SERVER 明确要求自定义 404 JSON {\"detail\":\"Not Found\"}；Python 的 401 是 MCP 挂载在 /api 根上的已知路由副作用而非业务契约。",
+      "test_assertion": "仅当 Python 响应含 \"MCP 未授权\"（MCPAuthMiddleware 401）且 Rust 返回精确 404 {\"detail\":\"Not Found\"} 时视为白名单差异。"
+    },
+    {
+      "id": "extract-async-snapshot-timing",
+      "paths": [
+        "/api/pan/extract/start",
+        "/api/pan/extract/stop"
+      ],
+      "summary": "extract/start 与 extract/stop 返回后台扫描/停止任务的实时快照，Python 后台线程与 Rust Tokio 任务推进时机不同（startedAt/finishedAt/items/counts/scanning 随扫描进度实时变化），在 115 上游被沙箱拦截时产生瞬时快照差异。",
+      "reason": "快照字段本质为异步状态实时采样，非确定性常量；状态机正确性由 pan 侧本地 mock 单测全量覆盖。",
+      "test_assertion": "两侧均返回 HTTP 200 JSON，且包含 items 数组与 counts 对象；由 run_contract_diff.py 的 extract-async-schema 专用断言验证。"
+    }
+  ]
+}

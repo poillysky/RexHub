@@ -34,14 +34,14 @@ html.theme-dark .media-detail__cta--stream {
   align-items: center;
   gap: 8px;
   padding: 22px 8px 18px;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--text-secondary, #6b6b70);
   text-align: center;
 }
 
 .stream-modal__hint {
   margin: 8px 2px 0;
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
   color: var(--text-secondary, #6b6b70);
 }
@@ -69,9 +69,9 @@ html.theme-dark .media-detail__cta--stream {
   background: transparent;
   padding: 3px 6px;
   border-radius: 7px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--login-blue, #007aff);
+  color: var(--login-blue, var(--brand));
   cursor: pointer;
   text-decoration: none;
 }
@@ -109,7 +109,7 @@ html.theme-dark .media-detail__cta--stream {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
   color: var(--ink);
@@ -122,7 +122,7 @@ html.theme-dark .media-detail__cta--stream {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--text-secondary, #6b6b70);
 }
 
@@ -145,11 +145,11 @@ html.theme-dark .stream-list {
 
 .stream-item {
   padding: 6px 11px;
-  transition: background 0.14s ease;
+  transition: background 250ms ease-out;
 }
 
 .stream-item:hover {
-  background: color-mix(in srgb, var(--login-blue, #007aff) 5%, transparent);
+  background: color-mix(in srgb, var(--login-blue, var(--brand)) 5%, transparent);
 }
 
 .dark .stream-item:hover,
@@ -183,7 +183,7 @@ html.theme-dark .stream-item:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.35;
   color: var(--ink);
 }
@@ -204,7 +204,7 @@ html.theme-dark .stream-item:hover {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 650;
   color: #5b51c9;
 }
@@ -218,12 +218,12 @@ html.theme-dark .stream-item__addon {
   flex-shrink: 0;
   padding: 0 5px;
   border-radius: 5px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 650;
   line-height: 1.5;
   letter-spacing: 0.02em;
   color: #4a4a52;
-  background: color-mix(in srgb, #8e8e93 14%, transparent);
+  background: color-mix(in srgb, var(--ink-muted) 14%, transparent);
 }
 
 .stream-item__kind--direct {
@@ -246,7 +246,7 @@ html.theme-dark .stream-item__addon {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--text-secondary, #6b6b70);
 }
 
@@ -270,7 +270,7 @@ html.theme-dark .stream-item__addon {
   padding: 0 8px;
   border: none;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   line-height: 1;
   cursor: pointer;
@@ -285,12 +285,12 @@ html.theme-dark .stream-item__addon {
 
 .stream-item__play {
   color: #fff;
-  background: var(--login-blue, #007aff);
+  background: var(--login-blue, var(--brand));
 }
 
 .stream-item__open {
-  color: var(--login-blue, #007aff);
-  background: color-mix(in srgb, var(--login-blue, #007aff) 12%, transparent);
+  color: var(--login-blue, var(--brand));
+  background: color-mix(in srgb, var(--login-blue, var(--brand)) 12%, transparent);
 }
 
 /* ── 片商（AVDB） ──────────────────────────────── */
@@ -332,7 +332,7 @@ html.theme-dark .stream-item__addon {
 .maker-tags__label {
   margin: 0;
   padding-top: 5px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0;
   color: color-mix(in srgb, var(--ink) 58%, transparent);
@@ -393,7 +393,7 @@ html.theme-dark .stream-item__addon {
 .maker-tags__results {
   margin: 2px 0 0;
   padding-top: 10px;
-  border-top: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-top: 0.5px solid color-mix(in srgb, var(--ink) 8%, transparent);
 }
 
 .dark .maker-tags__results {
@@ -419,7 +419,7 @@ html.theme-dark .stream-item__addon {
   padding: 0 14px;
   border: none;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -599,7 +599,7 @@ html.theme-dark .stream-item__addon {
 
 .maker-desc {
   margin: 0 0 14px;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.5;
   letter-spacing: -0.01em;
   color: var(--text-secondary, #6b6b70);
@@ -630,7 +630,7 @@ html.theme-dark .stream-item__addon {
 .maker-magnet__name {
   flex: 1;
   min-width: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.01em;
@@ -648,11 +648,11 @@ html.theme-dark .stream-item__addon {
   padding: 0 12px;
   border: none;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   cursor: pointer;
   color: #fff;
-  background: var(--login-blue, #007aff);
+  background: var(--login-blue, var(--brand));
 }
 
 .maker-magnet__btn:active {
@@ -660,7 +660,7 @@ html.theme-dark .stream-item__addon {
 }
 
 .maker-magnet__meta {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-secondary, #6b6b70);
@@ -715,7 +715,7 @@ html.theme-dark .stream-item__addon {
 .maker-torrent__flags .maker-chip {
   height: 20px;
   padding: 0 8px;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   border-radius: 6px;
   cursor: default;
@@ -739,11 +739,11 @@ html.theme-dark .stream-item__addon {
   height: 40px;
   padding: 0 16px;
   border-radius: 999px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 650;
   text-decoration: none;
-  color: var(--login-blue, #007aff);
-  background: color-mix(in srgb, var(--login-blue, #007aff) 12%, transparent);
+  color: var(--login-blue, var(--brand));
+  background: color-mix(in srgb, var(--login-blue, var(--brand)) 12%, transparent);
 }
 
 .dark .maker-desc,
@@ -764,7 +764,7 @@ html.theme-dark .stream-item__addon {
   background:
     radial-gradient(
       120% 90% at 20% 0%,
-      color-mix(in srgb, var(--login-blue, #007aff) 28%, #1b1f27) 0%,
+      color-mix(in srgb, var(--login-blue, var(--brand)) 28%, #1b1f27) 0%,
       transparent 62%
     ),
     linear-gradient(160deg, #262b35 0%, #101216 100%);
@@ -773,13 +773,13 @@ html.theme-dark .stream-item__addon {
 /* 已选中的分类 chip */
 .maker-chip.is-active {
   color: #fff;
-  background: var(--login-blue, #007aff);
-  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--login-blue, #007aff) 40%, transparent);
+  background: var(--login-blue, var(--brand));
+  box-shadow: 0 0 0 0.5px color-mix(in srgb, var(--login-blue, var(--brand)) 40%, transparent);
 }
 
 .dark .maker-chip.is-active {
   color: #fff;
-  background: var(--login-blue, #007aff);
+  background: var(--login-blue, var(--brand));
 }
 
 /* ── 评论 / 热评 ─────────────────────────────────── */
@@ -843,11 +843,11 @@ html.theme-dark .stream-item__addon {
   font-weight: 750;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.01em;
-  color: var(--login-blue, #007aff);
+  color: var(--login-blue, var(--brand));
 }
 
 .maker-review__title {
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.01em;
@@ -903,7 +903,7 @@ html.theme-dark .stream-item__addon {
 
 .maker-review__likes {
   flex: none;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-tertiary, #a0a0a6);
@@ -911,7 +911,7 @@ html.theme-dark .stream-item__addon {
 
 .maker-review__content {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.5;
   letter-spacing: -0.01em;
   color: var(--ink);
@@ -972,8 +972,8 @@ html.theme-dark .stream-item__addon {
     0 0 0 0.5px color-mix(in srgb, var(--ink) 8%, transparent),
     0 1px 2px rgba(var(--shadow-color), 0.04);
   transition:
-    transform 220ms var(--media-ease),
-    box-shadow 220ms var(--media-ease);
+    transform 250ms var(--media-ease-out),
+    box-shadow 250ms var(--media-ease-out);
 }
 
 .maker-actor:active {
@@ -1012,11 +1012,11 @@ html.theme-dark .stream-item__addon {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 320ms var(--media-ease);
+  transition: transform 250ms var(--media-ease-out);
 }
 
 .maker-actor__ph {
-  font-size: 22px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--text-tertiary, #a0a0a6);
 }
@@ -1036,7 +1036,7 @@ html.theme-dark .stream-item__addon {
 .maker-actor__count {
   padding: 1px 7px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-tertiary, #a0a0a6);
@@ -1087,7 +1087,7 @@ html.theme-dark .stream-item__addon {
   align-items: center;
   gap: 8px;
   margin: 0 0 10px;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -1100,7 +1100,7 @@ html.theme-dark .stream-item__addon {
 }
 
 .maker-actors__badge {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
   color: var(--text-tertiary, #a0a0a6);
@@ -1133,7 +1133,7 @@ html.theme-dark .stream-item__addon {
 }
 
 .maker-entity__kind {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1142,7 +1142,7 @@ html.theme-dark .stream-item__addon {
 
 .maker-entity__name {
   margin: 0;
-  font-size: 20px;
+  font-size: 32px;
   font-weight: 750;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -1154,7 +1154,7 @@ html.theme-dark .stream-item__addon {
 
 .maker-entity__meta {
   margin: 0;
-  font-size: 13px;
+  font-size: 14px;
   color: var(--text-tertiary, #a0a0a6);
 }
 
@@ -1169,7 +1169,7 @@ html.theme-dark .stream-item__addon {
 .maker-facts__row {
   display: flex;
   gap: 8px;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .maker-facts__k {
@@ -1229,7 +1229,7 @@ html.theme-dark .stream-item__addon {
 }
 
 .maker-list__meta {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--text-tertiary, #a0a0a6);
 }
 
@@ -1314,12 +1314,12 @@ html.theme-dark .stream-item__addon {
   background: linear-gradient(
     180deg,
     #5ac8fa 0%,
-    var(--login-blue, #007aff) 100%
+    var(--login-blue, var(--brand)) 100%
   );
 }
 
 .media-detail--hero-right .media-detail__overview {
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.6;
   color: color-mix(in srgb, var(--ink) 76%, #5b6c80 24%);
 }
@@ -1341,7 +1341,7 @@ html.theme-dark .stream-item__addon {
 .media-detail--hero-right .maker-preview-row .maker-video__trigger {
   min-height: 52px;
   height: 100%;
-  font-size: 13px;
+  font-size: 14px;
 }
 
 .media-detail--hero-right .maker-preview-row .maker-video__play {
@@ -1358,7 +1358,7 @@ html.theme-dark .stream-item__addon {
   padding: 0 10px;
   gap: 5px;
   border-radius: 14px;
-  font-size: 13px;
+  font-size: 14px;
   white-space: nowrap;
 }
 
@@ -1386,8 +1386,8 @@ html.theme-dark .stream-item__addon {
     0 0 0 0.5px color-mix(in srgb, var(--ink) 8%, transparent),
     0 1px 2px rgba(15, 20, 30, 0.04);
   transition:
-    transform 140ms ease,
-    box-shadow 140ms ease;
+    transform 250ms ease-out,
+    box-shadow 250ms ease-out;
 }
 
 .media-detail--hero-right .maker-magnet:active {
@@ -1407,7 +1407,7 @@ html.theme-dark .stream-item__addon {
 }
 
 .media-detail--hero-right .maker-magnet__name {
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 650;
 }
 
@@ -1415,10 +1415,10 @@ html.theme-dark .stream-item__addon {
   height: 25px;
   padding: 0 10px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
-  color: var(--login-blue, #007aff);
-  background: color-mix(in srgb, var(--login-blue, #007aff) 10%, transparent);
+  color: var(--login-blue, var(--brand));
+  background: color-mix(in srgb, var(--login-blue, var(--brand)) 10%, transparent);
 }
 
 /* 磁力 / 资源行右侧：复制 + 转存固定上下排列 */
@@ -1441,17 +1441,17 @@ html.theme-dark .stream-item__addon {
   transform: none;
   height: 25px;
   padding: 0 10px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .media-detail--hero-right .maker-magnet__actions .maker-magnet__btn--p115 {
   color: #fff;
-  background: var(--login-blue, #007aff);
+  background: var(--login-blue, var(--brand));
   box-shadow: 0 1px 3px rgba(10, 132, 255, 0.28);
 }
 
 .media-detail--hero-right .maker-magnet__meta {
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0.01em;
   color: color-mix(in srgb, var(--ink) 46%, #7d8b9c 54%);
 }
@@ -1465,7 +1465,7 @@ html.theme-dark .stream-item__addon {
 }
 
 .dark .media-detail--hero-right .maker-magnet__btn {
-  color: #7ab6ff;
+  color: var(--brand);
   background: rgba(10, 132, 255, 0.18);
 }
 
@@ -1473,7 +1473,7 @@ html.theme-dark .stream-item__addon {
 .dark .media-detail--hero-right .maker-magnet__actions .maker-magnet__btn--p115,
 .dark .media-detail--hero-right .maker-torrent__actions .maker-magnet__btn--p115 {
   color: #fff;
-  background: var(--login-blue, #007aff);
+  background: var(--login-blue, var(--brand));
 }
 
 .dark .media-detail--hero-right .maker-magnet__meta {
@@ -1526,11 +1526,11 @@ html.theme-dark .stream-item__addon {
   border-radius: 6px;
   display: inline-flex;
   align-items: center;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.01em;
-  color: var(--login-blue, #007aff);
-  background: color-mix(in srgb, var(--login-blue, #007aff) 10%, transparent);
+  color: var(--login-blue, var(--brand));
+  background: color-mix(in srgb, var(--login-blue, var(--brand)) 10%, transparent);
 }
 
 .media-detail--hero-right .maker-torrent .maker-magnet__btn {
@@ -1541,7 +1541,7 @@ html.theme-dark .stream-item__addon {
   transform: none;
   height: 25px;
   padding: 0 10px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 /* 卡片右侧操作区：复制磁力 + 转存 115 竖排 */
@@ -1564,17 +1564,17 @@ html.theme-dark .stream-item__addon {
   transform: none;
   height: 25px;
   padding: 0 10px;
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 .media-detail--hero-right .maker-torrent__actions .maker-magnet__btn--p115 {
   color: #fff;
-  background: var(--login-blue, #007aff);
+  background: var(--login-blue, var(--brand));
   box-shadow: 0 1px 3px rgba(10, 132, 255, 0.28);
 }
 
 .media-detail--hero-right .maker-torrent__title {
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.45;
   letter-spacing: -0.005em;
   color: color-mix(in srgb, var(--ink) 76%, #5b6c80 24%);
@@ -1585,7 +1585,7 @@ html.theme-dark .stream-item__addon {
 }
 
 .media-detail--hero-right .maker-torrent .maker-magnet__meta {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.45;
   color: color-mix(in srgb, var(--ink) 44%, #8190a1 56%);
   display: -webkit-box;
@@ -1605,23 +1605,23 @@ html.theme-dark .stream-item__addon {
   height: 19px;
   padding: 0 8px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.01em;
-  color: color-mix(in srgb, var(--login-blue, #007aff) 86%, #1c1c1e 14%);
-  background: color-mix(in srgb, var(--login-blue, #007aff) 9%, transparent);
+  color: color-mix(in srgb, var(--login-blue, var(--brand)) 86%, #1c1c1e 14%);
+  background: color-mix(in srgb, var(--login-blue, var(--brand)) 9%, transparent);
   box-shadow: inset 0 0 0 0.5px
-    color-mix(in srgb, var(--login-blue, #007aff) 24%, transparent);
+    color-mix(in srgb, var(--login-blue, var(--brand)) 24%, transparent);
 }
 
 .dark .media-detail--hero-right .maker-torrent__flags .maker-chip {
-  color: #7ab6ff;
+  color: var(--brand);
   background: rgba(10, 132, 255, 0.18);
   box-shadow: inset 0 0 0 0.5px rgba(10, 132, 255, 0.32);
 }
 
 .dark .media-detail--hero-right .maker-torrent .maker-magnet__name {
-  color: #7ab6ff;
+  color: var(--brand);
   background: rgba(10, 132, 255, 0.16);
 }
 
@@ -1641,11 +1641,11 @@ html.theme-dark .stream-item__addon {
   border: 0;
   border-radius: 12px;
   background: color-mix(in srgb, var(--ink) 5%, transparent);
-  color: var(--login-blue, #007aff);
-  font-size: 12.5px;
+  color: var(--login-blue, var(--brand));
+  font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.18s ease;
+  transition: background 250ms ease-out;
 }
 
 .media-detail--hero-right .maker-reviews__more:active {
@@ -1654,7 +1654,7 @@ html.theme-dark .stream-item__addon {
 
 .dark .media-detail--hero-right .maker-reviews__more {
   background: rgba(255, 255, 255, 0.07);
-  color: #7ab6ff;
+  color: var(--brand);
 }
 
 .media-detail--hero-right .maker-preview {

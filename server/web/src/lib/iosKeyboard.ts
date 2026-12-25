@@ -32,66 +32,6 @@ export function isEditableElement(el: EventTarget | null): el is HTMLElement {
   return el.isContentEditable;
 }
 
-export function isAiChatFocused(): boolean {
-  if (typeof document === 'undefined') return false;
-  const a = document.activeElement;
-  return a instanceof Element && Boolean(a.closest('.ai-chat-push'));
-}
-
-let lastChatInsetPx = -1;
-let lastChatKeyboardOn = false;
-
-/** 对话搜输入条：贴到键盘上沿（对话页已收起底栏，不再扣 tab 高度） */
-export function measureChatKeyboardInset(gap: number): number {
-  if (gap <= 0 || typeof document === 'undefined') return 0;
-  if (document.documentElement.dataset.aiChat === '1') {
-    return Math.max(0, Math.round(gap));
-  }
-  const tabBar = document.querySelector('.app-tabbar') as HTMLElement | null;
-  const tabH = tabBar?.getBoundingClientRect().height ?? 58;
-  return Math.max(0, Math.round(gap - tabH));
-}
-
-export function applyChatKeyboardInset(gap: number) {
-  if (typeof document === 'undefined') return;
-  const root = document.documentElement;
-  const onPage = root.dataset.aiChat === '1';
-  const focused = isAiChatFocused();
-
-  let inset = 0;
-  if (onPage && focused && gap > 24) {
-    inset = measureChatKeyboardInset(gap);
-    const vv = window.visualViewport;
-    const composer = document.querySelector('.ai-chat__composer');
-    if (vv && composer instanceof HTMLElement) {
-      const keyboardTop = vv.offsetTop + vv.height;
-      const margin = 10;
-      const current = lastChatKeyboardOn ? Math.max(0, lastChatInsetPx) : 0;
-      // 去掉已有抬起，按自然位置算底部被挡多少
-      const naturalBottom = composer.getBoundingClientRect().bottom + current;
-      const covered = Math.max(0, Math.round(naturalBottom + margin - keyboardTop));
-      if (covered > inset) inset = covered;
-    }
-  }
-
-  const on = inset > 0;
-  if (on === lastChatKeyboardOn && Math.abs(inset - lastChatInsetPx) < 4) return;
-  lastChatInsetPx = inset;
-  lastChatKeyboardOn = on;
-  if (on) root.dataset.chatKeyboard = '1';
-  else delete root.dataset.chatKeyboard;
-  root.style.setProperty('--chat-keyboard-inset', `${inset}px`);
-}
-
-export function clearChatKeyboardInset() {
-  if (typeof document === 'undefined') return;
-  const root = document.documentElement;
-  lastChatInsetPx = 0;
-  lastChatKeyboardOn = false;
-  delete root.dataset.chatKeyboard;
-  root.style.setProperty('--chat-keyboard-inset', '0px');
-}
-
 let lastFormInsetPx = -1;
 let lastFormLiftPx = -1;
 let lastFormKeyboardOn = false;
@@ -105,11 +45,10 @@ export function applyFormKeyboardInset(gap: number) {
     isEditableElement(a) &&
     Boolean(
       a.closest(
-        '.app-push:not(:has(.ai-chat-push)), .settings-screen-root .app-push, .home-search-screen, .login-screen, .auth-viewport',
+        '.app-push, .settings-screen-root .app-push, .home-search-screen, .login-screen, .auth-viewport',
       ),
     );
-  // 对话搜走 --chat-keyboard-inset，不走表单上抬
-  if (isAiChatFocused() || !inForm || gap <= 24) {
+  if (!inForm || gap <= 24) {
     if (lastFormKeyboardOn || lastFormInsetPx !== 0 || lastFormLiftPx !== 0) {
       lastFormInsetPx = 0;
       lastFormLiftPx = 0;
@@ -173,7 +112,6 @@ export function scrollFocusedFieldAboveKeyboard() {
   if (typeof window === 'undefined') return;
   const a = document.activeElement;
   if (!isEditableElement(a)) return;
-  if (isAiChatFocused()) return;
   const body = a.closest(
     '.app-push__body, .home-search-body, .home-search-screen, .login-screen, .auth-viewport',
   ) as HTMLElement | null;
@@ -232,14 +170,13 @@ export function shouldSkipViewportFight(): boolean {
 }
 
 const FORM_SCROLL_SEL =
-  '.app-push__body, .home-search-body, .home-search-screen, .login-screen, .auth-viewport, .modal-card, .sheet-panel, .ai-chat__msgs, .ai-chat__composer, .ai-chat__field';
+  '.app-push__body, .home-search-body, .home-search-screen, .login-screen, .auth-viewport, .modal-card, .sheet-panel';
 
 /** 搜索 / 登录 / Push：钉页时仍允许这些区域触摸滚动 */
 export const PINNED_FOCUS_SEL =
   '.app-search, .app-search-row, .login-screen, .auth-viewport, .home-search-screen, .home-search-body, .home-search__field, .home-search__input, .app-push, .p115-paste-page';
 
 function pushBodyKeepsScroll(el: HTMLElement): boolean {
-  if (el.classList.contains('ai-chat-push')) return true;
   return Boolean(
     el.querySelector(
       'input:not([type=button]):not([type=submit]):not([type=checkbox]):not([type=radio]), textarea, select',
@@ -328,11 +265,6 @@ function attachTouchLock() {
   const allowScroll = (t: EventTarget | null) => {
     if (!(t instanceof Element)) return false;
     if (t.closest('.toast-stack, .toast')) return true;
-    if (document.documentElement.dataset.chatKeyboard === '1') {
-      return Boolean(
-        t.closest('.ai-chat__msgs, .ai-chat__composer, .ai-chat__field, .ai-chat__input'),
-      );
-    }
     const root = document.documentElement.dataset;
     // 键盘 / 钉页 / scroll-lock：允许搜索结果、登录、Push 表单内滚（与 CSS 例外一致）
     if (root.keyboard === '1' || root.pageLock === '1' || root.scrollLock === '1') {

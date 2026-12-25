@@ -132,6 +132,8 @@ export interface ApiToken {
   name: string;
   /** 展示用前缀，如 rxh_ab12cd（完整 Key 只在生成时返回一次） */
   prefix: string;
+  scope?: 'read' | 'full';
+  expires_at?: string | null;
   created_at?: string;
   last_used_at?: string | null;
 }
@@ -146,10 +148,13 @@ export async function listApiTokens(): Promise<ApiToken[]> {
   return ((await res.json()) as Envelope<ApiToken[]>).data;
 }
 
-export async function createApiToken(name: string): Promise<ApiTokenCreated> {
+export async function createApiToken(
+  name: string,
+  scope: 'read' | 'full' = 'read',
+): Promise<ApiTokenCreated> {
   const res = await apiFetch('/auth/api-tokens', {
     method: 'POST',
-    body: JSON.stringify({ name }),
+    body: JSON.stringify({ name, scope }),
   });
   if (!res.ok) throw new Error(await parseError(res));
   return ((await res.json()) as Envelope<ApiTokenCreated>).data;

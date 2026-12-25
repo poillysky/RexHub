@@ -20,10 +20,9 @@ const streamKey = (stream: MediaStream) =>
 
 export function MediaStreamsButton({
   item,
-  title,
 }: {
   item: MediaItem;
-  title: string;
+  title?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [result, setResult] = useState<MediaStreamsResult | null>(null);
@@ -96,6 +95,11 @@ export function MediaStreamsButton({
       publish();
     } catch (exc) {
       if ((exc as Error)?.name === 'AbortError') return;
+      // 已实时展示的线路保留可用；仅在一条都没拿到时整页报错
+      if (streamsRef.current.length > 0) {
+        publish();
+        return;
+      }
       setError((exc as Error)?.message || '片源拉取失败');
     } finally {
       if (!controller.signal.aborted) setSearching(false);
@@ -143,7 +147,6 @@ export function MediaStreamsButton({
         episode={isTv ? episode : undefined}
         onSeasonChange={isTv ? setSeason : undefined}
         onEpisodeChange={isTv ? setEpisode : undefined}
-        footerHint={`片源来自 MorePlay 猫源（${title}），版权内容请自行判断。`}
         onRetry={() => void load()}
         onClose={() => setOpen(false)}
       />

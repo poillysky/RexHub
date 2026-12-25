@@ -1,0 +1,656 @@
+{
+  "m3u8_vectors": [
+    {
+      "expected": "#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:4.0,第一段\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F101%2Fseg0.ts\n#EXTINF:4.0,\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F101%2Fseg1.ts\n#EXT-X-ENDLIST\n",
+      "expected_rewrite": "#EXTM3U\n#EXT-X-VERSION:3\n#EXTINF:4.0,第一段\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F101%2Fseg0.ts\n#EXTINF:4.0,\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F101%2Fseg1.ts\n#EXT-X-ENDLIST\n",
+      "expected_vod_normalized_applied": true,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/101/index.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n#EXT-X-VERSION:3\n#EXTINF:4.0,第一段\nseg0.ts\n#EXTINF:4.0,\nseg1.ts\n#EXT-X-ENDLIST\n",
+        "token_query": ""
+      },
+      "label": "simple relative segments",
+      "resolved_base_url": "http://drama:8787/api/play/101/index.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:2,\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fmedia%2Fa.ts%3Fx%3D1%26y%3D2\nhttp://other:9000/api/media/b.ts\n#EXT-X-ENDLIST\n",
+      "expected_rewrite": "#EXTM3U\n#EXTINF:2,\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fmedia%2Fa.ts%3Fx%3D1%26y%3D2\nhttp://other:9000/api/media/b.ts\n#EXT-X-ENDLIST\n",
+      "expected_vod_normalized_applied": true,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/101/index.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n#EXTINF:2,\nhttp://drama:8787/api/media/a.ts?x=1&y=2\nhttp://other:9000/api/media/b.ts\n#EXT-X-ENDLIST\n",
+        "token_query": ""
+      },
+      "label": "absolute URLs same hub api",
+      "resolved_base_url": "http://drama:8787/api/play/101/index.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fv2%2Fchunks%2Fs1.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fv2%2Fstream%2Fs2.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Froot.ts\n#EXT-X-ENDLIST\n",
+      "expected_rewrite": "#EXTM3U\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fv2%2Fchunks%2Fs1.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fv2%2Fstream%2Fs2.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Froot.ts\n#EXT-X-ENDLIST\n",
+      "expected_vod_normalized_applied": true,
+      "input": {
+        "default_play_url": "http://drama:8787/api/v2/stream/list.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n../chunks/s1.ts\n./s2.ts\n../../root.ts\n#EXT-X-ENDLIST\n",
+        "token_query": ""
+      },
+      "label": "parent relative ../ and ./",
+      "resolved_base_url": "http://drama:8787/api/v2/stream/list.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F9%2Fseg1.ts%3Fexpires%3D1700000000%26sig%3Da%2Bb%252Fc&token=tok.query%3D%3D\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F9%2Fseg2.ts%3Fbandwidth%3D1000&token=tok.query%3D%3D\n",
+      "expected_rewrite": "#EXTM3U\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F9%2Fseg1.ts%3Fexpires%3D1700000000%26sig%3Da%2Bb%252Fc&token=tok.query%3D%3D\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F9%2Fseg2.ts%3Fbandwidth%3D1000&token=tok.query%3D%3D\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/9/list.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\nseg1.ts?expires=1700000000&sig=a+b%2Fc\nseg2.ts?bandwidth=1000\n",
+        "token_query": "tok.query=="
+      },
+      "label": "query strings on segments",
+      "resolved_base_url": "http://drama:8787/api/play/9/list.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1280000,RESOLUTION=1920x1080\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F55%2Fhd%2Fplaylist.m3u8%3Ftoken%3Dabc\n#EXT-X-STREAM-INF:BANDWIDTH=640000\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fsub%2Fsd.m3u8\n",
+      "expected_rewrite": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1280000,RESOLUTION=1920x1080\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F55%2Fhd%2Fplaylist.m3u8%3Ftoken%3Dabc\n#EXT-X-STREAM-INF:BANDWIDTH=640000\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fsub%2Fsd.m3u8\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/55/master.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1280000,RESOLUTION=1920x1080\nhd/playlist.m3u8?token=abc\n#EXT-X-STREAM-INF:BANDWIDTH=640000\nhttp://drama:8787/api/sub/sd.m3u8\n",
+        "token_query": ""
+      },
+      "label": "nested playlist m3u8",
+      "resolved_base_url": "http://drama:8787/api/play/55/master.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fenc%2Fkey.bin%3Fk%3D1&token=token-value-123\",IV=0x1234\n#EXT-X-MAP:URI=\"/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Finit.mp4&token=token-value-123\"\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:3.0,\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg_0.m4s&token=token-value-123\n#EXT-X-ENDLIST\n",
+      "expected_rewrite": "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fenc%2Fkey.bin%3Fk%3D1&token=token-value-123\",IV=0x1234\n#EXT-X-MAP:URI=\"/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Finit.mp4&token=token-value-123\"\n#EXTINF:3.0,\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg_0.m4s&token=token-value-123\n#EXT-X-ENDLIST\n",
+      "expected_vod_normalized_applied": true,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/77/index.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"enc/key.bin?k=1\",IV=0x1234\n#EXT-X-MAP:URI=\"init.mp4\"\n#EXTINF:3.0,\nseg_0.m4s\n#EXT-X-ENDLIST\n",
+        "token_query": "token-value-123"
+      },
+      "label": "EXT-X-MAP and KEY URI attributes",
+      "resolved_base_url": "http://drama:8787/api/play/77/index.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"https://cdn.external.com/key.key\"\nhttps://cdn.external.com/vid/seg0.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg1.ts&token=tok\n",
+      "expected_rewrite": "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"https://cdn.external.com/key.key\"\nhttps://cdn.external.com/vid/seg0.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg1.ts&token=tok\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/77/index.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n#EXT-X-KEY:METHOD=AES-128,URI=\"https://cdn.external.com/key.key\"\nhttps://cdn.external.com/vid/seg0.ts\nseg1.ts\n",
+        "token_query": "tok"
+      },
+      "label": "external CDN absolute stays unwrapped",
+      "resolved_base_url": "http://drama:8787/api/play/77/index.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n# custom comment with seg_fake.ts text\n#EXT-X-DISCONTINUITY\n#EXT-X-TARGETDURATION:10\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Freal.ts\n",
+      "expected_rewrite": "#EXTM3U\n# custom comment with seg_fake.ts text\n#EXT-X-DISCONTINUITY\n#EXT-X-TARGETDURATION:10\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Freal.ts\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/77/index.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n# custom comment with seg_fake.ts text\n#EXT-X-DISCONTINUITY\n#EXT-X-TARGETDURATION:10\nreal.ts\n",
+        "token_query": ""
+      },
+      "label": "non-media comment lines preserved",
+      "resolved_base_url": "http://drama:8787/api/play/77/index.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\r\n#EXTINF:1.0,\r\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg0.ts&token=tok\n#EXTINF:1.0,\r\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg1.ts&token=tok",
+      "expected_rewrite": "#EXTM3U\r\n#EXTINF:1.0,\r\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg0.ts&token=tok\n#EXTINF:1.0,\r\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg1.ts&token=tok",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/77/index.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\r\n#EXTINF:1.0,\r\nseg0.ts\r\n#EXTINF:1.0,\r\nseg1.ts",
+        "token_query": "tok"
+      },
+      "label": "CRLF and no trailing newline",
+      "resolved_base_url": "http://drama:8787/api/play/77/index.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:1,\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg0.ts\n#EXT-X-ENDLIST\n",
+      "expected_rewrite": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:1,\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg0.ts\n#EXT-X-ENDLIST\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/77/index.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:1,\nseg0.ts\n#EXT-X-ENDLIST\n",
+        "token_query": ""
+      },
+      "label": "already has VOD playlist type",
+      "resolved_base_url": "http://drama:8787/api/play/77/index.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:EVENT\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg0.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg1.ts\n",
+      "expected_rewrite": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:EVENT\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg0.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg1.ts\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/77/index.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:EVENT\nseg0.ts\nseg1.ts\n",
+        "token_query": ""
+      },
+      "label": "event playlist lacks ENDLIST",
+      "resolved_base_url": "http://drama:8787/api/play/77/index.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:42\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg42.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg43.ts\n",
+      "expected_rewrite": "#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:42\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg42.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2F77%2Fseg43.ts\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/77/index.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n#EXT-X-MEDIA-SEQUENCE:42\nseg42.ts\nseg43.ts\n",
+        "token_query": ""
+      },
+      "label": "live sliding window no ENDLIST",
+      "resolved_base_url": "http://drama:8787/api/play/77/index.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fstream%2Fseg_00.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fstream%2Fseg_01.ts%3Fpart%3D2\n",
+      "expected_rewrite": "#EXTM3U\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fstream%2Fseg_00.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fstream%2Fseg_01.ts%3Fpart%3D2\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/stream/abc.m3u8?sub=old&x=1",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\nseg_00.ts\nseg_01.ts?part=2\n",
+        "token_query": ""
+      },
+      "label": "base URL with query string",
+      "resolved_base_url": "http://drama:8787/api/stream/abc.m3u8?sub=old&x=1"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:2.0,\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fcustom%2Fseg_a.ts&token=tok-sub-1\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fcustom%2Fpath%2Fseg_b.ts&token=tok-sub-1\n#EXT-X-ENDLIST\n",
+      "expected_rewrite": "#EXTM3U\n#EXTINF:2.0,\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fcustom%2Fseg_a.ts&token=tok-sub-1\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fcustom%2Fpath%2Fseg_b.ts&token=tok-sub-1\n#EXT-X-ENDLIST\n",
+      "expected_vod_normalized_applied": true,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/default.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "http://drama:8787/api/custom/path/master.m3u8?x=1",
+        "text": "#EXTM3U\n#EXTINF:2.0,\n../seg_a.ts\nseg_b.ts\n#EXT-X-ENDLIST\n",
+        "token_query": "tok-sub-1"
+      },
+      "label": "sub override valid same hub api",
+      "resolved_base_url": "http://drama:8787/api/custom/path/master.m3u8?x=1"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fdeep%2Fnested%2Fpart1.ts%3Fa%3D1\n#EXT-X-ENDLIST\n",
+      "expected_rewrite": "#EXTM3U\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fdeep%2Fnested%2Fpart1.ts%3Fa%3D1\n#EXT-X-ENDLIST\n",
+      "expected_vod_normalized_applied": true,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/default.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "http://drama:8787/api/deep/nested/index.m3u8",
+        "text": "#EXTM3U\npart1.ts?a=1\n#EXT-X-ENDLIST\n",
+        "token_query": ""
+      },
+      "label": "sub override nested api path",
+      "resolved_base_url": "http://drama:8787/api/deep/nested/index.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2F%E5%89%A7%E9%9B%86%2F%E7%AC%AC%E4%B8%80%E9%9B%86.ts&token=uid.sig%253D\n#EXT-X-ENDLIST\n",
+      "expected_rewrite": "#EXTM3U\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2F%E5%89%A7%E9%9B%86%2F%E7%AC%AC%E4%B8%80%E9%9B%86.ts&token=uid.sig%253D\n#EXT-X-ENDLIST\n",
+      "expected_vod_normalized_applied": true,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/default.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "http://drama:8787/api/剧集/清单.m3u8",
+        "text": "#EXTM3U\n第一集.ts\n#EXT-X-ENDLIST\n",
+        "token_query": "uid.sig%3D"
+      },
+      "label": "sub override with Chinese percent encoding",
+      "resolved_base_url": "http://drama:8787/api/剧集/清单.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n/api/shortdrama/%E7%BA%A2%E6%9E%9C%20%E7%AB%99%E7%82%B9%2Fa/episodes/ep%2F1%3Fx%3D%E4%B8%AD/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2Fseg0.ts\n#EXT-X-ENDLIST\n",
+      "expected_rewrite": "#EXTM3U\n/api/shortdrama/%E7%BA%A2%E6%9E%9C%20%E7%AB%99%E7%82%B9%2Fa/episodes/ep%2F1%3Fx%3D%E4%B8%AD/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2Fseg0.ts\n#EXT-X-ENDLIST\n",
+      "expected_vod_normalized_applied": true,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/default.m3u8",
+        "episode_id": "ep/1?x=中",
+        "hub_base": "http://drama:8787",
+        "site": "红果 站点/a",
+        "sub": "",
+        "text": "#EXTM3U\nseg0.ts\n#EXT-X-ENDLIST\n",
+        "token_query": ""
+      },
+      "label": "site name requiring percent quote",
+      "resolved_base_url": "http://drama:8787/api/play/default.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\nhttp://drama:8787/other/root.ts\nhttp://drama:8787/public/a.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fa.ts\n",
+      "expected_rewrite": "#EXTM3U\nhttp://drama:8787/other/root.ts\nhttp://drama:8787/public/a.ts\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fa.ts\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/default.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n/other/root.ts\nhttp://drama:8787/public/a.ts\nhttp://drama:8787/api/a.ts\n",
+        "token_query": ""
+      },
+      "label": "root relative upstream path outside /api not wrapped",
+      "resolved_base_url": "http://drama:8787/api/play/default.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-KEY:URI=\"http://[::1\",METHOD=NONE\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2Fbad-seg.ts\n",
+      "expected_rewrite": "#EXTM3U\n#EXT-X-KEY:URI=\"http://[::1\",METHOD=NONE\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2Fbad-seg.ts\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/default.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n#EXT-X-KEY:URI=\"http://[::1\",METHOD=NONE\nbad-seg.ts\n",
+        "token_query": ""
+      },
+      "label": "malformed IPv6 URL in URI attribute keeps original",
+      "resolved_base_url": "http://drama:8787/api/play/default.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n\n   \n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2Fseg.ts\n\n",
+      "expected_rewrite": "#EXTM3U\n\n   \n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2Fseg.ts\n\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/default.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n\n   \nseg.ts\n\n",
+        "token_query": ""
+      },
+      "label": "empty line and whitespace-only line",
+      "resolved_base_url": "http://drama:8787/api/play/default.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-TARGETDURATION:4\n",
+      "expected_rewrite": "#EXTM3U\n#EXT-X-TARGETDURATION:4\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/default.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n#EXT-X-TARGETDURATION:4\n",
+        "token_query": ""
+      },
+      "label": "only headers no segments no VOD insert",
+      "resolved_base_url": "http://drama:8787/api/play/default.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n#EXTINF:12.5,\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2Fonly.ts&token=abc.def.ghi\n#EXT-X-ENDLIST\n",
+      "expected_rewrite": "#EXTM3U\n#EXTINF:12.5,\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2Fonly.ts&token=abc.def.ghi\n#EXT-X-ENDLIST\n",
+      "expected_vod_normalized_applied": true,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/default.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\n#EXTINF:12.5,\nonly.ts\n#EXT-X-ENDLIST\n",
+        "token_query": "abc.def.ghi"
+      },
+      "label": "single segment playlist with ENDLIST",
+      "resolved_base_url": "http://drama:8787/api/play/default.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n#EXT-X-PLAYLIST-TYPE:VOD\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fa%2Fb%2Fseg0.ts&token=tok-deep\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fa%2Fb%2Fc%2Fseg1.ts&token=tok-deep\n#EXT-X-ENDLIST\n",
+      "expected_rewrite": "#EXTM3U\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fa%2Fb%2Fseg0.ts&token=tok-deep\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fa%2Fb%2Fc%2Fseg1.ts&token=tok-deep\n#EXT-X-ENDLIST\n",
+      "expected_vod_normalized_applied": true,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/default.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "http://drama:8787/api/a/b/c/list.m3u8",
+        "text": "#EXTM3U\n../seg0.ts\nseg1.ts\n#EXT-X-ENDLIST\n",
+        "token_query": "tok-deep"
+      },
+      "label": "sub override deep subfolder",
+      "resolved_base_url": "http://drama:8787/api/a/b/c/list.m3u8"
+    },
+    {
+      "expected": "#EXTM3U\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2Fseg%2520name.ts%3Ftag%3D%25E4%25B8%25AD%26plus%3Da%2Bb&token=raw+token%2F%2B%3D%3F\n",
+      "expected_rewrite": "#EXTM3U\n/api/shortdrama/hongguo/episodes/ep-1001/stream?sub=http%3A%2F%2Fdrama%3A8787%2Fapi%2Fplay%2Fseg%2520name.ts%3Ftag%3D%25E4%25B8%25AD%26plus%3Da%2Bb&token=raw+token%2F%2B%3D%3F\n",
+      "expected_vod_normalized_applied": false,
+      "input": {
+        "default_play_url": "http://drama:8787/api/play/default.m3u8",
+        "episode_id": "ep-1001",
+        "hub_base": "http://drama:8787",
+        "site": "hongguo",
+        "sub": "",
+        "text": "#EXTM3U\nseg%20name.ts?tag=%E4%B8%AD&plus=a+b\n",
+        "token_query": "raw token/+=?"
+      },
+      "label": "URL encoded query params in segment preserved via urlencode",
+      "resolved_base_url": "http://drama:8787/api/play/default.m3u8"
+    }
+  ],
+  "meta": {
+    "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+    "notes": [
+      "sign_stream_token 与 verify_stream_token 本身读取模块级 _stream_key 与 time.time；Rust 测试应直接以 input.key_hex 与 input.sign_time / verify_time 参数化纯函数。",
+      "exp 过期判断为严格小于 exp < int(time.time())；HMAC 使用原始 exp_text 字符串拼接。",
+      "m3u8 重写真实位置在 app.rexhub.routers/drama_hub.py 的 _rewrite_playlist / _sub_url，并由 shortdrama.stream 调用 drama_hub.stream_response；URI=\"...\" 属性与非 # 开头非空行都会重写。",
+      "_sub_url 仅包装以 ctx.base + '/api/' 开头的目标；query 通过 urllib.parse.urlencode 编码（空格转 +、/ 编码为 %2F），token_query 为原始 token 字符串而非 'token=...'。",
+      "final expected = _rewrite_playlist 结果再经 hls_with_vod_type 处理（仅当有 #EXTM3U 和 #EXT-X-ENDLIST 且无 PLAYLIST-TYPE 时插入 VOD 行）。"
+    ],
+    "stream_token_ttl_seconds": 21600,
+    "token_format": "<uid>.<exp>.<hmac_sha256_hex lowercase>"
+  },
+  "token_vectors": [
+    {
+      "expected": "user-001",
+      "expected_token": "user-001.1700021600.8b21e48627df99296079bd80678e4b79d2d477effffc6b5498016878b88ec749",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "user-001",
+        "verify_time": 1700000010,
+        "verify_token": "user-001.1700021600.8b21e48627df99296079bd80678e4b79d2d477effffc6b5498016878b88ec749"
+      },
+      "label": "normal string uid"
+    },
+    {
+      "expected": "12",
+      "expected_token": "12.1700021600.091c66594019eed3d624e7df3aa93bb1a261ea8391bcb9b6a672da12539b36f8",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": 12,
+        "verify_time": 1700003600,
+        "verify_token": "12.1700021600.091c66594019eed3d624e7df3aa93bb1a261ea8391bcb9b6a672da12539b36f8"
+      },
+      "label": "integer uid 12"
+    },
+    {
+      "expected": "u2",
+      "expected_token": "u2.1700021600.155cd703dcea9caff720cda1486c20face4b2f47c30fa83134cb2c5619bc1162",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "u2",
+        "verify_time": 1700021600,
+        "verify_token": "u2.1700021600.155cd703dcea9caff720cda1486c20face4b2f47c30fa83134cb2c5619bc1162"
+      },
+      "label": "valid exactly at exp (exp < now is strict)"
+    },
+    {
+      "expected": null,
+      "expected_token": "u3.1700021600.f3908d0d9dfa13df2ea38dd79817167bfdfe9bd860452ad946bb9982cf6b29e2",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "u3",
+        "verify_time": 1700021601,
+        "verify_token": "u3.1700021600.f3908d0d9dfa13df2ea38dd79817167bfdfe9bd860452ad946bb9982cf6b29e2"
+      },
+      "label": "expired one second after exp"
+    },
+    {
+      "expected": "u4",
+      "expected_token": "u4.1700021600.f3528d4f085bd06c78d1da60a427090871d1ac1f37859e475967e5177e516b46",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "u4",
+        "verify_time": 1699999000,
+        "verify_token": "u4.1700021600.f3528d4f085bd06c78d1da60a427090871d1ac1f37859e475967e5177e516b46"
+      },
+      "label": "verify time earlier than sign time still valid"
+    },
+    {
+      "expected": "u5",
+      "expected_token": "u5.1700021600.d480aee276c5218dae253439e804bea26b77c3990b1b1cedb6dad092614bec8e",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "u5",
+        "verify_time": 1700000000,
+        "verify_token": "  u5.1700021600.d480aee276c5218dae253439e804bea26b77c3990b1b1cedb6dad092614bec8e  "
+      },
+      "label": "whitespace around token is stripped"
+    },
+    {
+      "expected": null,
+      "expected_token": "u6.1700021600.259ad8dc36fe7598af7a7f5e8395d91e1ed7a7298c673b05fcaa7ffa779a3612",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "u6",
+        "verify_time": 1700000000,
+        "verify_token": "u6.1700021600.259ad8dc36fe7598af7a7f5e8395d91e1ed7a7298c673b05fcaa7ffa779a3610"
+      },
+      "label": "tampered last hex char of signature"
+    },
+    {
+      "expected": null,
+      "expected_token": "1001.1700021600.82f62482f7b47f4d1a74c85357719a03da300b1a959a40198ea85af7e4d2a3bc",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "1001",
+        "verify_time": 1700000000,
+        "verify_token": "1002.1700021600.82f62482f7b47f4d1a74c85357719a03da300b1a959a40198ea85af7e4d2a3bc"
+      },
+      "label": "uid swapped without re-signing"
+    },
+    {
+      "expected": null,
+      "expected_token": "u7.1700021600.9a134ed9924532ed079c1493c8b368a62b11627c19f232c0ed602ce8f2c86f92",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "u7",
+        "verify_time": 1700000000,
+        "verify_token": "u7.1700021600.9a134ed9924532ed079c1493c8b368a62b11627c19f232c0ed602ce8f2c86f92.extra"
+      },
+      "label": "extra dot segment rejected"
+    },
+    {
+      "expected": null,
+      "expected_token": "u8.1700021600.a76220a9089c3677837fd7b632f1e1b62c5d752fb84e8515e90b1321c7272b38",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "u8",
+        "verify_time": 1700000000,
+        "verify_token": ""
+      },
+      "label": "empty string rejected"
+    },
+    {
+      "expected": null,
+      "expected_token": "u9.1700021600.0fd7984da26add94746842457b8f72fbbd9edc39ef18f9189a9cdce34ec61c4e",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "u9",
+        "verify_time": 1700000000,
+        "verify_token": null
+      },
+      "label": "None token rejected"
+    },
+    {
+      "expected": null,
+      "expected_token": "u10.1700021600.7ec97281fe1bad526d5a660cdf96aa19d551f42db4b6fe550a4e230d3ea5feab",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "u10",
+        "verify_time": 1700000000,
+        "verify_token": "u10.abc.7ec97281fe1bad526d5a660cdf96aa19d551f42db4b6fe550a4e230d3ea5feab"
+      },
+      "label": "non-integer exp rejected"
+    },
+    {
+      "expected": null,
+      "expected_token": "u11.1700021600.7f803ef879b74aa3b312d93731be1bad29caec50595c0cf471543d473e9e01aa",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "u11",
+        "verify_time": 1700000000,
+        "verify_token": "u11.1700022600.7f803ef879b74aa3b312d93731be1bad29caec50595c0cf471543d473e9e01aa"
+      },
+      "label": "leading-zero exp uses raw exp_text in HMAC"
+    },
+    {
+      "expected": "lzuid",
+      "expected_token": null,
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": null,
+        "user_id": null,
+        "verify_time": 1700000000,
+        "verify_token": "lzuid.01700021600.304f22302282b54a5a95ac97ebfce05afe09b5e2610eec1fd0f3659aa4a1883f"
+      },
+      "label": "valid signature with leading-zero exp text accepted"
+    },
+    {
+      "expected": null,
+      "expected_token": ".1700021600.8e8ea30d10e711a70559242f3b8bf5f6c516c61492d4ffb640808352c8d756f9",
+      "input": {
+        "key_hex": "00112233445566778899aabbccddeeff0f1e2d3c4b5a69788796a5b4c3d2e1f0",
+        "sign_time": 1700000000,
+        "user_id": "",
+        "verify_time": 1700000000,
+        "verify_token": ".1700021600.8e8ea30d10e711a70559242f3b8bf5f6c516c61492d4ffb640808352c8d756f9"
+      },
+      "label": "empty uid valid HMAC still returns None (uid or None)"
+    }
+  ],
+  "validate_sub_vectors": [
+    {
+      "expected": "http://drama:8787/api/media/a.ts",
+      "expected_error_status": null,
+      "input": {
+        "hub_base": "http://drama:8787",
+        "sub": "http://drama:8787/api/media/a.ts"
+      }
+    },
+    {
+      "expected": "http://drama:8787/api/play/a.m3u8?x=1",
+      "expected_error_status": null,
+      "input": {
+        "hub_base": "http://drama:8787",
+        "sub": "http://drama:8787/api/play/a.m3u8?x=1"
+      }
+    },
+    {
+      "expected": null,
+      "expected_error_status": 400,
+      "input": {
+        "hub_base": "http://drama:8787",
+        "sub": "http://evil:8787/api/a.ts"
+      }
+    },
+    {
+      "expected": null,
+      "expected_error_status": 400,
+      "input": {
+        "hub_base": "http://drama:8787",
+        "sub": "http://drama:8787/secret"
+      }
+    },
+    {
+      "expected": null,
+      "expected_error_status": 400,
+      "input": {
+        "hub_base": "http://drama:8787",
+        "sub": "http://drama:8787/apiary/list.m3u8"
+      }
+    },
+    {
+      "expected": null,
+      "expected_error_status": 400,
+      "input": {
+        "hub_base": "http://drama:8787",
+        "sub": "http://drama:8788/api/a.ts"
+      }
+    },
+    {
+      "expected": "https://drama:8787/api/a.ts",
+      "expected_error_status": null,
+      "input": {
+        "hub_base": "http://drama:8787",
+        "sub": "https://drama:8787/api/a.ts"
+      }
+    },
+    {
+      "expected": null,
+      "expected_error_status": 400,
+      "input": {
+        "hub_base": "http://drama:8787",
+        "sub": ""
+      }
+    },
+    {
+      "expected": null,
+      "expected_error_status": 400,
+      "input": {
+        "hub_base": "http://drama:8787",
+        "sub": "not-a-url"
+      }
+    }
+  ]
+}

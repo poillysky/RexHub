@@ -1,0 +1,24 @@
+{
+  "classify_maker_kind": {
+    "calls_per_second": 2267.0,
+    "elapsed_ms": 4411.14,
+    "iterations": 10000,
+    "mode": "classify_maker_kind(text)",
+    "ns_per_call": 441114.0,
+    "warmup_calls": 600
+  },
+  "clean_forum_zh_title": {
+    "calls_per_second": 19497.1,
+    "elapsed_ms": 1025.795,
+    "iterations": 20000,
+    "mode": "clean_forum_zh_title(raw, code)",
+    "ns_per_call": 51289.7,
+    "warmup_calls": 1000
+  },
+  "fingerprint": "5d112dcc3899bbaf6e9e5274f76d32b1c1bc8620698ed636588ead04dab04041",
+  "notes": [
+    "计时数值本身随机器负载波动：export_all.py 在 fingerprint 未变化时保留已有基线文件，确保重跑幂等；传 --force-bench 可强制重测。",
+    "classify 基线调用 classify_maker_kind(corpus[i % 500])（仅 text 位置参数，其它参数默认）；clean 基线调用 clean_forum_zh_title(raw, code)。"
+  ],
+  "python": "3.12.16"
+}

@@ -101,7 +101,7 @@ export function Pager({
     meta ||
     (count === undefined
       ? `第 ${page} 页`
-      : `第 ${page} 页 · ${count}${hasMore ? '+' : ''} 部`);
+      : `第 ${page} 页 ${count}${hasMore ? '+' : ''} 部`);
   return (
     <div className="media-chart__pager">
       <button

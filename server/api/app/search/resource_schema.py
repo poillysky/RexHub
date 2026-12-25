@@ -45,7 +45,7 @@ ED2K_RESOURCES = """(
     a.create_time AS created_at,
     COALESCE(a.update_time, al.updated_at) AS updated_at
   FROM article_links al
-  JOIN article a ON a.tid = al.tid
+  JOIN article a ON a.forum_id = al.forum_id AND a.tid = al.tid
   WHERE a.rejected = false
     AND COALESCE(al.link, '') <> ''
 )"""
@@ -53,7 +53,7 @@ ED2K_RESOURCES = """(
 # 板块浏览取帖子：按板块名命中 idx_article_board_feed（板块名, COALESCE(update_time, create_time) DESC, tid DESC），
 # 先取最新帖子再关联链接，避免无索引的 board_fid 触发全表扫。
 BOARD_FEED_ARTICLES = """
-  SELECT a.tid
+  SELECT a.tid, a.forum_id
   FROM article a
   WHERE COALESCE(NULLIF(a.section, ''), a.category) = ANY(%s)
     AND a.rejected = false
@@ -73,7 +73,7 @@ RESOURCE_SOURCES = """(
     COALESCE(a.detail_url, '') AS source_url,
     COALESCE(a.board_fid, '') AS board_fid,
     COALESCE(NULLIF(a.section, ''), a.category, '') AS board_name,
-    COALESCE(a.website, '') AS forum_id,
+    COALESCE(NULLIF(a.forum_id, ''), a.website, '') AS forum_id,
     ARRAY(
       SELECT btrim(x)
       FROM unnest(string_to_array(COALESCE(a.preview_images, ''), ',')) AS x
@@ -82,7 +82,8 @@ RESOURCE_SOURCES = """(
     ARRAY(
       SELECT l2.link
       FROM article_links l2
-      WHERE l2.tid = al.tid
+      WHERE l2.forum_id = al.forum_id
+        AND l2.tid = al.tid
         AND l2.row_index = al.row_index
         AND COALESCE(l2.link, '') <> ''
       ORDER BY l2.is_primary DESC, l2.ordinal ASC, l2.id ASC
@@ -94,7 +95,7 @@ RESOURCE_SOURCES = """(
     a.update_time AS update_time,
     al.id AS link_id
   FROM article_links al
-  JOIN article a ON a.tid = al.tid
+  JOIN article a ON a.forum_id = al.forum_id AND a.tid = al.tid
   WHERE a.rejected = false
     AND COALESCE(al.link, '') <> ''
 )"""

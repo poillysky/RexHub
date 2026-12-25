@@ -39,14 +39,28 @@ import type { FeedSource } from '@/lib/mixedSearch';
 import type { P115SaveSource } from '@/lib/api';
 import { useTabNavigation } from '@/shell';
 import { useStackCover } from '@/hooks/useStackCover';
-import { clearSaveSource, resolveP115SaveSource } from '@/lib/p115Source';
+import { clearSaveSource } from '@/lib/p115Source';
+import {
+  parseMakerKindParam,
+  parseSaveSourceParam,
+} from '@/lib/p115SaveParam';
 import {
   usePullToRefresh,
   finishPullToRefresh,
 } from '@/hooks/usePullToRefresh';
 import type { SearchScope } from './SourceSwitch';
-import { syncDetailUrl, syncSearchUrl, type HomeMode } from './urlSync';
-import { navDepth, navPush, rememberTabUrl } from '@/shell/nav/urlNav';
+import {
+  syncDetailUrl,
+  syncSaveSourceUrl,
+  syncSearchUrl,
+  type HomeMode,
+} from './urlSync';
+import {
+  NAV_EVENT,
+  navDepth,
+  navPush,
+  rememberTabUrl,
+} from '@/shell/nav/urlNav';
 
 const MOVIE_SOURCE_IDS = new Set<ScopeSearchSource>([
   'bitmagnet',
@@ -102,8 +116,9 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   const [filterTime, setFilterTime] = useState<FilterTime>('all');
   const [filterSize, setFilterSize] = useState<FilterSize>('all');
   const [msg, setMsg] = useState('');
-  const [pasteOpen, setPasteOpen] = useState(false);
-  const [chatOpen, setChatOpen] = useState(false);
+  const [pasteOpen, setPasteOpenState] = useState(false);
+  const pasteOpenRef = useRef(false);
+  const overlayBackRef = useRef(false);
   const [boardsOpen, setBoardsOpen] = useState(false);
   const [detailHash, setDetailHash] = useState<string | null>(null);
   const [detailSource, setDetailSource] = useState<FeedSource>('sehua');
@@ -117,9 +132,8 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   /** 当前搜索结果转存落点：影视/片商详情跳转继承对应目录，首页直接搜索进搜索目录 */
   const [resultSaveSource, setResultSaveSource] =
     useState<P115SaveSource>('search');
-  const overlayOpen = Boolean(
-    detailHash || scopeItem || pasteOpen || chatOpen || boardsOpen,
-  );
+  const [resultKindHint, setResultKindHint] = useState<string | undefined>();
+  const overlayOpen = Boolean(detailHash || scopeItem || pasteOpen || boardsOpen);
   const mainCover = useStackCover(
     overlayOpen,
     'home-main',
@@ -129,6 +143,38 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   const skipUrlWrite = useRef(false);
   // 回落地页时 closeDetail 会触发 history.back()，这一次 popstate 不再从旧 URL 恢复搜索态
   const skipPopSearch = useRef(false);
+
+  const setPasteOpen = useCallback((next: boolean) => {
+    if (next) {
+      if (pasteOpenRef.current) return;
+      try {
+        window.history.pushState(
+          {
+            ...((window.history.state as Record<string, unknown> | null) || {}),
+            rxhOverlay: 'paste',
+            __navDepth: navDepth() + 1,
+          },
+          '',
+        );
+      } catch {
+        /* ignore */
+      }
+      pasteOpenRef.current = true;
+      setPasteOpenState(true);
+      return;
+    }
+    if (!pasteOpenRef.current) return;
+    const marker = (window.history.state as Record<string, unknown> | null)
+      ?.rxhOverlay;
+    if (marker === 'paste' && navDepth() > 0) {
+      if (overlayBackRef.current) return;
+      overlayBackRef.current = true;
+      window.history.back();
+      return;
+    }
+    pasteOpenRef.current = false;
+    setPasteOpenState(false);
+  }, []);
 
   // iOS 下拉刷新：仅列表态（results）启用，刷新时换 key 重拉第一页
   usePullToRefresh({
@@ -169,6 +215,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     setSearchScope(next);
     setSearchSource('all');
     setResultSaveSource('search');
+    setResultKindHint(undefined);
     try {
       clearSaveSource();
     } catch {
@@ -227,10 +274,15 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     setScopeItem(null);
   }, []);
 
-  /** 打开板块：压一层历史，浏览器返回 / 页内返回都走 history.back() */
+  /** 打开板块：记录入口深度，退出时可一次跳过中间 #boards 层 */
   const openBoards = useCallback(() => {
+    const baseDepth = navDepth();
     try {
       navPush('#boards');
+      window.history.replaceState(
+        { ...window.history.state, boardsBaseDepth: baseDepth },
+        '',
+      );
     } catch {
       /* ignore */
     }
@@ -242,6 +294,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   }, []);
 
   const goLanding = useCallback(() => {
+    pasteOpenRef.current = false;
     startTransition(() => {
       setMode('landing');
       setDraft('');
@@ -251,26 +304,44 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
       setSearchScope('movie');
       setSearchSource('all');
       setResultSaveSource('search');
-      // 叠加层（板块 / 转存 / AI 对话）一并收起，点导航栏回到主页面
+      setResultKindHint(undefined);
       setBoardsOpen(false);
-      setPasteOpen(false);
-      setChatOpen(false);
+      setPasteOpenState(false);
+      setDetailHash(null);
+      setScopeItem(null);
     });
+    try {
+      const state = window.history.state as Record<string, unknown> | null;
+      const baseDepth =
+        typeof state?.boardsBaseDepth === 'number'
+          ? state.boardsBaseDepth
+          : null;
+      const delta = baseDepth === null ? 0 : navDepth() - baseDepth;
+      // 一次退回板块入口（应用内同文档历史），中间 #boards 都落在前进方向，后退不会重入
+      if (window.location.hash === '#boards' && baseDepth !== null && delta >= 1) {
+        window.history.go(-delta);
+        return;
+      }
+    } catch {
+      /* ignore */
+    }
     const hasDetail = Boolean(
       new URLSearchParams(window.location.search).get('detail'),
     );
     if (hasDetail && navDepth() > 0) skipPopSearch.current = true;
     closeDetail();
-    // 清掉 #boards 等叠加层 hash，避免地址栏残留再次进入子页
     try {
       const url = new URL(window.location.href);
-      if (url.hash) {
-        window.history.replaceState(
-          window.history.state,
-          '',
-          `${url.pathname}${url.search}`,
-        );
-      }
+      const nextState = {
+        ...((window.history.state as Record<string, unknown> | null) || {}),
+      };
+      delete nextState.rxhOverlay;
+      delete nextState.boardsBaseDepth;
+      window.history.replaceState(
+        nextState,
+        '',
+        `${url.pathname}${url.search}`,
+      );
     } catch {
       /* ignore */
     }
@@ -285,6 +356,15 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     if (hydrated.current) return;
     hydrated.current = true;
     try {
+      const staleOverlay = (window.history.state as Record<string, unknown> | null)
+        ?.rxhOverlay;
+      if (staleOverlay) {
+        const cleanState = {
+          ...(window.history.state as Record<string, unknown>),
+        };
+        delete cleanState.rxhOverlay;
+        window.history.replaceState(cleanState, '');
+      }
       const sp = new URLSearchParams(window.location.search);
       const kw = (sp.get('keyword') || '').trim();
       const browse = sp.get('browse') === '1';
@@ -309,7 +389,8 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         setSearchRegion(sp.get('region')?.trim() || null);
         setSearchScope(scope);
         setSearchSource(normalizeSearchSource(sp.get('ss'), scope));
-        setResultSaveSource(resolveP115SaveSource());
+        setResultSaveSource(parseSaveSourceParam(sp.get('saveSrc')));
+        setResultKindHint(parseMakerKindParam(sp.get('mk')));
         setMode('results');
       } else if (browse) {
         setDraft('');
@@ -317,6 +398,8 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         setBrowsing(true);
         setSearchScope('movie');
         setSearchSource('all');
+        setResultSaveSource('search');
+        setResultKindHint(undefined);
         setMode('results');
       }
       if (detail) {
@@ -329,12 +412,17 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
       }
       if (window.location.hash === '#boards') {
         // 深链 /#boards：先垫一个无 hash 的历史层，返回时可自然关闭板块
+        const baseDepth = navDepth();
         window.history.replaceState(
-          null,
+          { __navDepth: baseDepth },
           '',
           `${window.location.pathname}${window.location.search}`,
         );
         navPush('#boards');
+        window.history.replaceState(
+          { ...window.history.state, boardsBaseDepth: baseDepth },
+          '',
+        );
         setBoardsOpen(true);
       }
       queueMicrotask(() => {
@@ -348,6 +436,23 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   useEffect(() => {
     // 板块、详情与搜索条件都跟地址栏同步：前进/返回时状态一致
     const onPop = () => {
+      overlayBackRef.current = false;
+      const state = (window.history.state as Record<string, unknown> | null) || {};
+      const targetOverlay = state.rxhOverlay === 'paste' ? 'paste' : null;
+      // 系统后退关闭浮层时不继续回退搜索/详情状态；前进回到浮层历史项时恢复浮层
+      if (pasteOpenRef.current) {
+        if (targetOverlay !== 'paste') {
+          pasteOpenRef.current = false;
+          setPasteOpenState(false);
+        }
+        return;
+      }
+      if (targetOverlay === 'paste') {
+        pasteOpenRef.current = true;
+        setPasteOpenState(true);
+        return;
+      }
+
       setBoardsOpen(window.location.hash === '#boards');
       const sp = new URLSearchParams(window.location.search);
       const detail = sp.get('detail');
@@ -380,7 +485,8 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         setSearchRegion(sp.get('region')?.trim() || null);
         setSearchScope(scope);
         setSearchSource(normalizeSearchSource(sp.get('ss'), scope));
-        setResultSaveSource(resolveP115SaveSource());
+        setResultSaveSource(parseSaveSourceParam(sp.get('saveSrc')));
+        setResultKindHint(parseMakerKindParam(sp.get('mk')));
         setMode('results');
       } else if (browse) {
         setDraft('');
@@ -388,6 +494,8 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         setBrowsing(true);
         setSearchScope('movie');
         setSearchSource('all');
+        setResultSaveSource('search');
+        setResultKindHint(undefined);
         setMode('results');
       } else if (!detail) {
         // 返回到没有搜索参数的落地页
@@ -397,11 +505,29 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         setSearchRegion(null);
         setSearchScope('movie');
         setSearchSource('all');
+        setResultSaveSource('search');
+        setResultKindHint(undefined);
         setMode('landing');
       }
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
+  }, []);
+
+  // navPush（切 Tab、打开其他子页）时直接收起浮层并去掉新历史项上的浮层标记
+  useEffect(() => {
+    const onNav = () => {
+      if (!pasteOpenRef.current) return;
+      pasteOpenRef.current = false;
+      setPasteOpenState(false);
+      const nextState = {
+        ...((window.history.state as Record<string, unknown> | null) || {}),
+      };
+      delete nextState.rxhOverlay;
+      window.history.replaceState(nextState, '');
+    };
+    window.addEventListener(NAV_EVENT, onNav);
+    return () => window.removeEventListener(NAV_EVENT, onNav);
   }, []);
 
   useEffect(() => {
@@ -418,6 +544,8 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
       region: searchRegion,
       searchScope,
       searchSource,
+      saveSource: resultSaveSource,
+      kindHint: resultKindHint,
     });
   }, [
     activeTab,
@@ -431,6 +559,8 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     searchRegion,
     searchScope,
     searchSource,
+    resultSaveSource,
+    resultKindHint,
   ]);
 
   // 切 Tab 再回来时，恢复首页当前所在的地址（含详情 / 板块）
@@ -457,10 +587,14 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         if (!key) return;
         const region = sessionStorage.getItem('nextweb:home-prefix-region');
         const srcRaw = sessionStorage.getItem('nextweb:home-search-source');
+        const saveRaw = sessionStorage.getItem('nextweb:home-search-save-src');
+        const mkRaw = sessionStorage.getItem('nextweb:home-search-mk');
         sessionStorage.removeItem('nextweb:home-search');
         sessionStorage.removeItem('nextweb:home-mode');
         sessionStorage.removeItem('nextweb:home-prefix-region');
         sessionStorage.removeItem('nextweb:home-search-source');
+        sessionStorage.removeItem('nextweb:home-search-save-src');
+        sessionStorage.removeItem('nextweb:home-search-mk');
         const next = key.trim();
         if (next.length < SEARCH_KEYWORD_LENGTH_MIN) return;
         setDraft(next);
@@ -473,10 +607,19 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         setSearchRegion(region?.trim() || null);
         // 旧来源值：bitmagnet 归入「影视」，其余归入「片商」
         setSearchScope(srcRaw === 'sehua' ? 'maker' : 'movie');
-        // 影视/片商详情跳转进来的搜索继承对应目录（影视已按 mediaType 写入 movie / tv）
-        setResultSaveSource(srcRaw === 'sehua' ? 'maker' : resolveP115SaveSource());
+        const nextSaveSource =
+          saveRaw !== null
+            ? parseSaveSourceParam(saveRaw)
+            : srcRaw === 'sehua'
+              ? 'maker'
+              : 'search';
+        const nextKindHint = parseMakerKindParam(mkRaw);
+        setResultSaveSource(nextSaveSource);
+        setResultKindHint(nextKindHint);
+        syncSaveSourceUrl(nextSaveSource, nextKindHint);
         setSearchSource('all');
-        closeDetail();
+        setDetailHash(null);
+        setScopeItem(null);
         setMode('results');
         setReloadToken((n) => n + 1);
       } catch {
@@ -485,7 +628,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     };
     window.addEventListener('nextweb:home-search', onSearchEvent);
     return () => window.removeEventListener('nextweb:home-search', onSearchEvent);
-  }, [closeDetail]);
+  }, []);
 
   function submitSearch(raw?: string) {
     const next = (raw ?? draft).trim();
@@ -500,6 +643,8 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
       /* ignore */
     }
     setResultSaveSource('search');
+    setResultKindHint(undefined);
+    syncSaveSourceUrl('search');
     setDraft(next);
     setKeyword(next);
     setBrowsing(false);
@@ -588,7 +733,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
   }, [sehuaError]);
 
   // 范围聚合搜索：影视（Bitmagnet + CloudSaver）/ 片商（AVDB + Bitmagnet + 色花堂）
-  // 无限流：每批取 SCOPE_PAGE_SIZE 条，追加进列表后自动续拉，直到后端明确 hasMore=false。
+  // 无限流仅由底部 sentinel 可见性触发，后端页码上限为 100
   const scopeQuery = useInfiniteQuery({
     queryKey: [
       'home',
@@ -606,7 +751,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         scope: searchScope,
         source: searchSource,
         keyword,
-        page: pageParam,
+        page: Math.min(100, Math.max(1, pageParam)),
         pageSize: SCOPE_PAGE_SIZE,
         sortType,
         filterTime,
@@ -615,10 +760,13 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
       }),
     enabled: mode === 'results' && isKeywordSearch,
     initialPageParam: 1,
-    getNextPageParam: (last) => (last.hasMore ? last.page + 1 : undefined),
+    getNextPageParam: (last, _all, lastPageParam) => {
+      const nextPage = lastPageParam + 1;
+      return last.hasMore && nextPage <= 100 ? nextPage : undefined;
+    },
     placeholderData: (prev) => prev,
     staleTime: 60 * 1000,
-    // 单页偶发失败自动重试，避免连续加载链路被一次网络抖动打断
+    // 单页偶发失败自动重试，避免一次网络抖动打断
     retry: 2,
   });
 
@@ -666,22 +814,30 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
         : '加载更多失败'
       : '';
 
-  const scopeLoadMore = useCallback(() => {
-    if (scopeQuery.isFetching || !scopeQuery.hasNextPage) return;
-    void scopeQuery.fetchNextPage();
-  }, [scopeQuery]);
+  const scopeIsFetching = scopeQuery.isFetching;
+  const scopeIsError = scopeQuery.isError;
+  const scopeHasNextPage = scopeQuery.hasNextPage;
+  const fetchNextScopePage = scopeQuery.fetchNextPage;
+  const lastScopePage = scopePages.length
+    ? scopePages[scopePages.length - 1].page
+    : 0;
 
-  // 自动续拉：每批加载完成立即请求下一批，直到无更多结果；
-  // 请求失败时停下等用户手动继续，避免失败重试空转。
-  useEffect(() => {
-    if (mode !== 'results' || !isKeywordSearch) return;
-    if (scopeQuery.isError || scopeQuery.isFetching) return;
-    if (!scopeQuery.hasNextPage || scopeQuery.isFetchingNextPage) return;
-    const timer = window.setTimeout(() => {
-      void scopeQuery.fetchNextPage();
-    }, 120);
-    return () => window.clearTimeout(timer);
-  }, [mode, isKeywordSearch, scopeQuery, scopeItems.length]);
+  const scopeLoadMore = useCallback(() => {
+    if (scopeIsError) {
+      // 错误态重新搜索，避免对失败页码反复 fetchNextPage
+      setReloadToken((n) => n + 1);
+      return;
+    }
+    const nextPage = (lastScopePage || 0) + 1;
+    if (scopeIsFetching || !scopeHasNextPage || nextPage > 100) return;
+    void fetchNextScopePage();
+  }, [
+    scopeIsError,
+    scopeIsFetching,
+    scopeHasNextPage,
+    lastScopePage,
+    fetchNextScopePage,
+  ]);
 
   const resultKeywords = keyword ? [keyword] : [];
   const activeLoading = browsing ? sehuaLoading : scopeLoading;
@@ -723,15 +879,57 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     sentinelRef,
   ]);
 
+  // 范围搜索复用底部 sentinel：仅滚到底部附近且无错误/在途请求时拉下一页
+  useEffect(() => {
+    if (mode !== 'results' || !isKeywordSearch) return;
+    if (detailHash || scopeItem || boardsOpen || pasteOpen) return;
+    if (!scopeHasMore || scopeIsError || scopeIsFetching || lastScopePage >= 100) {
+      return;
+    }
+    const el = sentinelRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        if (lastScopePage + 1 > 100) return;
+        scopeLoadMore();
+      },
+      { root: scrollBodyRef.current, rootMargin: '240px 0px', threshold: 0 },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [
+    mode,
+    isKeywordSearch,
+    detailHash,
+    scopeItem,
+    boardsOpen,
+    pasteOpen,
+    scopeHasMore,
+    scopeIsError,
+    scopeIsFetching,
+    lastScopePage,
+    scopeLoadMore,
+    scopeItems.length,
+    scrollBodyRef,
+    sentinelRef,
+  ]);
+
   const scopeLabel = searchScope === 'movie' ? '影视' : '片商';
   const hint = isKeywordSearch
     ? scopeLoading
       ? `${scopeLabel}搜索中…`
       : scopeError
         ? `${scopeLabel}搜索失败`
-        : `${scopeLabel} · 已加载 ${scopeItems.length} 条${scopeHasMore ? '，继续加载中…' : ''}`
+        : `${scopeLabel}，已加载 ${scopeItems.length} 条${
+            scopeFetching
+              ? '，继续加载中…'
+              : scopeHasMore
+                ? '，上拉加载更多'
+                : ''
+          }`
     : sehuaTotal > 0
-      ? `最新 · ${Math.min(sehuaTotal, BROWSE_LATEST_MAX)} 条`
+      ? `最新 ${Math.min(sehuaTotal, BROWSE_LATEST_MAX)} 条`
       : '最新资源';
 
   function onFilterChange<T>(setter: (v: T) => void) {
@@ -760,8 +958,6 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     setMsg,
     pasteOpen,
     setPasteOpen,
-    chatOpen,
-    setChatOpen,
     boardsOpen,
     setBoardsOpen,
     openBoards,
@@ -769,6 +965,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     detailSource,
     detailSaveSource,
     resultSaveSource,
+    resultKindHint,
     scopeItem,
     closeScopeDetail,
     searchRegion,

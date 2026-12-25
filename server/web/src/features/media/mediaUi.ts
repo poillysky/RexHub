@@ -2,6 +2,11 @@ import type { MediaCategoryId, MediaItem, MpListParams } from '@/lib/api';
 import { SEARCH_KEYWORD_LENGTH_MIN } from '@/config/search';
 import type { TabRoute } from '@/shell';
 import { clearSaveSource, writeSaveSource } from '@/lib/p115Source';
+import {
+  parseMakerKindParam,
+  writeSaveParams,
+} from '@/lib/p115SaveParam';
+import { NAV_EVENT } from '@/shell/nav/urlNav';
 
 export const MEDIA_CATEGORY_MARK: Record<MediaCategoryId, string> = {
   movie: '影',
@@ -226,6 +231,14 @@ export function buildMediaSearchQuery(
 }
 
 /** 影视 / 片商跳转仓库：双库同搜 */
+export function mediaItemKey(it: {
+  source?: string | null;
+  mediaType?: string | null;
+  id?: string | number | null;
+}): string {
+  return `${it.source ?? ''}:${it.mediaType ?? ''}:${it.id ?? ''}`;
+}
+
 export function openHomeSearch(
   names: string[] | string,
   scrollToTab?: (tab: TabRoute, opts?: { reset?: boolean }) => void,
@@ -233,6 +246,8 @@ export function openHomeSearch(
     source?: 'sehua' | 'bitmagnet';
     /** 115 转存目录：电影 / 电视剧 / 片商 */
     p115Source?: 'movie' | 'tv' | 'maker';
+    /** 片商六区分类提示（仅白名单六区键） */
+    kindHint?: string;
   },
 ): boolean {
   const list = Array.isArray(names) ? names : [names];
@@ -243,14 +258,19 @@ export function openHomeSearch(
   });
   if (q.trim().length < SEARCH_KEYWORD_LENGTH_MIN) return false;
   const source = opts?.source ?? 'bitmagnet';
+  const saveSrc = opts?.p115Source || 'search';
+  const mk = parseMakerKindParam(opts?.kindHint);
   try {
     sessionStorage.setItem('nextweb:home-search', q.trim());
     sessionStorage.setItem('nextweb:home-search-source', source);
+    // 一次性事件参数：监听器消费后立即删除，不作为跨会话来源残留
+    sessionStorage.setItem('nextweb:home-search-save-src', saveSrc);
+    if (mk) sessionStorage.setItem('nextweb:home-search-mk', mk);
+    else sessionStorage.removeItem('nextweb:home-search-mk');
     sessionStorage.removeItem('nextweb:home-prefix-region');
     if (opts?.p115Source) {
       writeSaveSource(opts.p115Source);
     } else {
-      // 搜索入口：清掉上次继承的影视/片商落点
       clearSaveSource();
     }
     window.dispatchEvent(new Event('nextweb:home-search'));
@@ -259,6 +279,23 @@ export function openHomeSearch(
   }
   // 不重置首页状态：搜索结果已由上面的 home-search 事件写入，需保留结果页而不是回到落地页
   scrollToTab?.('/', { reset: false });
+  try {
+    const url = new URL(window.location.href);
+    url.pathname = '/';
+    url.search = '';
+    url.hash = '';
+    url.searchParams.set('keyword', q.trim());
+    if (source === 'sehua') url.searchParams.set('scope', 'maker');
+    writeSaveParams(url.searchParams, saveSrc, mk);
+    window.history.replaceState(
+      window.history.state,
+      '',
+      `${url.pathname}${url.search}`,
+    );
+    window.dispatchEvent(new Event(NAV_EVENT));
+  } catch {
+    /* ignore */
+  }
   return true;
 }
 

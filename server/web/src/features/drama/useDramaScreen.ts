@@ -18,6 +18,7 @@ import {
   type DramaCard,
   type DramaCatalogFilter,
   type DramaEpisode,
+  type DramaFilterGroup,
   type DramaFilterItem,
   type DramaLists,
   type DramaSeries,
@@ -48,9 +49,15 @@ const EMPTY_LISTS: DramaLists = {
 type PagedCache = {
   items: DramaCard[];
   page: number;
+  nextPage: number | null;
   hasMore: boolean;
   at: number;
 };
+
+function nextPageOf(hasMore: boolean, nextPage: number | null | undefined, page: number): number | null {
+  if (!hasMore) return null;
+  return nextPage && nextPage > 0 ? nextPage : page + 1;
+}
 
 type TimedValue<T> = { value: T; at: number };
 
@@ -86,17 +93,21 @@ function capMap<K, V>(map: Map<K, V>, max = CACHE_MAX_ENTRIES) {
   }
 }
 
-/** 退出登录 / 切换账号时清空短剧缓存，避免上一账号的数据串到下一账号。 */
-export function clearDramaCaches() {
+function invalidateDramaSiteCaches() {
   sitesCache.clear();
   listsCache.clear();
   shelfCache.clear();
-  detailCache.clear();
-  lastEpisodeCache.clear();
   rankPageCache.clear();
   searchPageCache.clear();
   catalogPageCache.clear();
   catalogUiCache.clear();
+  detailCache.clear();
+  lastEpisodeCache.clear();
+}
+
+/** 退出登录 / 切换账号时清空短剧缓存，避免上一账号的数据串到下一账号。 */
+export function clearDramaCaches() {
+  invalidateDramaSiteCaches();
 }
 
 function readTimed<T>(
@@ -206,7 +217,7 @@ export function useDramaSites() {
 
   useEffect(() => {
     const refresh = () => {
-      sitesCache.delete('sites');
+      invalidateDramaSiteCaches();
       setRefreshTick((n) => n + 1);
     };
     window.addEventListener('rexhub:shortdrama-sites', refresh);
@@ -286,6 +297,9 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
   const [sections, setSections] = useState<RankSection[]>(bootSections);
   const [items, setItems] = useState<DramaCard[]>(bootCatalog?.items ?? []);
   const [page, setPage] = useState(bootCatalog?.page ?? 1);
+  const [nextPage, setNextPage] = useState<number | null>(
+    bootCatalog ? nextPageOf(bootCatalog.hasMore, bootCatalog.nextPage, bootCatalog.page) : null,
+  );
   const [hasMore, setHasMore] = useState(bootCatalog?.hasMore ?? false);
   const [gridLoading, setGridLoading] = useState(
     bootMode === 'filter' && !bootCatalog,
@@ -331,6 +345,7 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
       setSections([]);
       setItems([]);
       setPage(1);
+      setNextPage(null);
       setHasMore(false);
       setGridError('');
       setGridLoading(false);
@@ -462,6 +477,7 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
     if (cached) {
       setItems(cached.items);
       setPage(cached.page);
+      setNextPage(nextPageOf(cached.hasMore, cached.nextPage, cached.page));
       setHasMore(cached.hasMore);
       setGridLoading(false);
       setGridLoadingMore(false);
@@ -474,6 +490,7 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
     setGridError('');
     setItems([]);
     setPage(1);
+    setNextPage(null);
     setHasMore(false);
     fetchDramaCatalog(
       site,
@@ -483,12 +500,15 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
       .then((data) => {
         if (ctrl.signal.aborted) return;
         const hasMore = Boolean(data.hasMore);
+        const np = nextPageOf(hasMore, data.nextPage, 1);
         setItems(data.items);
         setHasMore(hasMore);
         setPage(1);
+        setNextPage(np);
         writePageCache(catalogPageCache, key, {
           items: data.items,
           page: 1,
+          nextPage: np,
           hasMore,
         });
       })
@@ -513,19 +533,22 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
   const loadMore = useCallback(() => {
     if (gridLoading || gridLoadingMore || !hasMore) return;
     const key = queryRef.current;
-    const next = page + 1;
+    const next = nextPage && nextPage > 0 ? nextPage : page + 1;
     setGridLoadingMore(true);
     fetchDramaCatalog(site, { page: next, tid: activeTid, filters: filterParams })
       .then((data) => {
         if (queryRef.current !== key) return;
         const merged = mergeCards(items, data.items);
         const nextHasMore = Boolean(data.hasMore);
+        const np = nextPageOf(nextHasMore, data.nextPage, next);
         setItems(merged);
         setPage(next);
+        setNextPage(np);
         setHasMore(nextHasMore);
         writePageCache(catalogPageCache, key, {
           items: merged,
           page: next,
+          nextPage: np,
           hasMore: nextHasMore,
         });
       })
@@ -543,6 +566,7 @@ export function useDramaCatalog(site: string, onSearch: (q: string) => void) {
     filterParams,
     items,
     page,
+    nextPage,
     hasMore,
     gridLoading,
     gridLoadingMore,
@@ -636,11 +660,19 @@ function mergeCards(prev: DramaCard[], next: DramaCard[]) {
   return [...prev, ...next.filter((item) => !seen.has(item.id))];
 }
 
-export function useDramaRank(site: string, group: string, rank: string) {
-  const cacheKey = `${site}|${group}|${rank}`;
+export function useDramaRank(
+  site: string,
+  group: string,
+  rank: string,
+  filter = '',
+) {
+  const cacheKey = `${site}|${group}|${rank}|${filter}`;
   const [initial] = useState(() => readPageCache(rankPageCache, cacheKey));
   const [items, setItems] = useState<DramaCard[]>(initial?.items ?? []);
   const [page, setPage] = useState(initial?.page ?? 1);
+  const [nextPage, setNextPage] = useState<number | null>(
+    initial ? nextPageOf(initial.hasMore, initial.nextPage, initial.page) : null,
+  );
   const [hasMore, setHasMore] = useState(initial?.hasMore ?? false);
   const [loading, setLoading] = useState(!initial);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -649,11 +681,14 @@ export function useDramaRank(site: string, group: string, rank: string) {
   const moreCtrlRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
+    moreCtrlRef.current?.abort();
+    setLoadingMore(false);
     // 从详情返回时直接复用缓存，避免列表清空导致滚动位置丢失
     const cached = readPageCache(rankPageCache, cacheKey);
     if (cached) {
       setItems(cached.items);
       setPage(cached.page);
+      setNextPage(nextPageOf(cached.hasMore, cached.nextPage, cached.page));
       setHasMore(cached.hasMore);
       setError('');
       setLoading(false);
@@ -664,19 +699,24 @@ export function useDramaRank(site: string, group: string, rank: string) {
       setLoading(true);
       setError('');
       try {
-        const data = await fetchDramaRank(site, group, rank, 1, ctrl.signal);
+        const data = await fetchDramaRank(site, group, rank, 1, ctrl.signal, filter);
         if (ctrl.signal.aborted) return;
+        const hasMore = Boolean(data.hasMore);
+        const np = nextPageOf(hasMore, data.nextPage, 1);
         setItems(data.items);
         setPage(1);
-        setHasMore(Boolean(data.hasMore));
+        setNextPage(np);
+        setHasMore(hasMore);
         writePageCache(rankPageCache, cacheKey, {
           items: data.items,
           page: 1,
-          hasMore: Boolean(data.hasMore),
+          nextPage: np,
+          hasMore,
         });
       } catch (e: unknown) {
         if (ctrl.signal.aborted) return;
         setItems([]);
+        setNextPage(null);
         setHasMore(false);
         setError(e instanceof Error ? e.message : '榜单加载失败');
       } finally {
@@ -685,28 +725,31 @@ export function useDramaRank(site: string, group: string, rank: string) {
     };
     void load();
     return () => ctrl.abort();
-  }, [cacheKey, site, group, rank]);
+  }, [cacheKey, site, group, rank, filter]);
 
   useEffect(() => () => moreCtrlRef.current?.abort(), []);
 
   const loadMore = useCallback(() => {
     if (loadingMore || !hasMore) return;
-    const next = page + 1;
+    const next = nextPage && nextPage > 0 ? nextPage : page + 1;
     moreCtrlRef.current?.abort();
     const ctrl = new AbortController();
     moreCtrlRef.current = ctrl;
     setLoadingMore(true);
-    fetchDramaRank(site, group, rank, next, ctrl.signal)
+    fetchDramaRank(site, group, rank, next, ctrl.signal, filter)
       .then((data) => {
         if (ctrl.signal.aborted) return;
         const merged = mergeCards(items, data.items);
         const nextHasMore = Boolean(data.hasMore) && data.items.length > 0;
+        const np = nextPageOf(nextHasMore, data.nextPage, next);
         setItems(merged);
         setPage(next);
+        setNextPage(np);
         setHasMore(nextHasMore);
         writePageCache(rankPageCache, cacheKey, {
           items: merged,
           page: next,
+          nextPage: np,
           hasMore: nextHasMore,
         });
       })
@@ -717,7 +760,7 @@ export function useDramaRank(site: string, group: string, rank: string) {
       .finally(() => {
         if (!ctrl.signal.aborted) setLoadingMore(false);
       });
-  }, [site, group, rank, cacheKey, page, hasMore, loadingMore, items]);
+  }, [site, group, rank, filter, cacheKey, page, nextPage, hasMore, loadingMore, items]);
 
   useEffect(() => {
     if (!hasMore) return;
@@ -736,29 +779,95 @@ export function useDramaRank(site: string, group: string, rank: string) {
   return { items, loading, loadingMore, error, sentinelRef };
 }
 
-export function useDramaSearch(site: string, initialQuery: string) {
-  const cacheKey = initialQuery ? `${site}|${initialQuery}` : '';
+function pickRankFilters(data: DramaLists, group: string, rank: string): DramaFilterGroup[] {
+  const grp = data.groups.find((g) => g.id === group) ?? data.groups[0];
+  const found = grp?.ranks.find((r) => r.id === rank);
+  return found?.filters?.filter((f) => f.items.length > 0) ?? [];
+}
+
+/** 榜单声明的筛选项（来自 /lists，带 10 分钟列表缓存）。 */
+export function useDramaRankFilters(site: string, group: string, rank: string) {
+  const [fetched, setFetched] = useState<{ key: string; filters: DramaFilterGroup[] } | null>(null);
+  const reqKey = `${site}|${group}|${rank}`;
+
+  useEffect(() => {
+    if (readTimed(listsCache, site, LISTS_CACHE_TTL)) return;
+    let disposed = false;
+    fetchDramaLists(site)
+      .then((data) => {
+        if (disposed) return;
+        writeTimed(listsCache, site, data);
+        setFetched({ key: reqKey, filters: pickRankFilters(data, group, rank) });
+      })
+      .catch(() => {
+        if (!disposed) setFetched({ key: reqKey, filters: [] });
+      });
+    return () => {
+      disposed = true;
+    };
+  }, [site, group, rank, reqKey]);
+
+  const cached = readTimed(listsCache, site, LISTS_CACHE_TTL);
+  if (cached) return pickRankFilters(cached, group, rank);
+  return fetched && fetched.key === reqKey ? fetched.filters : [];
+}
+
+export function useDramaSearch(
+  site: string,
+  initialQuery: string,
+  onQueryChange?: (q: string) => void,
+) {
+  const initialKey = initialQuery ? `${site}|${initialQuery}` : '';
   const [input, setInput] = useState(initialQuery);
   const [query, setQuery] = useState(initialQuery);
   const [initial] = useState(() =>
-    cacheKey ? readPageCache(searchPageCache, cacheKey) : null,
+    initialKey ? readPageCache(searchPageCache, initialKey) : null,
   );
   const [items, setItems] = useState<DramaCard[]>(initial?.items ?? []);
   const [page, setPage] = useState(initial?.page ?? 1);
+  const [nextPage, setNextPage] = useState<number | null>(
+    initial ? nextPageOf(initial.hasMore, initial.nextPage, initial.page) : null,
+  );
   const [hasMore, setHasMore] = useState(initial?.hasMore ?? false);
   const [loading, setLoading] = useState(Boolean(initialQuery) && !initial);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
+  const [retryTick, setRetryTick] = useState(0);
   const moreCtrlRef = useRef<AbortController | null>(null);
+  const seqRef = useRef(0);
+  const queryRef = useRef(query);
+  queryRef.current = query;
+
+  // URL 中 q 变化（前进/后退、分享链接）时同步输入框与搜索词
+  const lastInitRef = useRef({ site, q: initialQuery });
+  useEffect(() => {
+    if (lastInitRef.current.site === site && lastInitRef.current.q === initialQuery) return;
+    lastInitRef.current = { site, q: initialQuery };
+    setInput(initialQuery);
+    setQuery(initialQuery);
+  }, [site, initialQuery]);
 
   useEffect(() => {
-    if (!query) return;
+    seqRef.current += 1;
+    const seq = seqRef.current;
+    moreCtrlRef.current?.abort();
+    setLoadingMore(false);
+    if (!query) {
+      setItems([]);
+      setPage(1);
+      setNextPage(null);
+      setHasMore(false);
+      setError('');
+      setLoading(false);
+      return;
+    }
     const key = `${site}|${query}`;
-    // 从详情返回时复用上次搜索结果
+    // 从详情返回或命中缓存时直接复用上次搜索结果
     const cached = readPageCache(searchPageCache, key);
     if (cached) {
       setItems(cached.items);
       setPage(cached.page);
+      setNextPage(nextPageOf(cached.hasMore, cached.nextPage, cached.page));
       setHasMore(cached.hasMore);
       setError('');
       setLoading(false);
@@ -770,48 +879,83 @@ export function useDramaSearch(site: string, initialQuery: string) {
       setError('');
       try {
         const data = await fetchDramaSearch(site, query, 1, ctrl.signal);
-        if (ctrl.signal.aborted) return;
+        if (ctrl.signal.aborted || seq !== seqRef.current) return;
+        const hasMore = Boolean(data.hasMore);
+        const np = nextPageOf(hasMore, data.nextPage, 1);
         setItems(data.items);
         setPage(1);
-        setHasMore(data.hasMore);
+        setNextPage(np);
+        setHasMore(hasMore);
         writePageCache(searchPageCache, key, {
           items: data.items,
           page: 1,
-          hasMore: data.hasMore,
+          nextPage: np,
+          hasMore,
         });
       } catch (e: unknown) {
-        if (ctrl.signal.aborted) return;
+        if (ctrl.signal.aborted || seq !== seqRef.current) return;
         setItems([]);
+        setNextPage(null);
         setHasMore(false);
         setError(e instanceof Error ? e.message : '搜索失败');
       } finally {
-        if (!ctrl.signal.aborted) setLoading(false);
+        if (!ctrl.signal.aborted && seq === seqRef.current) setLoading(false);
       }
     };
     void load();
     return () => ctrl.abort();
-  }, [site, query]);
+  }, [site, query, retryTick]);
 
-  useEffect(() => () => moreCtrlRef.current?.abort(), []);
+  useEffect(
+    () => () => {
+      seqRef.current += 1;
+      moreCtrlRef.current?.abort();
+    },
+    [],
+  );
+
+  const clear = () => {
+    seqRef.current += 1;
+    moreCtrlRef.current?.abort();
+    lastInitRef.current = { site, q: '' };
+    setInput('');
+    setQuery('');
+    setItems([]);
+    setPage(1);
+    setNextPage(null);
+    setHasMore(false);
+    setError('');
+    setLoading(false);
+    setLoadingMore(false);
+    onQueryChange?.('');
+  };
+
+  const retry = useCallback(() => {
+    const currentQuery = queryRef.current;
+    if (!currentQuery) return;
+    searchPageCache.delete(`${site}|${currentQuery}`);
+    moreCtrlRef.current?.abort();
+    setError('');
+    setRetryTick((n) => n + 1);
+  }, [site]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const next = input.trim();
     if (!next) {
-      setQuery('');
-      setItems([]);
-      setPage(1);
-      setHasMore(false);
-      setError('');
-      setLoading(false);
+      clear();
       return;
     }
-    setQuery(next);
+    if (next === queryRef.current) retry();
+    else setQuery(next);
+    lastInitRef.current = { site, q: next };
+    onQueryChange?.(next);
   };
 
   const loadMore = () => {
-    if (loadingMore || !query || !hasMore) return;
-    const next = page + 1;
+    if (loadingMore || loading || !query || !hasMore) return;
+    const seq = seqRef.current;
+    const next = nextPage && nextPage > 0 ? nextPage : page + 1;
     const key = `${site}|${query}`;
     moreCtrlRef.current?.abort();
     const ctrl = new AbortController();
@@ -820,23 +964,27 @@ export function useDramaSearch(site: string, initialQuery: string) {
     setError('');
     fetchDramaSearch(site, query, next, ctrl.signal)
       .then((data) => {
-        if (ctrl.signal.aborted) return;
+        if (ctrl.signal.aborted || seq !== seqRef.current || queryRef.current !== query) return;
         const merged = mergeCards(items, data.items);
+        const hasMore = Boolean(data.hasMore);
+        const np = nextPageOf(hasMore, data.nextPage, next);
         setItems(merged);
         setPage(next);
-        setHasMore(data.hasMore);
+        setNextPage(np);
+        setHasMore(hasMore);
         writePageCache(searchPageCache, key, {
           items: merged,
           page: next,
-          hasMore: data.hasMore,
+          nextPage: np,
+          hasMore,
         });
       })
       .catch((e: unknown) => {
-        if (ctrl.signal.aborted) return;
+        if (ctrl.signal.aborted || seq !== seqRef.current) return;
         setError(e instanceof Error ? e.message : '加载更多失败');
       })
       .finally(() => {
-        if (!ctrl.signal.aborted) setLoadingMore(false);
+        if (seq === seqRef.current) setLoadingMore(false);
       });
   };
 
@@ -850,12 +998,18 @@ export function useDramaSearch(site: string, initialQuery: string) {
     hasMore,
     error,
     submit,
+    clear,
+    retry,
     loadMore,
   };
 }
 
 export function useDramaDetail(site: string, card: DramaCard) {
-  const cacheKey = `${site}|${card.id}`;
+  const [activeCard, setActiveCard] = useState(card);
+  useEffect(() => {
+    setActiveCard(card);
+  }, [site, card]);
+  const cacheKey = `${site}|${activeCard.id}`;
   const cached = readTimed(detailCache, cacheKey, DETAIL_CACHE_TTL);
   const initialCurrent = (() => {
     if (!cached) return null;
@@ -871,6 +1025,7 @@ export function useDramaDetail(site: string, card: DramaCard) {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    setCurrent(null);
     const hit = readTimed(detailCache, cacheKey, DETAIL_CACHE_TTL);
     if (hit) {
       setDetail(hit);
@@ -886,11 +1041,12 @@ export function useDramaDetail(site: string, card: DramaCard) {
       return;
     }
     const ctrl = new AbortController();
+    setDetail(null);
     const load = async () => {
       setLoading(true);
       setError('');
       try {
-        const data = await fetchDramaSeries(site, card.id, ctrl.signal);
+        const data = await fetchDramaSeries(site, activeCard.id, ctrl.signal);
         if (ctrl.signal.aborted) return;
         writeTimed(detailCache, cacheKey, data);
         setDetail(data);
@@ -910,13 +1066,24 @@ export function useDramaDetail(site: string, card: DramaCard) {
     };
     void load();
     return () => ctrl.abort();
-  }, [site, card.id, cacheKey]);
+  }, [site, activeCard.id, cacheKey]);
 
   const play = (episode: DramaEpisode) => {
+    if (episode.disabled || !episode.id) return;
     lastEpisodeCache.set(cacheKey, episode.id);
     capMap(lastEpisodeCache);
     setCurrent(episode);
   };
 
-  return { detail, current, loading, error, play };
+  const seasonMap = new Map<string, DramaCard>();
+  for (const s of detail?.seasons ?? []) {
+    if (s && s.id && !seasonMap.has(s.id)) seasonMap.set(s.id, s);
+  }
+  const seasons = Array.from(seasonMap.values());
+
+  const selectSeason = (season: DramaCard) => {
+    if (season.id && season.id !== activeCard.id) setActiveCard(season);
+  };
+
+  return { detail, current, loading, error, play, seasons, activeSeasonId: activeCard.id, selectSeason };
 }

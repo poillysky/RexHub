@@ -64,6 +64,7 @@ def put_p2psearch_settings(
         }
 
     settings_store.update_setting(p2psearch_client.P2PSEARCH_KEY, _merged)
+    p2psearch_client.clear_cache()
     return _wrap(p2psearch_client.get_config(include_secrets=False), "saved")
 
 

@@ -38,7 +38,7 @@ _META_LATERAL_BASE = """
   SELECT a.tid AS tid, a.title, a.description, COALESCE(a.detail_url, '') AS source_url,
          COALESCE(a.board_fid, '') AS board_fid,
          COALESCE(NULLIF(a.section, ''), a.category, '') AS board_name,
-         COALESCE(a.website, '') AS forum_id,
+         COALESCE(NULLIF(a.forum_id, ''), a.website, '') AS forum_id,
          al.row_index AS row_index,
          a.publish_date AS published_at,
          ARRAY(
@@ -49,7 +49,7 @@ _META_LATERAL_BASE = """
          ARRAY(
            SELECT l2.link
            FROM article_links l2
-           WHERE l2.tid = a.tid
+           WHERE l2.forum_id = a.forum_id AND l2.tid = a.tid
              AND l2.row_index = al.row_index
              AND COALESCE(l2.link, '') <> ''
            ORDER BY l2.is_primary DESC, l2.ordinal ASC, l2.id ASC
@@ -57,7 +57,7 @@ _META_LATERAL_BASE = """
          ARRAY(
            SELECT l2.link
            FROM article_links l2
-           WHERE l2.tid = a.tid
+           WHERE l2.forum_id = a.forum_id AND l2.tid = a.tid
              AND COALESCE(l2.link, '') <> ''
            ORDER BY l2.is_primary DESC, l2.row_index ASC, l2.ordinal ASC, l2.id ASC
          ) AS post_ed2k_links,
@@ -67,24 +67,24 @@ _META_LATERAL_BASE = """
            LEFT JOIN LATERAL (
              SELECT l2.filename
              FROM article_links l2
-             WHERE l2.tid = r2.tid
+             WHERE l2.forum_id = r2.forum_id AND l2.tid = r2.tid
                AND l2.row_index = r2.row_index
                AND COALESCE(l2.link, '') <> ''
              ORDER BY l2.is_primary DESC, l2.ordinal ASC, l2.id ASC
              LIMIT 1
            ) l2 ON true
-           WHERE r2.tid = a.tid
+           WHERE r2.forum_id = a.forum_id AND r2.tid = a.tid
            ORDER BY r2.row_index ASC
            LIMIT 3
          ) AS post_resource_names,
          (
            SELECT count(*)::int
            FROM article_resources r2
-           WHERE r2.tid = a.tid
+           WHERE r2.forum_id = a.forum_id AND r2.tid = a.tid
          ) AS post_resource_count,
          COALESCE(a.extract_password, '') AS extract_password
   FROM article_links al
-  JOIN article a ON a.tid = al.tid
+  JOIN article a ON a.forum_id = al.forum_id AND a.tid = al.tid
   WHERE al.hash = r.hash AND a.rejected = false AND COALESCE(al.link, '') <> ''
   ORDER BY al.is_primary DESC, a.update_time DESC NULLS LAST, al.id DESC
   LIMIT 1
@@ -110,10 +110,10 @@ LEFT JOIN LATERAL (
          COALESCE(NULLIF(a.section, ''), a.category, '') AS board_name,
          (
            SELECT count(*)::int FROM article_links l2
-           WHERE l2.tid = al.tid AND l2.row_index = al.row_index
+           WHERE l2.forum_id = al.forum_id AND l2.tid = al.tid AND l2.row_index = al.row_index
          ) AS links_count
   FROM article_links al
-  JOIN article a ON a.tid = al.tid
+  JOIN article a ON a.forum_id = al.forum_id AND a.tid = al.tid
   WHERE al.hash = r.hash AND a.rejected = false AND COALESCE(al.link, '') <> ''
   ORDER BY al.is_primary DESC, a.update_time DESC NULLS LAST, al.id DESC
   LIMIT 1
@@ -124,6 +124,7 @@ LEFT JOIN LATERAL (
 FILTERED_CORE_COLS = """
     r.hash,
     r.filename,
+    r.title,
     r.size,
     r.ed2k_link,
     r.extension,
