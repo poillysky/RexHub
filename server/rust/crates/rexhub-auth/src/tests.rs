@@ -1366,13 +1366,14 @@ async fn concurrent_two_admins_mutual_demote_and_delete_keep_last_admin() {
         let (d1, d2) = tokio::join!(demote_b_by_a, demote_a_by_b);
         let mut st = [d1.status.as_u16(), d2.status.as_u16()];
         st.sort_unstable();
-        assert_eq!(st, [200, 400], "round {round} demote statuses: {st:?}");
-        let err = if d1.status == StatusCode::BAD_REQUEST {
+        // 事务内复查 actor 管理员身份：后进入事务的一方已被对方降级，结果稳定为 403
+        assert_eq!(st, [200, 403], "round {round} demote statuses: {st:?}");
+        let err = if d1.status == StatusCode::FORBIDDEN {
             &d1
         } else {
             &d2
         };
-        assert_eq!(err.detail(), "不能取消最后一个管理员");
+        assert_eq!(err.detail(), "需要管理员权限");
         let admin_cnt: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM users WHERE is_admin = 1")
             .fetch_one(&t.state.sqlite)
             .await
@@ -1407,13 +1408,23 @@ async fn concurrent_two_admins_mutual_demote_and_delete_keep_last_admin() {
         let (x1, x2) = tokio::join!(del_b_by_a, del_a_by_b);
         let mut dst = [x1.status.as_u16(), x2.status.as_u16()];
         dst.sort_unstable();
-        assert_eq!(dst, [200, 400], "round {round} delete statuses: {dst:?}");
-        let derr = if x1.status == StatusCode::BAD_REQUEST {
-            &x1
-        } else {
+        // 胜者 200；败者会话可能已被先删（401），或进入事务时 actor 已非管理员（403）
+        assert_eq!(dst[0], 200, "round {round} delete statuses: {dst:?}");
+        assert!(
+            matches!(dst[1], 401 | 403),
+            "round {round} delete statuses: {dst:?}"
+        );
+        let derr = if x1.status == StatusCode::OK {
             &x2
+        } else {
+            &x1
         };
-        assert_eq!(derr.detail(), "不能删除最后一个管理员");
+        let expected = if derr.status == StatusCode::UNAUTHORIZED {
+            "未登录"
+        } else {
+            "需要管理员权限"
+        };
+        assert_eq!(derr.detail(), expected);
         let admin_cnt2: i64 = sqlx::query_scalar("SELECT COUNT(*) FROM users WHERE is_admin = 1")
             .fetch_one(&t.state.sqlite)
             .await

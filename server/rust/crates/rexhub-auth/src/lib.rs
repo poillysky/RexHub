@@ -836,6 +836,19 @@ fn state_hash_token(raw: &str) -> String {
     AuthService::hash_token_hex(raw)
 }
 
+/// 事务内复查 actor 仍是管理员：并发互降/互删时，鉴权查询与写事务之间会有窗口，
+/// 必须在拿到写锁后重新确认，否则后进入的一方可能以已失效的管理员身份继续执行。
+async fn ensure_actor_admin(conn: &mut SqliteConnection, actor_id: i64) -> ApiResult<()> {
+    let is_admin: Option<i64> = sqlx::query_scalar("SELECT is_admin FROM users WHERE id = ?")
+        .bind(actor_id)
+        .fetch_optional(&mut *conn)
+        .await?;
+    if is_admin != Some(1) {
+        return Err(ApiError::forbidden("需要管理员权限"));
+    }
+    Ok(())
+}
+
 async fn set_user_role_tx(
     pool: &SqlitePool,
     user_id: i64,
@@ -847,7 +860,11 @@ async fn set_user_role_tx(
     }
 
     let mut conn = begin_immediate(pool).await?;
-    let result: ApiResult<AuthUser> = set_user_role_inner(&mut conn, user_id, is_admin).await;
+    let result: ApiResult<AuthUser> = async {
+        ensure_actor_admin(&mut conn, actor_id).await?;
+        set_user_role_inner(&mut conn, user_id, is_admin).await
+    }
+    .await;
     commit_or_rollback(conn, result.is_ok()).await?;
     result
 }
@@ -911,6 +928,7 @@ async fn delete_user_tx(pool: &SqlitePool, user_id: i64, actor_id: i64) -> ApiRe
     }
     let mut conn = begin_immediate(pool).await?;
     let result: ApiResult<()> = async {
+        ensure_actor_admin(&mut conn, actor_id).await?;
         let row = sqlx::query("SELECT id, is_admin FROM users WHERE id = ?")
             .bind(user_id)
             .fetch_optional(&mut *conn)
