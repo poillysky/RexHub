@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 # Single image: web (Next.js 3020) + api (Rust rexhub-server 127.0.0.1:8020)
 # Build（构建上下文 = server/）: docker build -t poillysky/rexhub:1.0.12 .
-# 生产后端为 Rust 二进制，不运行 Python uvicorn；server/api 仅保留在仓库内作历史参考。
+# 生产后端为纯 Rust 二进制，不运行 Python 服务。
 
 # ─── Web build ─────────────────────────────────────────────
 FROM node:22-bookworm-slim AS web-builder

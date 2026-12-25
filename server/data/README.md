@@ -24,10 +24,6 @@ data/
 
 `data/rexhub/` 的路径可用环境变量 `REXHUB_DATA_DIR` 覆盖（默认 `<仓库根>/data/rexhub`）。
 
-从 MDCX 导入演员/标签/标题（写入 `maps/scrape/`，不是这里）：
-
-```bash
-cd api && .venv/bin/python scripts/build_actor_map_from_mdcx.py
-```
+演员/标签/标题映射统一放在 `maps/`（不是这里），详见 [`maps/README.md`](../maps/README.md)。
 
 片库见 [`media/README.md`](../media/README.md)；约定见 [`docs/backend/local-runtime.md`](../docs/backend/local-runtime.md)。

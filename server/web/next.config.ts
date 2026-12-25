@@ -48,7 +48,6 @@ const nextConfig: NextConfig = {
           '**/data/**',
           '**/library/**',
           '**/.venv/**',
-          '**/server/api/**',
           '**/System Volume Information/**',
           '**/$Recycle.Bin/**',
         ],

@@ -58,14 +58,12 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: pip
-          cache-dependency-path: server/api/requirements.txt
 
       - name: Create Python test venv for MCP E2E
         run: |
-          python3 -m venv server/api/.venv
-          server/api/.venv/bin/pip install --upgrade pip
-          server/api/.venv/bin/pip install "mcp>=2.4,<3"
+          python3 -m venv server/.venv
+          server/.venv/bin/pip install --upgrade pip
+          server/.venv/bin/pip install "mcp>=2.4,<3"
 
       - name: Rust workspace tests
         working-directory: server/rust

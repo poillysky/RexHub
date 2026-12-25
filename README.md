@@ -1,8 +1,7 @@
 # RexHub
 
 RexHub 一体化仓库：iOS App + PWA 前端（Next.js）+ 后端 API（Rust）。
-生产与默认本地开发后端为 `server/rust` 下的 Rust workspace（`rexhub-server` 二进制，监听 8020）。
-`server/api` 的 Python FastAPI 实现**已遗弃，不再维护**，仅作为历史留档保留，生产镜像不再运行它；后续开发只维护 Rust 后端与前端，不再同步 Python 侧代码。
+生产与本地开发后端统一为 `server/rust` 下的 Rust workspace（`rexhub-server` 二进制，监听 8020），仓库不再包含 Python 参考后端。
 
 ## 目录
 
@@ -12,9 +11,6 @@ RexHub/
 │   ├── rust/             Rust 后端 workspace（core/text/drive115/pan/search/media/auth/system/mcp/server）
 │   │                     其中 drive115 统一 115 网盘协议与业务入口，内含 vendor `driver115` MIT 源码改造（见 crates/rexhub-drive115/src/vendor115/LICENSE）
 │   │   └── contract/     OpenAPI 快照、路由归属、MCP schema 与离线 golden 向量
-│   ├── api/              Python FastAPI 历史参考实现（已遗弃，不再维护，不在生产运行）
-│   │   ├── app/          业务域：search / media / prefix …
-│   │   └── app/rexhub/   RexHub 原生能力参考：/api/*
 │   ├── web/              PWA 前端（Next.js，端口 3020，/api 反代到后端）
 │   ├── maps/             前端与后端共用的映射数据（构建时同步进 web/maps）
 │   ├── config/           后端配置：app.json（公开默认）/ app.local.json（本机密钥，不入库）
@@ -50,8 +46,6 @@ npm run stop                     # 停掉
 cd server/rust
 REXHUB_APP_ROOT="$(cd .. && pwd)" REXHUB_BIND_ADDR="127.0.0.1:8020" cargo run -p rexhub-server --locked
 ```
-
-Python 参考后端已遗弃，不再维护；除非明确需要查看历史实现，否则不要启动或修改 `server/api`。
 
 - API：<http://127.0.0.1:8020>（`/health`）
 - 所有管理操作在 PWA 内完成（`/settings`「更多」页），不再提供 `/admin` 控制台
@@ -99,5 +93,5 @@ supervisord 托管，元库 SQLite 挂载到 `/app/data`，可选 Postgres 资�
 
 ## 迁移现状
 
-- 生产与默认开发后端为 `server/rust` 的 Rust 服务；`server/api` 的 Python FastAPI 代码仅作历史参考与差分基线保留。
+- 生产与开发后端统一为 `server/rust` 的 Rust 服务。
 - 原 `RexHub/server` 的 `data/`（115 登录态、插件、服务配置、进度）位于 `server/data/rexhub/`。

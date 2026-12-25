@@ -28,14 +28,7 @@ maps/
 
 ## 从 MDCX 导入演员表
 
-源在 `api/_local_refs/mdcx/`（不进 git）：
-
-```bash
-cd server/api
-.venv/bin/python scripts/build_actor_map_from_mdcx.py
-```
-
-直接写回 `maps/scrape/actors.zh-CN.json`。
+历史 MDCX 导入脚本已随 Python 参考实现一并移除；后续需要重导时直接维护 `maps/scrape/actors.zh-CN.json`。
 
 人工字段（当前为 `avatar` 头像直链）在重导时按**标准名**自动保留，不会被覆盖。
 

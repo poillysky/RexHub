@@ -760,8 +760,7 @@ mod tests {
             axum::serve(listener, r).await.unwrap();
         });
 
-        let py =
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../api/.venv/bin/python");
+        let py = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../.venv/bin/python");
         let script =
             std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tools/mcp_e2e.py");
         assert!(py.exists(), "python venv not found at {}", py.display());

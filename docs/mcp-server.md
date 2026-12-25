@@ -123,4 +123,4 @@ curl -i -X POST http://192.168.2.38:3020/api/mcp \
 
 ## 测试
 
-`server/api` 的 Python 实现已遗弃、不再维护，其测试仅作历史留档，日常回归请使用 Rust 后端测试。
+日常回归使用 Rust 后端测试（`server/rust` 下 `cargo test --workspace`）。其中官方 Python MCP 客户端 E2E 需要 `server/.venv` 安装 `mcp` 包（CI 在测试前自动创建该 venv）。

@@ -28,18 +28,10 @@ npm-debug.log*
 yarn-debug.log*
 pnpm-debug.log*
 
-# ── Python 后端（server/api） ──
-server/api/.venv/
+# ── Python 本地工具（reset_password / MCP E2E） ──
+.venv/
 **/__pycache__/
 *.py[cod]
-server/api/_*.py
-server/api/_*.json
-server/api/_*.html
-server/api/_*.txt
-server/api/_*.lod
-server/api/_tmp_*.py
-server/api/_tmp_*/
-server/api/_local_refs/
 
 # ── 运行时数据 ──
 # server/data 保留目录与说明；各服务的 JSON / sqlite / 缓存不入库

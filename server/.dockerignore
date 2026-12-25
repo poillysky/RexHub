@@ -1,12 +1,9 @@
 # 构建上下文 = server/。排除本机依赖、构建产物、运行时数据与私有配置。
 
-# Python
-api/.venv
+# Python 本地 venv（reset_password / MCP E2E）
+.venv
 **/__pycache__
 **/*.py[cod]
-**/.pytest_cache
-**/.mypy_cache
-**/.ruff_cache
 
 # Node / Next
 web/node_modules
@@ -23,7 +20,6 @@ backups
 
 # 本地环境与私有配置
 .env
-api/.env
 config/app.local.json
 docker-compose*.yml
 

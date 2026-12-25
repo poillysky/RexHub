@@ -6,7 +6,7 @@
 
 - 名称：`poillysky/rexhub`
 - 当前版本：`1.0.12`
-- 架构：`linux/amd64`（quickjs 暂缺 arm64 wheel）
+- 架构：`linux/amd64`（仅原生构建验证该架构，arm64 未实测）
 - 构建上下文：`server/`（`server/Dockerfile`，单镜像含 web 3020 + api 8020，supervisord 托管）
 
 ## 一次性配置：GitHub repo secrets
