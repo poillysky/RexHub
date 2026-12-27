@@ -1,6 +1,6 @@
 'use client';
 
-import { ClipboardPaste, LayoutGrid } from 'lucide-react';
+import { ClipboardPaste, FileArchive, LayoutGrid } from 'lucide-react';
 import { AppMsg } from '@/components/ui/AppMsg';
 import { HomeSearchField } from './HomeSearchField';
 import type { HomeScreenState } from './useHomeScreen';
@@ -45,6 +45,16 @@ export function HomeLanding({ h }: Props) {
                 <ClipboardPaste size={13} strokeWidth={2.4} />
               </span>
               <span className="home-landing__chip-txt">转存</span>
+            </button>
+            <button
+              type="button"
+              className="home-landing__chip"
+              onClick={() => h.openP115Extract()}
+            >
+              <span className="home-landing__chip-ico" aria-hidden>
+                <FileArchive size={13} strokeWidth={2.4} />
+              </span>
+              <span className="home-landing__chip-txt">解压</span>
             </button>
           </div>
         </div>

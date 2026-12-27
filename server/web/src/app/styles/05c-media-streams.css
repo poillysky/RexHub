@@ -572,7 +572,8 @@ html.theme-dark .stream-item__addon {
 
 .maker-detail-skel__name {
   width: 42px;
-  height: 11px;
+  /* 对齐真实演员名 12px * 1.2 行高，连同 36px 头像框撑住同样的胶囊高度 */
+  height: 14px;
   border-radius: 4px;
 }
 

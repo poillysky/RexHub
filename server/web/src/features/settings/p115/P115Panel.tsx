@@ -3,15 +3,22 @@
 import { AppPush } from '@/components/ui/AppPush';
 import { AppMsg } from '@/components/ui/AppMsg';
 import { cn } from '@/lib/utils';
-import { TABS } from './format';
+import { TABS, type Tab } from './format';
 import { useP115Panel } from './useP115Panel';
 import { P115Overview } from './P115Overview';
 import { P115ExtractTab } from './P115ExtractTab';
 import { P115FolderBrowser } from './P115FolderBrowser';
 import { P115TasksTab } from './P115TasksTab';
 
-export function P115Panel({ onBack }: { onBack: () => void }) {
-  const p = useP115Panel();
+export function P115Panel({
+  onBack,
+  initialTab,
+}: {
+  onBack: () => void;
+  /** 指定进入时的页签（快捷解压入口直达 extract） */
+  initialTab?: Tab;
+}) {
+  const p = useP115Panel(initialTab);
 
   return (
     <AppPush title="115 转存" onBack={onBack}>

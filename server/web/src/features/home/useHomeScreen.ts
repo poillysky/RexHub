@@ -38,6 +38,7 @@ import type {
 import type { FeedSource } from '@/lib/mixedSearch';
 import type { P115SaveSource } from '@/lib/api';
 import { useTabNavigation } from '@/shell';
+import { requestSettingsIntent } from '@/features/settings/settingsIntent';
 import { useStackCover } from '@/hooks/useStackCover';
 import { clearSaveSource } from '@/lib/p115Source';
 import {
@@ -273,6 +274,12 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     }
     setScopeItem(null);
   }, []);
+
+  /** 快捷解压：切到「更多」并直达 115 面板的解压页签 */
+  const openP115Extract = useCallback(() => {
+    tabCtx?.scrollToTab('/settings', { reset: false });
+    requestSettingsIntent({ panel: 'p115', p115Tab: 'extract' });
+  }, [tabCtx]);
 
   /** 打开板块：记录入口深度，退出时可一次跳过中间 #boards 层 */
   const openBoards = useCallback(() => {
@@ -961,6 +968,7 @@ export function useHomeScreen({ scrollBodyRef, sentinelRef }: HomeScreenRefs) {
     boardsOpen,
     setBoardsOpen,
     openBoards,
+    openP115Extract,
     detailHash,
     detailSource,
     detailSaveSource,

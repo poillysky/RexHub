@@ -162,6 +162,8 @@ static FORUM_MAP_NAMES: LazyLock<Option<HashMap<String, String>>> = LazyLock::ne
     ))
 });
 
+/// fid → 该板块/子板在 article 表中的 section 名。
+/// 历史数据已统一回填为旧格式「主板块 · 子板」，子板只匹配带前缀的 name。
 fn parse_board_names_map(raw: &Value) -> HashMap<String, String> {
     let mut out = HashMap::new();
     if let Some(cats) = raw.as_array() {
@@ -1249,4 +1251,52 @@ async fn bm_search_count(
     let rows = pg_query_rows(pool, &sql, &args, Some(SEARCH_COUNT_TIMEOUT_MS), false).await?;
     let n = rows.first().map(|r| row_i64(r, "total")).unwrap_or(0);
     Ok(n.min(SEARCH_COUNT_CAP))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn board_sections_match_prefixed_type_names_only() {
+        let raw = serde_json::json!([
+            {
+                "category": "测试",
+                "boards": [
+                    {
+                        "name": "综合讨论区",
+                        "fid": "95",
+                        "types": [
+                            {"key": "95:716", "name": "综合讨论区 · 情色分享", "type_name": "情色分享"}
+                        ]
+                    },
+                    {
+                        "name": "4K原版",
+                        "fid": "151",
+                        "types": [
+                            {"key": "151:824", "name": "4K原版 · 有码", "type_name": "有码"}
+                        ]
+                    }
+                ]
+            }
+        ]);
+        let map = parse_board_names_map(&raw);
+        assert_eq!(
+            map.get("95:716").map(String::as_str),
+            Some("综合讨论区 · 情色分享")
+        );
+        assert_eq!(
+            map.get("151:824").map(String::as_str),
+            Some("4K原版 · 有码")
+        );
+    }
+
+    #[test]
+    fn embedded_map_uses_prefixed_type_names() {
+        let map = FORUM_MAP_NAMES.as_ref().expect("embedded map");
+        assert_eq!(
+            map.get("95:716").map(String::as_str),
+            Some("综合讨论区 · 情色分享")
+        );
+    }
 }

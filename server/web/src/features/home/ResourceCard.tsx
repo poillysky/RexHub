@@ -1,5 +1,5 @@
 
-import { memo, useMemo, useState, type MouseEvent } from 'react';
+import { memo, useMemo, useState } from 'react';
 import type { ResourceItem } from '@/types/resource';
 import type { P115SaveSource } from '@/lib/api';
 import { parseHighlight } from '@/lib/format';
@@ -152,25 +152,6 @@ function ResourceCardInner({
     onHaptic: () => haptics.trigger('nudge'),
   });
 
-  async function onCopyLink(e: MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    if (!copyTextAll?.trim()) {
-      setMsg(kind === 'stub' ? '暂无可用链接' : '无链接可复制');
-      return;
-    }
-    const ok = await copyText(copyTextAll);
-    setMsg(
-      ok
-        ? kind === 'magnet'
-          ? '已复制磁力'
-          : kind === '115share'
-            ? '已复制分享'
-            : '已复制链接'
-        : '复制失败',
-    );
-  }
-
   async function copyFromMenu() {
     if (!copyTextAll?.trim()) {
       setMsg(kind === 'stub' ? '暂无可用链接' : '无链接可复制');
@@ -249,15 +230,6 @@ function ResourceCardInner({
             <span className="bm-card__chip">网盘</span>
           ) : null}
         </div>
-        {copyTextAll ? (
-          <button
-            type="button"
-            className="bm-card__magnet"
-            onClick={(e) => void onCopyLink(e)}
-          >
-            复制链接
-          </button>
-        ) : null}
         <P115SaveButton
           item={view}
           urls={links}

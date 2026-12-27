@@ -236,7 +236,14 @@ export function MakerMovieBody({
                       loading="lazy"
                       referrerPolicy="no-referrer"
                     />
-                  ) : null}
+                  ) : (
+                    <span
+                      className="media-detail__tag-avatar media-detail__tag-avatar--ph"
+                      aria-hidden
+                    >
+                      {(a.name || '演').slice(0, 1)}
+                    </span>
+                  )}
                   {a.name}
                 </button>
               );

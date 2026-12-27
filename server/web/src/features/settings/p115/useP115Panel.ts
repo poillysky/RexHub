@@ -66,10 +66,10 @@ export function isP115AuthError(text: string): boolean {
   return /Cookie|未登录|登录已?失效|401|401401|登录态/i.test(text);
 }
 
-export function useP115Panel() {
+export function useP115Panel(initialTab?: Tab) {
   const { isAdmin } = useAuth();
   const cached = getP115PanelCache();
-  const [tab, setTab] = useState<Tab>(() => cached?.tab ?? 'overview');
+  const [tab, setTab] = useState<Tab>(() => initialTab ?? cached?.tab ?? 'overview');
   const effectiveTab: Tab = !isAdmin && tab === 'extract' ? 'overview' : tab;
   const [configured, setConfigured] = useState(() => Boolean(cached?.configured));
   /** Cookie 有效与否：false 时不进入工作台，只显示登录入口 */

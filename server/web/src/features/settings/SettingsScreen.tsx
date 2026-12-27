@@ -30,6 +30,8 @@ import { MoviePilotPanel } from './MoviePilotPanel';
 import { MoreplayPanel } from './MoreplayPanel';
 import { ShortDramaPanel } from './ShortDramaPanel';
 import { AppearancePanel } from './AppearancePanel';
+import type { P115PanelTab } from './p115PanelCache';
+import { SETTINGS_INTENT_EVENT, type SettingsIntent } from './settingsIntent';
 
 type Panel =
   | 'hub'
@@ -202,15 +204,31 @@ export function SettingsScreen() {
   const reselectTab = tabCtx?.reselectTab ?? null;
   const lastReselectRef = useRef(tabReselect);
   const [panel, setPanel] = useState<Panel>('hub');
+  const [p115Tab, setP115Tab] = useState<P115PanelTab | undefined>(undefined);
   const hubCover = useStackCover(panel !== 'hub', 'settings-hub', 'settings-hub');
   const sections = SECTIONS;
+
+  // 其他页面（如首页快捷「解压」）发起的设置子页跳转意图
+  useEffect(() => {
+    const onIntent = (e: Event) => {
+      const detail = (e as CustomEvent<SettingsIntent>).detail;
+      if (!detail || detail.panel !== 'p115') return;
+      setP115Tab(detail.p115Tab);
+      setPanel('p115');
+    };
+    window.addEventListener(SETTINGS_INTENT_EVENT, onIntent);
+    return () => window.removeEventListener(SETTINGS_INTENT_EVENT, onIntent);
+  }, []);
 
   // 再次点「更多」：回到 Hub（iOS 习惯）；切走不强制清栈
   useEffect(() => {
     if (tabReselect === lastReselectRef.current) return;
     if (reselectTab !== '/settings') return;
     lastReselectRef.current = tabReselect;
-    startTransition(() => setPanel('hub'));
+    startTransition(() => {
+      setP115Tab(undefined);
+      setPanel('hub');
+    });
   }, [reselectTab, tabReselect]);
 
   async function onLogout() {
@@ -236,7 +254,10 @@ export function SettingsScreen() {
                       <button
                         type="button"
                         className="settings-nav"
-                        onClick={() => setPanel(item.id)}
+                        onClick={() => {
+                          setP115Tab(undefined);
+                          setPanel(item.id);
+                        }}
                       >
                         <span
                           className={
@@ -288,7 +309,13 @@ export function SettingsScreen() {
         <BitmagnetDbPanel onBack={() => setPanel('hub')} />
       ) : null}
       {panel === 'p115' ? (
-        <P115Panel onBack={() => setPanel('hub')} />
+        <P115Panel
+          initialTab={p115Tab}
+          onBack={() => {
+            setP115Tab(undefined);
+            setPanel('hub');
+          }}
+        />
       ) : null}
       {panel === 'network' ? (
         <NetworkPanel onBack={() => setPanel('hub')} />
