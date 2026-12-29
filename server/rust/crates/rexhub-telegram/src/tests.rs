@@ -24,7 +24,10 @@ fn index_helpers() {
     assert!(done);
     assert_eq!(p.file_name().unwrap().to_str().unwrap(), "name_456_1.mp4");
     let found_file = find_local_file_for_message(&dir, 456, 2).unwrap();
-    assert_eq!(found_file.file_name().unwrap().to_str().unwrap(), "name_456_1.mp4");
+    assert_eq!(
+        found_file.file_name().unwrap().to_str().unwrap(),
+        "name_456_1.mp4"
+    );
     let (p2, done2) = resolve_download_path(&dir, "new.mp4", 999, 100);
     assert!(!done2);
     assert_eq!(p2.file_name().unwrap().to_str().unwrap(), "new.mp4");
@@ -48,17 +51,27 @@ async fn index_meta_full_clear_and_exact_counts() {
     crate::db::upsert_media_index_item(&pool, "c1", 20, "", &[], None, "video", "")
         .await
         .unwrap();
-    crate::db::upsert_media_index_item(&pool, "c1", 30, "#next", &["next".into()], None, "video", "")
-        .await
-        .unwrap();
+    crate::db::upsert_media_index_item(
+        &pool,
+        "c1",
+        30,
+        "#next",
+        &["next".into()],
+        None,
+        "video",
+        "",
+    )
+    .await
+    .unwrap();
     let updated = crate::db::backfill_empty_video_captions(&pool, "c1", "#next", 10, 30)
         .await
         .unwrap();
     assert_eq!(updated, vec![20]);
-    let tags: Vec<String> = sqlx::query_scalar("SELECT tag FROM chat_tag_map WHERE chat_id='c1' AND message_id=20")
-        .fetch_all(&pool)
-        .await
-        .unwrap();
+    let tags: Vec<String> =
+        sqlx::query_scalar("SELECT tag FROM chat_tag_map WHERE chat_id='c1' AND message_id=20")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
     assert_eq!(tags, vec!["next".to_string()]);
     pool.close().await;
     let _ = std::fs::remove_file(&path);
@@ -197,18 +210,10 @@ async fn monitor_gap_query_filters() {
     assert_eq!(done_total, 1);
     assert_eq!(done_items.len(), 1);
     assert_eq!(done_items[0]["message_id"], 3);
-    let done_count = crate::db::count_index_done(
-        &pool,
-        7,
-        "c1",
-        &["a".into()],
-        "any",
-        &[],
-        "any",
-        &[],
-    )
-    .await
-    .unwrap();
+    let done_count =
+        crate::db::count_index_done(&pool, 7, "c1", &["a".into()], "any", &[], "any", &[])
+            .await
+            .unwrap();
     assert_eq!(done_count, 1);
     pool.close().await;
     let _ = std::fs::remove_file(&path);
@@ -219,7 +224,10 @@ fn folder_rules() {
     let mut blacklist = std::collections::HashSet::new();
     blacklist.insert("推荐".to_string());
     let parts = resolve_folder_parts("#风流狗尾巴 7.18自录", Some("VID_20260718.mp4"), &blacklist);
-    assert_eq!(parts, vec!["#风流狗尾巴".to_string(), "2026.7.18".to_string()]);
+    assert_eq!(
+        parts,
+        vec!["#风流狗尾巴".to_string(), "2026.7.18".to_string()]
+    );
     let parts = resolve_folder_parts("没有标签", None, &blacklist);
     assert_eq!(parts, vec!["_未分类".to_string()]);
 }
@@ -241,8 +249,7 @@ fn tag_union_merge_and_expand() {
     );
     let folder = canonical_tag_folder(None, &["1".to_string()], Some(&map), &blacklist);
     assert_eq!(folder, "#1 #2 #3");
-    let expanded =
-        expand_tags_via_cooccurrence(&["1".to_string()], &groups, &blacklist);
+    let expanded = expand_tags_via_cooccurrence(&["1".to_string()], &groups, &blacklist);
     assert_eq!(expanded, vec!["1", "2", "3"]);
 }
 
@@ -276,21 +283,15 @@ async fn manual_tag_links_roundtrip() {
         chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0)
     ));
     let pool = crate::db::open_db(&path).await.unwrap();
-    let links = crate::db::add_manual_tag_link(
-        &pool,
-        "chat1",
-        &serde_json::json!(["TagA", "TagB"]),
-    )
-    .await
-    .unwrap();
+    let links =
+        crate::db::add_manual_tag_link(&pool, "chat1", &serde_json::json!(["TagA", "TagB"]))
+            .await
+            .unwrap();
     assert_eq!(links, vec![vec!["TagA".to_string(), "TagB".to_string()]]);
-    let links = crate::db::add_manual_tag_link(
-        &pool,
-        "chat1",
-        &serde_json::json!(["TagB", "TagC"]),
-    )
-    .await
-    .unwrap();
+    let links =
+        crate::db::add_manual_tag_link(&pool, "chat1", &serde_json::json!(["TagB", "TagC"]))
+            .await
+            .unwrap();
     assert_eq!(links.len(), 1);
     assert_eq!(links[0].len(), 3);
     let links = crate::db::remove_manual_tag_link(
@@ -309,13 +310,31 @@ async fn manual_tag_links_roundtrip() {
 fn filter_rules() {
     let mut blacklist = std::collections::HashSet::new();
     blacklist.insert("推荐".to_string());
-    assert!(matches_include_tags("#a #b hi", &["a".into()], "any", &blacklist));
-    assert!(!matches_include_tags("#a hi", &["b".into()], "any", &blacklist));
+    assert!(matches_include_tags(
+        "#a #b hi",
+        &["a".into()],
+        "any",
+        &blacklist
+    ));
+    assert!(!matches_include_tags(
+        "#a hi",
+        &["b".into()],
+        "any",
+        &blacklist
+    ));
     assert!(matches_keywords("hello world", &["world".into()], "any"));
     assert!(matches_file_size(100, 0, 200));
     assert!(!matches_file_size(300, 0, 200));
-    assert!(matches_file_formats("mp4", "video", &serde_json::json!(["mp4"])));
-    assert!(!matches_file_formats("mkv", "video", &serde_json::json!(["mp4"])));
+    assert!(matches_file_formats(
+        "mp4",
+        "video",
+        &serde_json::json!(["mp4"])
+    ));
+    assert!(!matches_file_formats(
+        "mkv",
+        "video",
+        &serde_json::json!(["mp4"])
+    ));
 }
 
 #[test]

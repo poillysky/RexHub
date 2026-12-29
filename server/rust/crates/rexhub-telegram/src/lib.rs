@@ -25,27 +25,116 @@ use tokio::task::JoinHandle;
 use tokio_util::sync::CancellationToken;
 
 pub use organizer::*;
-pub use tg::{TgConfig, TgManager, load_config, load_blacklist, save_blacklist, save_config, TG_BLACKLIST_KEY, TG_SETTING_KEY};
+pub use tg::{
+    TG_BLACKLIST_KEY, TG_SETTING_KEY, TgConfig, TgManager, load_blacklist, load_config,
+    save_blacklist, save_config,
+};
 
 pub const DEFAULT_TAG_BLACKLIST: &[&str] = &[
     // hub / promo
-    "半糖", "推荐", "热门", "精选", "合集", "资源",
+    "半糖",
+    "推荐",
+    "热门",
+    "精选",
+    "合集",
+    "资源",
     // platform / broadcast hubs
-    "主播", "直播", "快手", "抖音", "色播", "推特", "易直播", "喵播", "双人", "新人播",
-    "黄播", "花椒", "斗鱼", "直播录像", "直播间", "随缘直播间",
+    "主播",
+    "直播",
+    "快手",
+    "抖音",
+    "色播",
+    "推特",
+    "易直播",
+    "喵播",
+    "双人",
+    "新人播",
+    "黄播",
+    "花椒",
+    "斗鱼",
+    "直播录像",
+    "直播间",
+    "随缘直播间",
     // geo / content type
-    "网红", "越南", "中国", "国产", "国产精品", "福利", "福利姬", "录屏", "定制",
-    "大尺度", "偷拍宿舍", "高清",
+    "网红",
+    "越南",
+    "中国",
+    "国产",
+    "国产精品",
+    "福利",
+    "福利姬",
+    "录屏",
+    "定制",
+    "大尺度",
+    "偷拍宿舍",
+    "高清",
     // recurring nick / persona hubs (pollute 关联)
-    "小妲己", "小奶猫", "小狐狸",
+    "小妲己",
+    "小奶猫",
+    "小狐狸",
     // body / look / role attrs (not person handles)
-    "虎牙", "巨乳", "极品", "番茄", "翘臀", "啪啪", "清纯", "少妇", "萝莉", "学生",
-    "学妹", "学姐", "御姐", "人妻", "极品人妻", "姐姐", "小姐姐", "高颜值", "反差",
-    "反差尤物", "尤物", "白虎", "大奶", "性感", "美女", "美人儿", "混血", "可爱",
-    "粉粉嫩嫩", "童颜巨乳", "一线馒头", "一线天", "白丝", "黑丝", "丝袜", "黑丝袜",
-    "口交", "喷水", "调教", "自拍", "高潮", "自慰", "跳蛋", "裸舞", "女神", "大长腿",
-    "潮喷", "露脸", "屁眼", "脱衣舞", "玩具", "小妹妹", "销售客服", "肛塞", "全裸",
-    "骚货", "母狗", "情趣", "双飞", "约炮", "宿舍", "声音超甜",
+    "虎牙",
+    "巨乳",
+    "极品",
+    "番茄",
+    "翘臀",
+    "啪啪",
+    "清纯",
+    "少妇",
+    "萝莉",
+    "学生",
+    "学妹",
+    "学姐",
+    "御姐",
+    "人妻",
+    "极品人妻",
+    "姐姐",
+    "小姐姐",
+    "高颜值",
+    "反差",
+    "反差尤物",
+    "尤物",
+    "白虎",
+    "大奶",
+    "性感",
+    "美女",
+    "美人儿",
+    "混血",
+    "可爱",
+    "粉粉嫩嫩",
+    "童颜巨乳",
+    "一线馒头",
+    "一线天",
+    "白丝",
+    "黑丝",
+    "丝袜",
+    "黑丝袜",
+    "口交",
+    "喷水",
+    "调教",
+    "自拍",
+    "高潮",
+    "自慰",
+    "跳蛋",
+    "裸舞",
+    "女神",
+    "大长腿",
+    "潮喷",
+    "露脸",
+    "屁眼",
+    "脱衣舞",
+    "玩具",
+    "小妹妹",
+    "销售客服",
+    "肛塞",
+    "全裸",
+    "骚货",
+    "母狗",
+    "情趣",
+    "双飞",
+    "约炮",
+    "宿舍",
+    "声音超甜",
 ];
 
 pub struct RunnerHandle {
@@ -117,7 +206,9 @@ impl TelegramService {
             .db
             .get_or_try_init(|| async {
                 let path = self.inner.state.paths.data_dir.join("telegram.db");
-                db::open_db(&path).await.map_err(|e| format!("打开 Telegram 数据库失败：{e}"))
+                db::open_db(&path)
+                    .await
+                    .map_err(|e| format!("打开 Telegram 数据库失败：{e}"))
             })
             .await
     }
@@ -156,32 +247,83 @@ impl TelegramService {
             .route("/api/telegram/sign-in", post(routes::sign_in))
             .route("/api/telegram/2fa", post(routes::two_fa))
             .route("/api/telegram/logout", post(routes::logout))
-            .route("/api/telegram/test-connection", post(routes::test_connection))
+            .route(
+                "/api/telegram/test-connection",
+                post(routes::test_connection),
+            )
             .route("/api/telegram/reconnect", post(routes::reconnect))
             .route("/api/telegram/chats", get(routes::chats))
-            .route("/api/telegram/tasks", get(routes::list_tasks).post(routes::create_task))
-            .route("/api/telegram/tasks/batch", post(routes::create_tasks_batch))
+            .route(
+                "/api/telegram/tasks",
+                get(routes::list_tasks).post(routes::create_task),
+            )
+            .route(
+                "/api/telegram/tasks/batch",
+                post(routes::create_tasks_batch),
+            )
             .route(
                 "/api/telegram/tasks/{task_id}",
                 get(routes::get_task).delete(routes::delete_task),
             )
-            .route("/api/telegram/tasks/{task_id}/settings", patch(routes::update_task))
-            .route("/api/telegram/tasks/{task_id}/tags", patch(routes::update_task))
-            .route("/api/telegram/tasks/{task_id}/start", post(routes::start_task))
-            .route("/api/telegram/tasks/{task_id}/pause", post(routes::pause_task))
-            .route("/api/telegram/tasks/{task_id}/clear-log", post(routes::clear_log))
-            .route("/api/telegram/tasks/{task_id}/reorganize-local", post(routes::reorganize_local))
-            .route("/api/telegram/tasks/{task_id}/files", get(routes::task_files))
-            .route("/api/telegram/tasks/{task_id}/queue", get(routes::task_queue))
-            .route("/api/telegram/tasks/settings/defaults", get(routes::settings_defaults))
+            .route(
+                "/api/telegram/tasks/{task_id}/settings",
+                patch(routes::update_task),
+            )
+            .route(
+                "/api/telegram/tasks/{task_id}/tags",
+                patch(routes::update_task),
+            )
+            .route(
+                "/api/telegram/tasks/{task_id}/start",
+                post(routes::start_task),
+            )
+            .route(
+                "/api/telegram/tasks/{task_id}/pause",
+                post(routes::pause_task),
+            )
+            .route(
+                "/api/telegram/tasks/{task_id}/clear-log",
+                post(routes::clear_log),
+            )
+            .route(
+                "/api/telegram/tasks/{task_id}/reorganize-local",
+                post(routes::reorganize_local),
+            )
+            .route(
+                "/api/telegram/tasks/{task_id}/files",
+                get(routes::task_files),
+            )
+            .route(
+                "/api/telegram/tasks/{task_id}/queue",
+                get(routes::task_queue),
+            )
+            .route(
+                "/api/telegram/tasks/settings/defaults",
+                get(routes::settings_defaults),
+            )
             .route("/api/telegram/history", get(routes::history))
             .route("/api/telegram/history/groups", get(routes::history_groups))
-            .route("/api/telegram/history/{item_id}/file", get(routes::history_file))
+            .route(
+                "/api/telegram/history/{item_id}/file",
+                get(routes::history_file),
+            )
             .route("/api/telegram/index/{chat_id}", get(routes::index_overview))
-            .route("/api/telegram/index/{chat_id}/meta", get(routes::index_meta))
-            .route("/api/telegram/index/{chat_id}/scan", post(routes::index_scan))
-            .route("/api/telegram/index/{chat_id}/stop", post(routes::index_stop))
-            .route("/api/telegram/index/{chat_id}/tags", get(routes::index_tags))
+            .route(
+                "/api/telegram/index/{chat_id}/meta",
+                get(routes::index_meta),
+            )
+            .route(
+                "/api/telegram/index/{chat_id}/scan",
+                post(routes::index_scan),
+            )
+            .route(
+                "/api/telegram/index/{chat_id}/stop",
+                post(routes::index_stop),
+            )
+            .route(
+                "/api/telegram/index/{chat_id}/tags",
+                get(routes::index_tags),
+            )
             .route(
                 "/api/telegram/index/{chat_id}/tags/suggest",
                 get(routes::index_tag_suggest),
@@ -190,19 +332,28 @@ impl TelegramService {
                 "/api/telegram/index/{chat_id}/tags/related",
                 get(routes::index_tag_related),
             )
-            .route("/api/telegram/index/{chat_id}/items", get(routes::index_items))
+            .route(
+                "/api/telegram/index/{chat_id}/items",
+                get(routes::index_items),
+            )
             .route(
                 "/api/telegram/index/{chat_id}/tag-links",
                 get(routes::index_tag_links)
                     .post(routes::create_tag_link)
                     .delete(routes::delete_tag_link),
             )
-            .route("/api/telegram/index/{chat_id}/auto-scan", patch(routes::index_auto_scan))
+            .route(
+                "/api/telegram/index/{chat_id}/auto-scan",
+                patch(routes::index_auto_scan),
+            )
             .route(
                 "/api/telegram/settings/common-chats",
                 get(routes::get_common_chats).put(routes::put_common_chats),
             )
-            .route("/api/telegram/settings/runtime", get(routes::get_runtime).put(routes::put_runtime))
+            .route(
+                "/api/telegram/settings/runtime",
+                get(routes::get_runtime).put(routes::put_runtime),
+            )
             .route(
                 "/api/telegram/settings/tag-blacklist",
                 get(routes::get_blacklist)
@@ -237,7 +388,8 @@ impl TelegramService {
                         },
                     )
                     .await;
-                    let _ = db::append_log(pool, t.id, "服务已重启，任务暂停等待 Telegram 连接").await;
+                    let _ =
+                        db::append_log(pool, t.id, "服务已重启，任务暂停等待 Telegram 连接").await;
                     resume_ids.push(t.id);
                 }
             }
@@ -275,7 +427,11 @@ impl TelegramService {
     }
 
     pub fn start_auto_index_loop(&self) {
-        if self.inner.auto_index_started.swap(true, std::sync::atomic::Ordering::SeqCst) {
+        if self
+            .inner
+            .auto_index_started
+            .swap(true, std::sync::atomic::Ordering::SeqCst)
+        {
             return;
         }
         let svc = self.clone();

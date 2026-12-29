@@ -81,20 +81,14 @@ fn json_field_string(v: &Value, key: &str, fallback: &str) -> String {
     }
 }
 
-pub async fn status(
-    State(svc): State<TelegramService>,
-    headers: HeaderMap,
-) -> Response {
+pub async fn status(State(svc): State<TelegramService>, headers: HeaderMap) -> Response {
     if let Err(r) = require_auth(&svc.inner.state, &headers).await {
         return r;
     }
     ok_json(svc.inner.tg.status().await)
 }
 
-pub async fn account(
-    State(svc): State<TelegramService>,
-    headers: HeaderMap,
-) -> Response {
+pub async fn account(State(svc): State<TelegramService>, headers: HeaderMap) -> Response {
     if let Err(r) = require_auth(&svc.inner.state, &headers).await {
         return r;
     }
@@ -145,30 +139,21 @@ pub async fn two_fa(
     ok_json(svc.inner.tg.sign_in_2fa(&password).await)
 }
 
-pub async fn logout(
-    State(svc): State<TelegramService>,
-    headers: HeaderMap,
-) -> Response {
+pub async fn logout(State(svc): State<TelegramService>, headers: HeaderMap) -> Response {
     if let Err(r) = require_auth(&svc.inner.state, &headers).await {
         return r;
     }
     ok_json(svc.inner.tg.logout().await)
 }
 
-pub async fn test_connection(
-    State(svc): State<TelegramService>,
-    headers: HeaderMap,
-) -> Response {
+pub async fn test_connection(State(svc): State<TelegramService>, headers: HeaderMap) -> Response {
     if let Err(r) = require_auth(&svc.inner.state, &headers).await {
         return r;
     }
     ok_json(svc.inner.tg.test_connection().await)
 }
 
-pub async fn reconnect(
-    State(svc): State<TelegramService>,
-    headers: HeaderMap,
-) -> Response {
+pub async fn reconnect(State(svc): State<TelegramService>, headers: HeaderMap) -> Response {
     if let Err(r) = require_auth(&svc.inner.state, &headers).await {
         return r;
     }
@@ -319,8 +304,7 @@ async fn task_json_with_live(svc: &TelegramService, task: &ArchivedTask) -> Valu
         tokio::spawn(async move {
             if let Ok(pool) = svc2.db().await {
                 let fresh = compute_task_counts(pool, &t2).await;
-                svc2
-                    .inner
+                svc2.inner
                     .task_count_cache
                     .insert(t2.id, (std::time::Instant::now(), fresh));
             }
@@ -340,10 +324,7 @@ async fn task_json_with_live(svc: &TelegramService, task: &ArchivedTask) -> Valu
     v
 }
 
-pub async fn list_tasks(
-    State(svc): State<TelegramService>,
-    headers: HeaderMap,
-) -> Response {
+pub async fn list_tasks(State(svc): State<TelegramService>, headers: HeaderMap) -> Response {
     if let Err(r) = require_auth(&svc.inner.state, &headers).await {
         return r;
     }
@@ -711,12 +692,8 @@ pub async fn update_task(
     }
     if body.get("download_mode").is_some() {
         p.download_mode = Some(
-            organizer::normalize_download_mode(&as_str(
-                &body,
-                "download_mode",
-                "sequential",
-            ))
-            .to_string(),
+            organizer::normalize_download_mode(&as_str(&body, "download_mode", "sequential"))
+                .to_string(),
         );
     }
     if body.get("test_mode").is_some() {
@@ -777,12 +754,11 @@ pub async fn start_task(
     let Some(t) = db::get_task(pool, task_id).await.ok().flatten() else {
         return err_json("任务不存在");
     };
-    if t.status == "running" {
-        if let Some(h) = svc.inner.runners.get(&task_id)
-            && !h.handle.is_finished()
-        {
-            return ok_json(json!({"ok": true, "status": "running"}));
-        }
+    if t.status == "running"
+        && let Some(h) = svc.inner.runners.get(&task_id)
+        && !h.handle.is_finished()
+    {
+        return ok_json(json!({"ok": true, "status": "running"}));
     }
     let _ = db::patch_task(
         pool,
@@ -945,7 +921,9 @@ pub async fn reorganize_local(
         true,
     )
     .await;
-    let done_names = db::list_done_basenames(pool, task_id).await.unwrap_or_default();
+    let done_names = db::list_done_basenames(pool, task_id)
+        .await
+        .unwrap_or_default();
     let _ = crate::progress::cleanup_temp_group(&svc.inner.download_root, &group_dir, &done_names);
     if count == 0 {
         let _ = db::append_log(pool, task_id, "本地目录无需整理").await;
@@ -960,7 +938,10 @@ pub async fn reorganize_local(
 }
 
 fn kind_needs_sync(q: &HashMap<String, String>) -> bool {
-    matches!(q.get("kind").map(String::as_str), None | Some("queue") | Some("matches"))
+    matches!(
+        q.get("kind").map(String::as_str),
+        None | Some("queue") | Some("matches")
+    )
 }
 
 pub async fn task_files(
@@ -1087,13 +1068,12 @@ pub async fn task_queue(
         .get(&task_id)
         .map(|r| r.value().clone())
         .unwrap_or(Value::Null);
-    let count: i64 = sqlx::query_scalar(
-        "SELECT COUNT(1) FROM downloaded WHERE task_id = ? AND status = 'done'",
-    )
-    .bind(task_id)
-    .fetch_one(pool)
-    .await
-    .unwrap_or(0);
+    let count: i64 =
+        sqlx::query_scalar("SELECT COUNT(1) FROM downloaded WHERE task_id = ? AND status = 'done'")
+            .bind(task_id)
+            .fetch_one(pool)
+            .await
+            .unwrap_or(0);
     let failed: i64 = db::count_failed(pool, task_id).await.unwrap_or(0);
     let pending: i64 = match db::get_task(pool, task_id).await.ok().flatten() {
         Some(task) => {
@@ -1147,10 +1127,7 @@ fn runtime_json(cfg: &TgConfig, svc: &TelegramService) -> Value {
     })
 }
 
-pub async fn settings_defaults(
-    State(svc): State<TelegramService>,
-    headers: HeaderMap,
-) -> Response {
+pub async fn settings_defaults(State(svc): State<TelegramService>, headers: HeaderMap) -> Response {
     if let Err(r) = require_auth(&svc.inner.state, &headers).await {
         return r;
     }
@@ -1174,10 +1151,7 @@ pub async fn settings_defaults(
     }))
 }
 
-pub async fn get_runtime(
-    State(svc): State<TelegramService>,
-    headers: HeaderMap,
-) -> Response {
+pub async fn get_runtime(State(svc): State<TelegramService>, headers: HeaderMap) -> Response {
     if let Err(r) = require_auth(&svc.inner.state, &headers).await {
         return r;
     }
@@ -1194,9 +1168,14 @@ pub async fn put_runtime(
         return r;
     }
     let mut cfg = load_config(&svc.inner.state).await;
-    cfg.max_parallel_chats = as_i64(&body, "max_parallel_chats", cfg.max_parallel_chats).clamp(1, 10);
-    cfg.failed_retry_interval_sec =
-        as_i64(&body, "failed_retry_interval_sec", cfg.failed_retry_interval_sec).clamp(120, 86400);
+    cfg.max_parallel_chats =
+        as_i64(&body, "max_parallel_chats", cfg.max_parallel_chats).clamp(1, 10);
+    cfg.failed_retry_interval_sec = as_i64(
+        &body,
+        "failed_retry_interval_sec",
+        cfg.failed_retry_interval_sec,
+    )
+    .clamp(120, 86400);
     cfg.monitor_heartbeat_sec =
         as_i64(&body, "monitor_heartbeat_sec", cfg.monitor_heartbeat_sec).clamp(60, 86400);
     cfg.max_flood_wait = as_i64(&body, "max_flood_wait", cfg.max_flood_wait).clamp(60, 86400);
@@ -1211,10 +1190,7 @@ pub async fn put_runtime(
     ok_json(runtime_json(&cfg, &svc))
 }
 
-pub async fn get_blacklist(
-    State(svc): State<TelegramService>,
-    headers: HeaderMap,
-) -> Response {
+pub async fn get_blacklist(State(svc): State<TelegramService>, headers: HeaderMap) -> Response {
     if let Err(r) = require_auth(&svc.inner.state, &headers).await {
         return r;
     }
@@ -1225,7 +1201,9 @@ pub async fn get_blacklist(
         .iter()
         .map(|s| s.to_string())
         .collect();
-    ok_json(json!({"ok": true, "tags": tags, "count": tags.len(), "defaults": defaults, "default_count": defaults.len()}))
+    ok_json(
+        json!({"ok": true, "tags": tags, "count": tags.len(), "defaults": defaults, "default_count": defaults.len()}),
+    )
 }
 
 pub async fn put_blacklist(
@@ -1303,10 +1281,7 @@ pub async fn delete_blacklist(
     }
 }
 
-pub async fn reset_blacklist(
-    State(svc): State<TelegramService>,
-    headers: HeaderMap,
-) -> Response {
+pub async fn reset_blacklist(State(svc): State<TelegramService>, headers: HeaderMap) -> Response {
     if let Err(r) = require_auth(&svc.inner.state, &headers).await {
         return r;
     }
@@ -1342,7 +1317,11 @@ pub async fn history(
         .cloned()
         .filter(|s| !s.trim().is_empty())
         .unwrap_or_else(|| "done".into());
-    let status = if status == "all" { String::new() } else { status };
+    let status = if status == "all" {
+        String::new()
+    } else {
+        status
+    };
     let media_type = q.get("media_type").cloned().unwrap_or_default();
     let limit = q
         .get("limit")
@@ -1354,9 +1333,10 @@ pub async fn history(
         .and_then(|s| s.parse::<i64>().ok())
         .unwrap_or(0)
         .max(0);
-    let (items, total) = db::list_history(pool, &query, &chat_id, &status, &media_type, limit, offset)
-        .await
-        .unwrap_or((Vec::new(), 0));
+    let (items, total) =
+        db::list_history(pool, &query, &chat_id, &status, &media_type, limit, offset)
+            .await
+            .unwrap_or((Vec::new(), 0));
     let items: Vec<Value> = items
         .into_iter()
         .map(|mut it| {
@@ -1408,7 +1388,11 @@ pub async fn history_groups(
         .cloned()
         .filter(|s| !s.trim().is_empty())
         .unwrap_or_else(|| "done".into());
-    let status = if status == "all" { String::new() } else { status };
+    let status = if status == "all" {
+        String::new()
+    } else {
+        status
+    };
     let groups = db::history_groups(pool, &query, &status)
         .await
         .unwrap_or_default();
@@ -1478,11 +1462,11 @@ pub async fn history_file(
     } else {
         root.join(&raw)
     };
-    if !candidate.exists() {
-        if let Some(name) = raw.file_name() {
-            // 兼容旧记录：只按文件名在下载根目录下再试一次
-            candidate = root.join(name);
-        }
+    if !candidate.exists()
+        && let Some(name) = raw.file_name()
+    {
+        // 兼容旧记录：只按文件名在下载根目录下再试一次
+        candidate = root.join(name);
     }
     let canon = match candidate.canonicalize() {
         Ok(p) => p,
@@ -1717,10 +1701,8 @@ pub async fn index_items(
     if let Err(r) = require_auth(&svc.inner.state, &headers).await {
         return r;
     }
-    let mut tag_list = organizer::normalize_tag_list(&json!(q
-        .get("tags")
-        .cloned()
-        .unwrap_or_default()));
+    let mut tag_list =
+        organizer::normalize_tag_list(&json!(q.get("tags").cloned().unwrap_or_default()));
     if tag_list.is_empty() {
         let tag = q.get("tag").cloned().unwrap_or_default();
         tag_list = organizer::normalize_tag_list(&json!(tag));
@@ -1741,23 +1723,12 @@ pub async fn index_items(
         .unwrap_or(0)
         .max(0);
     ok_json(
-        crate::index::index_items_json(
-            &svc,
-            &chat_id,
-            &tag_list,
-            &mode,
-            &query,
-            limit,
-            offset,
-        )
-        .await,
+        crate::index::index_items_json(&svc, &chat_id, &tag_list, &mode, &query, limit, offset)
+            .await,
     )
 }
 
-pub async fn get_common_chats(
-    State(svc): State<TelegramService>,
-    headers: HeaderMap,
-) -> Response {
+pub async fn get_common_chats(State(svc): State<TelegramService>, headers: HeaderMap) -> Response {
     if let Err(r) = require_auth(&svc.inner.state, &headers).await {
         return r;
     }

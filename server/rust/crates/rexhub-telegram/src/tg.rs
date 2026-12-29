@@ -15,7 +15,7 @@ use grammers_client::session::types::{
 };
 use grammers_client::session::{BoxFuture, Session, SessionData};
 use grammers_client::tl;
-use grammers_client::{Client, SignInError, SenderPool};
+use grammers_client::{Client, SenderPool, SignInError};
 use rexhub_core::CoreState;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -117,19 +117,12 @@ impl Session for FileSession {
     type Error = FileSessionError;
 
     fn home_dc_id(&self) -> Result<i32, Self::Error> {
-        Ok(self
-            .data
-            .lock()
-            .map_err(|_| FileSessionError)?
-            .home_dc)
+        Ok(self.data.lock().map_err(|_| FileSessionError)?.home_dc)
     }
 
     fn set_home_dc_id(&self, dc_id: i32) -> BoxFuture<'_, Result<(), Self::Error>> {
         Box::pin(async move {
-            self.data
-                .lock()
-                .map_err(|_| FileSessionError)?
-                .home_dc = dc_id;
+            self.data.lock().map_err(|_| FileSessionError)?.home_dc = dc_id;
             self.mark_dirty();
             Ok(())
         })
@@ -207,9 +200,7 @@ impl Session for FileSession {
                 UpdateState::Secondary { qts } => data.updates_state.qts = qts,
                 UpdateState::Channel { id, pts } => {
                     data.updates_state.channels.retain(|c| c.id != id);
-                    data.updates_state
-                        .channels
-                        .push(ChannelState { id, pts });
+                    data.updates_state.channels.push(ChannelState { id, pts });
                 }
             }
             drop(data);
@@ -340,7 +331,7 @@ pub async fn save_blacklist(state: &CoreState, tags: &[String]) -> Result<Vec<St
             cleaned.push(name);
         }
     }
-    cleaned.sort_by(|a, b| a.to_lowercase().cmp(&b.to_lowercase()));
+    cleaned.sort_by_key(|a| a.to_lowercase());
     state
         .settings
         .put(TG_BLACKLIST_KEY, json!({"tags": cleaned}))
@@ -409,21 +400,25 @@ impl TgManager {
     }
 
     fn connection_params(proxy: Option<&str>) -> Result<ConnectionParams, String> {
-        let mut params = ConnectionParams::default();
-        params.device_model = "RexHub".to_string();
-        params.system_version = std::env::consts::OS.to_string();
-        params.app_version = env!("CARGO_PKG_VERSION").to_string();
-        params.lang_code = "zh".to_string();
-        params.system_lang_code = "zh".to_string();
+        let mut params = ConnectionParams {
+            device_model: "RexHub".to_string(),
+            system_version: std::env::consts::OS.to_string(),
+            app_version: env!("CARGO_PKG_VERSION").to_string(),
+            lang_code: "zh".to_string(),
+            system_lang_code: "zh".to_string(),
+            ..Default::default()
+        };
         if let Some(p) = proxy.map(str::trim).filter(|s| !s.is_empty()) {
             let normalized = p.replacen("socks5h://", "socks5://", 1);
             if normalized.starts_with("socks5://") {
                 params.proxy_url = Some(normalized);
             } else if normalized.starts_with("http://") || normalized.starts_with("https://") {
                 // 面板代理常见为 Clash/混合端口，同端口通常也支持 SOCKS5
-                let converted = normalized
-                    .replacen("https://", "socks5://", 1)
-                    .replacen("http://", "socks5://", 1);
+                let converted = normalized.replacen("https://", "socks5://", 1).replacen(
+                    "http://",
+                    "socks5://",
+                    1,
+                );
                 params.proxy_url = Some(converted);
             } else {
                 return Err(format!(
@@ -524,12 +519,15 @@ impl TgManager {
             json!(proxy)
         };
         let session_path = self.session_path.clone();
-        let session_exists = tokio::task::spawn_blocking(move || FileSession::has_auth(&session_path))
-            .await
-            .unwrap_or(false);
+        let session_exists =
+            tokio::task::spawn_blocking(move || FileSession::has_auth(&session_path))
+                .await
+                .unwrap_or(false);
         let active_client = {
             let guard = self.active.lock().await;
-            guard.as_ref().map(|a| (a.client.clone(), Arc::clone(&a.session)))
+            guard
+                .as_ref()
+                .map(|a| (a.client.clone(), Arc::clone(&a.session)))
         };
         if let Some((client, _)) = active_client {
             match tokio::time::timeout(Duration::from_secs(4), client.is_authorized()).await {
@@ -604,12 +602,20 @@ impl TgManager {
 
     pub async fn test_connection(&self) -> Value {
         let proxy = self.global_proxy().await;
-        let mode = if proxy.as_deref().unwrap_or("").is_empty() { "direct" } else { "proxy" };
+        let mode = if proxy.as_deref().unwrap_or("").is_empty() {
+            "direct"
+        } else {
+            "proxy"
+        };
         let proxy_val = proxy.clone().map(Value::String).unwrap_or(Value::Null);
         match self.ensure_active().await {
             Ok((client, _)) => match client.is_authorized().await {
-                Ok(_) => json!({"ok": true, "mode": mode, "proxy": proxy_val, "message": "连接成功"}),
-                Err(e) => json!({"ok": false, "mode": mode, "proxy": proxy_val, "message": format!("连接失败：{e}")}),
+                Ok(_) => {
+                    json!({"ok": true, "mode": mode, "proxy": proxy_val, "message": "连接成功"})
+                }
+                Err(e) => {
+                    json!({"ok": false, "mode": mode, "proxy": proxy_val, "message": format!("连接失败：{e}")})
+                }
             },
             Err(e) => json!({"ok": false, "mode": mode, "proxy": proxy_val, "message": e}),
         }
@@ -646,7 +652,9 @@ impl TgManager {
         match client.is_authorized().await {
             Ok(true) => return json!({"ok": true, "status": "already_authorized"}),
             Ok(false) => {}
-            Err(e) => return json!({"ok": false, "code": "error", "message": format!("连接失败：{e}")}),
+            Err(e) => {
+                return json!({"ok": false, "code": "error", "message": format!("连接失败：{e}")});
+            }
         }
         match client.request_login_code(phone, &cfg.api_hash).await {
             Ok(token) => {
@@ -657,7 +665,9 @@ impl TgManager {
                 let proxy = self.global_proxy().await;
                 json!({"ok": true, "status": "code_sent", "phone": phone, "proxy": proxy.map(Value::String).unwrap_or(Value::Null)})
             }
-            Err(e) => json!({"ok": false, "code": "error", "message": format!("发送验证码失败：{e}")}),
+            Err(e) => {
+                json!({"ok": false, "code": "error", "message": format!("发送验证码失败：{e}")})
+            }
         }
     }
 
@@ -735,10 +745,7 @@ impl TgManager {
         let active = self.active.lock().await.take();
         if let Some(a) = active {
             if matches!(a.client.is_authorized().await, Ok(true)) {
-                let _ = a
-                    .client
-                    .invoke(&tl::functions::auth::LogOut {})
-                    .await;
+                let _ = a.client.invoke(&tl::functions::auth::LogOut {}).await;
             }
             a.runner.abort();
             a.flusher.abort();
@@ -752,7 +759,9 @@ impl TgManager {
     pub async fn list_dialogs(&self, q: &str) -> Value {
         let (client, _) = match self.ensure_authorized().await {
             Ok(x) => x,
-            Err(e) => return json!({"ok": false, "code": "unauthorized", "message": e, "chats": []}),
+            Err(e) => {
+                return json!({"ok": false, "code": "unauthorized", "message": e, "chats": []});
+            }
         };
         let q = q.trim().to_lowercase();
         let mut dialogs = client.iter_dialogs();
@@ -819,7 +828,10 @@ impl TgManager {
         }
     }
 
-    pub async fn peer_ref(&self, chat_id: i64) -> Result<(Client, grammers_client::session::types::PeerRef), String> {
+    pub async fn peer_ref(
+        &self,
+        chat_id: i64,
+    ) -> Result<(Client, grammers_client::session::types::PeerRef), String> {
         let (client, session) = self.ensure_authorized().await?;
         let Some(pid) = PeerId::from_bot_api_dialog_id(chat_id) else {
             return Err(format!("无效的群组 ID：{chat_id}"));
@@ -847,20 +859,14 @@ pub fn parse_flood_wait(err: &str) -> Option<u64> {
     }
     if let Some(pos) = err.find("(value:") {
         let rest = err[pos + 7..].trim_start();
-        let digits: String = rest
-            .chars()
-            .take_while(|c| c.is_ascii_digit())
-            .collect();
+        let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
         if let Ok(n) = digits.parse::<u64>() {
             return Some(n);
         }
     }
     if let Some(pos) = err.find("FLOOD_WAIT_") {
         let rest = &err[pos + "FLOOD_WAIT_".len()..];
-        let digits: String = rest
-            .chars()
-            .take_while(|c| c.is_ascii_digit())
-            .collect();
+        let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
         if let Ok(n) = digits.parse::<u64>() {
             return Some(n);
         }
@@ -898,7 +904,11 @@ pub fn media_meta(message: &grammers_client::message::Message) -> Option<MediaMe
                 for attr in &raw.attributes {
                     match attr {
                         tl::enums::DocumentAttribute::Audio(a) => {
-                            media_type = if a.voice { "voice".into() } else { "audio".into() };
+                            media_type = if a.voice {
+                                "voice".into()
+                            } else {
+                                "audio".into()
+                            };
                         }
                         tl::enums::DocumentAttribute::Video(v) => {
                             if v.round_message {
@@ -927,12 +937,12 @@ pub fn media_meta(message: &grammers_client::message::Message) -> Option<MediaMe
             if ext.is_empty() {
                 ext = organizer::default_extension(&media_type).to_string();
             }
-            if media_type == "document" && ext.is_empty() {
-                if let Some(mime) = doc.mime_type() {
-                    if let Some(sub) = mime.split('/').nth(1) {
-                        ext = sub.split(';').next().unwrap_or("").trim().to_lowercase();
-                    }
-                }
+            if media_type == "document"
+                && ext.is_empty()
+                && let Some(mime) = doc.mime_type()
+                && let Some(sub) = mime.split('/').nth(1)
+            {
+                ext = sub.split(';').next().unwrap_or("").trim().to_lowercase();
             }
             Some(MediaMeta {
                 media_type,
@@ -959,5 +969,3 @@ pub fn media_meta(message: &grammers_client::message::Message) -> Option<MediaMe
         _ => None,
     }
 }
-
-

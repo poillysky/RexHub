@@ -154,10 +154,8 @@ async fn ensure_meta_columns(pool: &SqlitePool) -> anyhow::Result<()> {
     let rows = sqlx::query("PRAGMA table_info(chat_index_meta)")
         .fetch_all(pool)
         .await?;
-    let existing: std::collections::HashSet<String> = rows
-        .iter()
-        .map(|r| r.get::<String, _>("name"))
-        .collect();
+    let existing: std::collections::HashSet<String> =
+        rows.iter().map(|r| r.get::<String, _>("name")).collect();
     let cols = [
         ("last_caption_id", "INTEGER NOT NULL DEFAULT 0"),
         ("auto_incremental", "INTEGER NOT NULL DEFAULT 0"),
@@ -479,6 +477,7 @@ pub async fn delete_task_rows(pool: &SqlitePool, id: i64) -> anyhow::Result<()> 
     Ok(())
 }
 
+#[allow(clippy::too_many_arguments)]
 pub async fn mark_downloaded(
     pool: &SqlitePool,
     task_id: i64,
@@ -542,13 +541,12 @@ pub async fn get_chat_completed_path(
     chat_id: &str,
     message_id: i64,
 ) -> anyhow::Result<Option<Option<String>>> {
-    let row = sqlx::query(
-        "SELECT file_path FROM chat_completed WHERE chat_id = ? AND message_id = ?",
-    )
-    .bind(chat_id)
-    .bind(message_id)
-    .fetch_optional(pool)
-    .await?;
+    let row =
+        sqlx::query("SELECT file_path FROM chat_completed WHERE chat_id = ? AND message_id = ?")
+            .bind(chat_id)
+            .bind(message_id)
+            .fetch_optional(pool)
+            .await?;
     Ok(row.map(|r| r.get::<Option<String>, _>("file_path")))
 }
 
@@ -674,10 +672,7 @@ pub async fn history_groups(
         .collect())
 }
 
-pub async fn load_tag_groups(
-    pool: &SqlitePool,
-    chat_id: &str,
-) -> anyhow::Result<Vec<Vec<String>>> {
+pub async fn load_tag_groups(pool: &SqlitePool, chat_id: &str) -> anyhow::Result<Vec<Vec<String>>> {
     let rows = sqlx::query(
         "SELECT tags FROM chat_media_index WHERE chat_id = ? AND tags != '[]' AND tags IS NOT NULL",
     )
@@ -730,12 +725,10 @@ pub async fn load_manual_tag_links(
     pool: &SqlitePool,
     chat_id: &str,
 ) -> anyhow::Result<Vec<Vec<String>>> {
-    let rows = sqlx::query(
-        "SELECT tags FROM chat_tag_links WHERE chat_id = ? ORDER BY id ASC",
-    )
-    .bind(chat_id)
-    .fetch_all(pool)
-    .await?;
+    let rows = sqlx::query("SELECT tags FROM chat_tag_links WHERE chat_id = ? ORDER BY id ASC")
+        .bind(chat_id)
+        .fetch_all(pool)
+        .await?;
     let mut out: Vec<Vec<String>> = Vec::new();
     let mut seen = std::collections::HashSet::new();
     for r in rows {
@@ -781,14 +774,12 @@ pub async fn save_manual_tag_links(
         .await?;
     let now = now_iso();
     for tags in &cleaned {
-        sqlx::query(
-            "INSERT INTO chat_tag_links(chat_id, tags, created_at) VALUES (?, ?, ?)",
-        )
-        .bind(chat_id)
-        .bind(serde_json::to_string(tags).unwrap_or_else(|_| "[]".into()))
-        .bind(&now)
-        .execute(&mut *tx)
-        .await?;
+        sqlx::query("INSERT INTO chat_tag_links(chat_id, tags, created_at) VALUES (?, ?, ?)")
+            .bind(chat_id)
+            .bind(serde_json::to_string(tags).unwrap_or_else(|_| "[]".into()))
+            .bind(&now)
+            .execute(&mut *tx)
+            .await?;
     }
     tx.commit().await?;
     Ok(cleaned)
@@ -803,20 +794,16 @@ pub async fn add_manual_tag_link(
     if new_tags.len() < 2 {
         return Err("至少需要两个标签才能关联".to_string());
     }
-    let new_set: std::collections::HashSet<String> = new_tags
-        .iter()
-        .map(|t| t.to_lowercase())
-        .collect();
+    let new_set: std::collections::HashSet<String> =
+        new_tags.iter().map(|t| t.to_lowercase()).collect();
     let current = load_manual_tag_links(pool, chat_id)
         .await
         .map_err(|e| format!("{e}"))?;
     let mut merged = new_tags;
     let mut kept: Vec<Vec<String>> = Vec::new();
     for link in current {
-        let link_set: std::collections::HashSet<String> = link
-            .iter()
-            .map(|t| t.to_lowercase())
-            .collect();
+        let link_set: std::collections::HashSet<String> =
+            link.iter().map(|t| t.to_lowercase()).collect();
         if link_set.is_disjoint(&new_set) {
             kept.push(link);
             continue;
@@ -863,11 +850,12 @@ pub async fn rewrite_file_paths_dir_move(
     let src_s = src.to_string_lossy().to_string();
     let dst_s = dst.to_string_lossy().to_string();
     let like = format!("{src_s}%");
-    let rows = sqlx::query("SELECT id, file_path FROM downloaded WHERE file_path = ? OR file_path LIKE ?")
-        .bind(&src_s)
-        .bind(&like)
-        .fetch_all(pool)
-        .await?;
+    let rows =
+        sqlx::query("SELECT id, file_path FROM downloaded WHERE file_path = ? OR file_path LIKE ?")
+            .bind(&src_s)
+            .bind(&like)
+            .fetch_all(pool)
+            .await?;
     for r in rows {
         let id: i64 = r.get("id");
         let path: String = r.get("file_path");
@@ -1045,10 +1033,7 @@ pub async fn upsert_media_index_item(
     write_index_batch(pool, chat_id, &[item]).await
 }
 
-pub async fn get_last_caption_message_id(
-    pool: &SqlitePool,
-    chat_id: &str,
-) -> anyhow::Result<i64> {
+pub async fn get_last_caption_message_id(pool: &SqlitePool, chat_id: &str) -> anyhow::Result<i64> {
     let id: Option<i64> = sqlx::query_scalar(
         "SELECT message_id FROM chat_media_index WHERE chat_id = ? AND caption != '' ORDER BY message_id DESC LIMIT 1",
     )
@@ -1185,10 +1170,11 @@ pub async fn sync_local_completed_from_dir(
     let now = now_iso();
     let mut added = 0usize;
     let mut pruned = 0usize;
-    let existing_rows = sqlx::query("SELECT message_id, file_path FROM chat_completed WHERE chat_id = ?")
-        .bind(chat_id)
-        .fetch_all(pool)
-        .await?;
+    let existing_rows =
+        sqlx::query("SELECT message_id, file_path FROM chat_completed WHERE chat_id = ?")
+            .bind(chat_id)
+            .fetch_all(pool)
+            .await?;
     let mut already = std::collections::HashSet::new();
     for r in &existing_rows {
         let mid: i64 = r.get("message_id");
@@ -1238,9 +1224,8 @@ pub async fn count_index_pending(
     kw_mode: &str,
     media_types: &[String],
 ) -> anyhow::Result<i64> {
-    let mut qb = sqlx::QueryBuilder::new(
-        "SELECT COUNT(1) FROM chat_media_index m WHERE m.chat_id = ",
-    );
+    let mut qb =
+        sqlx::QueryBuilder::new("SELECT COUNT(1) FROM chat_media_index m WHERE m.chat_id = ");
     qb.push_bind(chat_id.to_string());
     qb.push(
         " AND NOT EXISTS (SELECT 1 FROM chat_completed c WHERE c.chat_id = m.chat_id AND c.message_id = m.message_id)",
@@ -1298,9 +1283,7 @@ pub async fn list_index_gap_rows(
     qb.push(
         " AND NOT EXISTS (SELECT 1 FROM chat_completed c WHERE c.chat_id = m.chat_id AND c.message_id = m.message_id)",
     );
-    qb.push(
-        " AND NOT EXISTS (SELECT 1 FROM downloaded d WHERE d.task_id = ",
-    );
+    qb.push(" AND NOT EXISTS (SELECT 1 FROM downloaded d WHERE d.task_id = ");
     qb.push_bind(task_id);
     qb.push(" AND d.message_id = m.message_id AND d.status = 'done')");
     if !media_types.is_empty() {
@@ -1479,9 +1462,8 @@ pub async fn list_task_index_files(
     rows_query.push_bind(offset);
     let rows = rows_query.build().fetch_all(pool).await?;
 
-    let mut count_query = sqlx::QueryBuilder::new(
-        "SELECT COUNT(1) FROM chat_media_index m WHERE m.chat_id = ",
-    );
+    let mut count_query =
+        sqlx::QueryBuilder::new("SELECT COUNT(1) FROM chat_media_index m WHERE m.chat_id = ");
     count_query.push_bind(chat_id.to_string());
     if queue_only {
         count_query.push(" AND NOT (EXISTS (SELECT 1 FROM chat_completed c WHERE c.chat_id = m.chat_id AND c.message_id = m.message_id) OR EXISTS (SELECT 1 FROM downloaded d WHERE d.task_id = ");
@@ -1535,9 +1517,8 @@ pub async fn count_index_done(
     kw_mode: &str,
     media_types: &[String],
 ) -> anyhow::Result<i64> {
-    let mut qb = sqlx::QueryBuilder::new(
-        "SELECT COUNT(1) FROM chat_media_index m WHERE m.chat_id = ",
-    );
+    let mut qb =
+        sqlx::QueryBuilder::new("SELECT COUNT(1) FROM chat_media_index m WHERE m.chat_id = ");
     qb.push_bind(chat_id.to_string());
     push_index_match_filters(
         &mut qb,
@@ -1719,7 +1700,10 @@ pub async fn list_done_basenames(
     let mut out = std::collections::HashSet::new();
     for r in rows {
         let p: String = r.get("file_path");
-        if let Some(name) = std::path::Path::new(&p).file_name().and_then(|s| s.to_str()) {
+        if let Some(name) = std::path::Path::new(&p)
+            .file_name()
+            .and_then(|s| s.to_str())
+        {
             out.insert(name.to_lowercase());
         }
     }
@@ -1735,9 +1719,8 @@ pub async fn count_task_index_matches(
     kw_mode: &str,
     media_types: &[String],
 ) -> anyhow::Result<i64> {
-    let mut qb = sqlx::QueryBuilder::new(
-        "SELECT COUNT(1) FROM chat_media_index m WHERE m.chat_id = ",
-    );
+    let mut qb =
+        sqlx::QueryBuilder::new("SELECT COUNT(1) FROM chat_media_index m WHERE m.chat_id = ");
     qb.push_bind(chat_id.to_string());
     push_index_match_filters(
         &mut qb,

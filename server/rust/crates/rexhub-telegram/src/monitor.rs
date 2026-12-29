@@ -9,9 +9,9 @@ use serde_json::json;
 use tokio_util::sync::CancellationToken;
 
 use crate::db::{self, TaskPatch};
-use crate::downloader::{run_download_job, JobOutcome};
+use crate::downloader::{JobOutcome, run_download_job};
 use crate::progress::cleanup_temp_for_group;
-use crate::tasks::{apply_outcome, parse_date_bound, Counters};
+use crate::tasks::{Counters, apply_outcome, parse_date_bound};
 use crate::{TelegramService, organizer, tg::media_meta};
 
 pub(crate) struct MonitorCtx {
@@ -59,15 +59,12 @@ async fn process_monitor_gaps(
             break;
         }
         let ids: Vec<i32> = chunk.iter().map(|g| g.message_id as i32).collect();
-        let Ok(msgs) = ctx.client.get_messages_by_id(ctx.peer_ref.clone(), &ids).await else {
+        let Ok(msgs) = ctx.client.get_messages_by_id(ctx.peer_ref, &ids).await else {
             let _ = db::append_log(&ctx.pool, ctx.task_id, "监控批量读取消息失败").await;
             continue;
         };
-        let by_id: HashMap<i32, Message> = msgs
-            .into_iter()
-            .flatten()
-            .map(|m| (m.id(), m))
-            .collect();
+        let by_id: HashMap<i32, Message> =
+            msgs.into_iter().flatten().map(|m| (m.id(), m)).collect();
         for gap in chunk {
             if ctx.token.is_cancelled() {
                 break;
@@ -306,11 +303,7 @@ pub(crate) async fn run_monitor_task(
     let mut logged_no_tags = false;
     let mut standby_logged = false;
     let mut runtime_groups: Vec<Vec<String>> = Vec::new();
-    let mut filters_snapshot = (
-        include_tags.clone(),
-        keywords.clone(),
-        media_types.clone(),
-    );
+    let mut filters_snapshot = (include_tags.clone(), keywords.clone(), media_types.clone());
 
     // 确保本地索引存在；首次监控任务自动触发全量索引并展示索引进度
     let meta0 = crate::index::index_meta_json(&ctx.service, &ctx.task.chat_id).await;
@@ -379,12 +372,8 @@ pub(crate) async fn run_monitor_task(
                 if let Some(err) = m.get("last_error").and_then(serde_json::Value::as_str)
                     && !err.is_empty()
                 {
-                    let _ = db::append_log(
-                        &ctx.pool,
-                        ctx.task_id,
-                        &format!("索引建立失败：{err}"),
-                    )
-                    .await;
+                    let _ = db::append_log(&ctx.pool, ctx.task_id, &format!("索引建立失败：{err}"))
+                        .await;
                 }
                 break;
             }
@@ -551,7 +540,8 @@ pub(crate) async fn run_monitor_task(
             .map(|(_, at)| at.elapsed() >= retry_interval)
             .unwrap_or(false);
         let heartbeat_due = last_heartbeat.elapsed() >= heartbeat;
-        let should_check = first_check || filters_changed || bumped || cooldown_due || heartbeat_due;
+        let should_check =
+            first_check || filters_changed || bumped || cooldown_due || heartbeat_due;
         if should_check {
             last_heartbeat = std::time::Instant::now();
             seen = (chat_ver, global_ver);
@@ -602,11 +592,7 @@ pub(crate) async fn run_monitor_task(
                 )
                 .await
                 .unwrap_or_default();
-                let start_date = ctx
-                    .task
-                    .start_date
-                    .as_deref()
-                    .and_then(parse_date_bound);
+                let start_date = ctx.task.start_date.as_deref().and_then(parse_date_bound);
                 let end_date = ctx.task.end_date.as_deref().and_then(parse_date_bound);
                 gaps.retain(|g| {
                     if ctx.task.start_message_id > 0 && g.message_id < ctx.task.start_message_id {
@@ -632,9 +618,7 @@ pub(crate) async fn run_monitor_task(
                     true
                 });
                 let pending_n = gaps.len() as i64;
-                let failed_n = db::count_failed(&ctx.pool, ctx.task_id)
-                    .await
-                    .unwrap_or(0);
+                let failed_n = db::count_failed(&ctx.pool, ctx.task_id).await.unwrap_or(0);
                 let sticky_blocked = sticky.is_some_and(|(cnt, _)| {
                     pending_n > 0
                         && pending_n >= cnt
@@ -715,12 +699,8 @@ pub(crate) async fn run_monitor_task(
                     .await;
                 } else {
                     if sticky.is_some() && cooldown_due {
-                        let _ = db::append_log(
-                            &ctx.pool,
-                            ctx.task_id,
-                            "定时自动重试未完成/待补项",
-                        )
-                        .await;
+                        let _ = db::append_log(&ctx.pool, ctx.task_id, "定时自动重试未完成/待补项")
+                            .await;
                     }
                     sticky = None;
                     standby_logged = false;
@@ -751,4 +731,3 @@ pub(crate) async fn run_monitor_task(
         }
     }
 }
-

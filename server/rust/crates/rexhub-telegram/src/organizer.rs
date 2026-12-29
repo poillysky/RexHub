@@ -18,12 +18,10 @@ static TAG_PUNCT_STOP_RE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"[\s,，。.;；!！?？:：、~～^@#|<>/\\*"'“”‘’`]"#).expect("tag punct regex")
 });
 static DATE_DOT_RANGE_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(\d{1,2}\.\d{1,2})\s*[-~～—–至到]\s*(\d{1,2}\.\d{1,2})")
-        .expect("date range regex")
+    Regex::new(r"(\d{1,2}\.\d{1,2})\s*[-~～—–至到]\s*(\d{1,2}\.\d{1,2})").expect("date range regex")
 });
 static DATE_DOT_SAME_MONTH_RANGE_RE: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r"(\d{1,2})\.(\d{1,2})\s*[-~～—–至到]\s*(\d{1,2})")
-        .expect("date same month regex")
+    Regex::new(r"(\d{1,2})\.(\d{1,2})\s*[-~～—–至到]\s*(\d{1,2})").expect("date same month regex")
 });
 static DATE_CN_RE: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"(\d{1,2})月(\d{1,2})[日号]?").expect("date cn regex"));
@@ -66,7 +64,8 @@ pub fn normalize_tag_name(raw: &str) -> String {
     if let Some(m) = TAG_PUNCT_STOP_RE.find(&tag) {
         tag.truncate(m.start());
     }
-    tag = tag.trim_matches(|c: char| matches!(c, ' ' | '\t' | '.' | '-' | '_' | '·' | '#' | '，' | ','))
+    tag = tag
+        .trim_matches(|c: char| matches!(c, ' ' | '\t' | '.' | '-' | '_' | '·' | '#' | '，' | ','))
         .to_string();
     tag
 }
@@ -189,10 +188,7 @@ pub fn extract_date_token(text: &str) -> Option<String> {
         }
     }
     if let Some(c) = DATE_CN_RANGE_RE.captures(text) {
-        return Some(format!(
-            "{}.{}-{}.{}",
-            &c[1], &c[2], &c[3], &c[4]
-        ));
+        return Some(format!("{}.{}-{}.{}", &c[1], &c[2], &c[3], &c[4]));
     }
     if let Some(c) = DATE_CN_RE.captures(text) {
         let m: u32 = c[1].parse().ok()?;
@@ -388,7 +384,7 @@ impl TagUnionFind {
             });
             out.push(members);
         }
-        out.sort_by(|a, b| a.join(" ").cmp(&b.join(" ")));
+        out.sort_by_key(|a| a.join(" "));
         out
     }
 
@@ -421,9 +417,9 @@ impl TagUnionFind {
             if seen.insert(key.clone()) {
                 out.push(display);
             }
-            let comp = comps.iter().find(|members| {
-                members.iter().any(|m| m.to_lowercase() == key)
-            });
+            let comp = comps
+                .iter()
+                .find(|members| members.iter().any(|m| m.to_lowercase() == key));
             if let Some(members) = comp {
                 for m in members {
                     let lk = m.to_lowercase();
@@ -437,10 +433,7 @@ impl TagUnionFind {
     }
 }
 
-pub fn strip_relation_blacklist(
-    tags: &[String],
-    blacklist: &HashSet<String>,
-) -> Vec<String> {
+pub fn strip_relation_blacklist(tags: &[String], blacklist: &HashSet<String>) -> Vec<String> {
     let mut out = Vec::new();
     let mut seen = HashSet::new();
     for t in tags {
@@ -626,15 +619,13 @@ pub fn canonical_tag_folder(
     }
     let mut mapping = tag_folder_map.cloned().unwrap_or_default();
     if let Some(dir) = group_dir {
-        let disk_map = tag_uf_from_group_dir(Some(dir), &[tags.to_vec()], blacklist)
-            .build_tag_to_folder();
+        let disk_map =
+            tag_uf_from_group_dir(Some(dir), &[tags.to_vec()], blacklist).build_tag_to_folder();
         for (tag, folder) in disk_map {
             let prev = folder_map_lookup(&mapping, &tag).cloned();
             let newer = prev
                 .as_ref()
-                .map(|p| {
-                    extract_tags(&folder).len() >= extract_tags(p).len()
-                })
+                .map(|p| extract_tags(&folder).len() >= extract_tags(p).len())
                 .unwrap_or(true);
             if newer {
                 mapping.insert(tag.clone(), folder.clone());
@@ -644,7 +635,11 @@ pub fn canonical_tag_folder(
     }
     resolve_related_folder_name(
         tags,
-        if mapping.is_empty() { None } else { Some(&mapping) },
+        if mapping.is_empty() {
+            None
+        } else {
+            Some(&mapping)
+        },
         blacklist,
     )
 }
@@ -820,10 +815,7 @@ fn move_path_unique(src: &std::path::Path, dst_dir: &std::path::Path) -> std::io
     let mut target = dst_dir.join(&name);
     if target.exists() {
         let p = std::path::Path::new(&name);
-        let stem = p
-            .file_stem()
-            .and_then(|s| s.to_str())
-            .unwrap_or(&name);
+        let stem = p.file_stem().and_then(|s| s.to_str()).unwrap_or(&name);
         let ext = p.extension().and_then(|s| s.to_str());
         let mut i = 1;
         loop {
@@ -842,10 +834,7 @@ fn move_path_unique(src: &std::path::Path, dst_dir: &std::path::Path) -> std::io
     std::fs::rename(src, target)
 }
 
-fn merge_tree_into(
-    src: &std::path::Path,
-    dst: &std::path::Path,
-) -> std::io::Result<()> {
+fn merge_tree_into(src: &std::path::Path, dst: &std::path::Path) -> std::io::Result<()> {
     if !src.is_dir() {
         return Ok(());
     }
@@ -898,8 +887,7 @@ pub fn merge_related_tag_folders(
             continue;
         };
         let tags = extract_tags(name);
-        let target =
-            resolve_related_folder_name(&tags, Some(&tag_to_folder), blacklist);
+        let target = resolve_related_folder_name(&tags, Some(&tag_to_folder), blacklist);
         if !target.is_empty() && target != name && target != "_未分类" {
             plan.push((d.clone(), target));
         }
@@ -918,11 +906,7 @@ pub fn merge_related_tag_folders(
                 .file_name()
                 .map(|s| s.to_string_lossy().to_string())
                 .unwrap_or_default();
-            moves.push((
-                format!("合并目录: {old_name} → {target_name}"),
-                src,
-                dst,
-            ));
+            moves.push((format!("合并目录: {old_name} → {target_name}"), src, dst));
         }
     }
     moves
@@ -972,7 +956,11 @@ pub fn build_filename(
         return sanitize_name(name, 180);
     }
     let ext = default_extension(media_type);
-    let ty = if media_type.is_empty() { "file" } else { media_type };
+    let ty = if media_type.is_empty() {
+        "file"
+    } else {
+        media_type
+    };
     if ext.is_empty() {
         format!("{ty}_{message_id}")
     } else {
@@ -1046,7 +1034,9 @@ pub fn matches_file_formats(ext: &str, media_type: &str, formats: &serde_json::V
     };
     match formats {
         serde_json::Value::Object(map) => {
-            let Some(v) = map.get(&media_type).or_else(|| map.get(&media_type.to_lowercase()))
+            let Some(v) = map
+                .get(&media_type)
+                .or_else(|| map.get(&media_type.to_lowercase()))
             else {
                 return true;
             };
@@ -1266,11 +1256,7 @@ pub fn find_identical_file(
     dup_index: Option<&std::collections::HashMap<(String, u64), std::path::PathBuf>>,
 ) -> Option<std::path::PathBuf> {
     let name = filename.trim();
-    if name.is_empty()
-        || name.ends_with(".part")
-        || expected_size == 0
-        || dup_index.is_none()
-    {
+    if name.is_empty() || name.ends_with(".part") || expected_size == 0 || dup_index.is_none() {
         return None;
     }
     let key = (name.to_lowercase(), expected_size);
@@ -1333,15 +1319,24 @@ mod tests {
 
     #[test]
     fn tags_and_dates() {
-        assert_eq!(extract_tags("#风流狗尾巴 7.18自录 #1#2"), vec!["风流狗尾巴", "1", "2"]);
+        assert_eq!(
+            extract_tags("#风流狗尾巴 7.18自录 #1#2"),
+            vec!["风流狗尾巴", "1", "2"]
+        );
         assert_eq!(
             extract_tags("#不是仙女！！后面文案 #coco~，#死鬼，测试 #a.b #带_下划线"),
             vec!["不是仙女", "coco", "死鬼", "a", "带_下划线"]
         );
         assert_eq!(extract_date_token("#a 7.24-8.25"), Some("7.24-8.25".into()));
         assert_eq!(extract_date_token("7月18日"), Some("7.18".into()));
-        assert_eq!(resolve_date_folder("7.18", Some("VID_20260718_x.mp4")), Some("2026.7.18".into()));
-        assert_eq!(format_merged_folder_name(&["2".into(), "1".into()]), "#1 #2");
+        assert_eq!(
+            resolve_date_folder("7.18", Some("VID_20260718_x.mp4")),
+            Some("2026.7.18".into())
+        );
+        assert_eq!(
+            format_merged_folder_name(&["2".into(), "1".into()]),
+            "#1 #2"
+        );
         assert_eq!(sanitize_name("a/b:c", 120), "a_b_c");
     }
 }

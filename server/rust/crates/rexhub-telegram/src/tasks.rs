@@ -9,9 +9,9 @@ use serde_json::json;
 use tokio_util::sync::CancellationToken;
 
 use crate::db::{self, TaskPatch};
-use crate::downloader::{run_download_job, JobOutcome};
-use crate::monitor::run_monitor_task;
+use crate::downloader::{JobOutcome, run_download_job};
 use crate::monitor::MonitorCtx;
+use crate::monitor::run_monitor_task;
 pub(crate) use crate::progress::{cleanup_temp_for_group, reclaim_stray_parts};
 use crate::progress::{cleanup_temp_group, list_resumable_parts};
 use crate::{TelegramService, load_blacklist, organizer, tg::media_meta};
@@ -39,7 +39,10 @@ pub fn spawn_task(service: &TelegramService, task_id: i64) -> Result<(), String>
         let limit = cfg.max_parallel_chats.max(1) as usize;
         let mut queued_logged = false;
         loop {
-            let cur = svc.inner.active_tasks.load(std::sync::atomic::Ordering::SeqCst);
+            let cur = svc
+                .inner
+                .active_tasks
+                .load(std::sync::atomic::Ordering::SeqCst);
             if cur < limit
                 && svc
                     .inner
@@ -107,9 +110,13 @@ pub fn spawn_task(service: &TelegramService, task_id: i64) -> Result<(), String>
             svc.inner.runners.remove(&task_id);
         }
     });
-    inner
-        .runners
-        .insert(task_id, crate::RunnerHandle { cancel: token, handle });
+    inner.runners.insert(
+        task_id,
+        crate::RunnerHandle {
+            cancel: token,
+            handle,
+        },
+    );
     Ok(())
 }
 
@@ -249,7 +256,10 @@ pub(crate) async fn wait_flood(
 }
 
 fn test_placeholder(msg_id: i32, caption: &str) -> String {
-    format!("TEST_PLACEHOLDER\nmessage_id={msg_id}\ncaption={}\n", caption)
+    format!(
+        "TEST_PLACEHOLDER\nmessage_id={msg_id}\ncaption={}\n",
+        caption
+    )
 }
 
 /// 读取消息文案；相册无文案时向附近 ±12 条消息回查同 grouped_id 的 sibling。
@@ -327,21 +337,20 @@ pub(crate) async fn reorganize_group_layout(
     let gd = group_dir.to_path_buf();
     if let Ok(moves) =
         tokio::task::spawn_blocking(move || organizer::reorganize_group_to_tag_layout(&gd)).await
+        && !moves.is_empty()
     {
-        if !moves.is_empty() {
-            total += moves.len();
-            if log_moves {
-                let _ = db::append_log(
-                    pool,
-                    task_id,
-                    &format!("本地 download 已整理（{} 处）", moves.len()),
-                )
-                .await;
-            }
-            for (line, src, dst) in moves {
-                let _ = db::append_log(pool, task_id, &line).await;
-                let _ = db::rewrite_file_paths_dir_move(pool, &src, &dst).await;
-            }
+        total += moves.len();
+        if log_moves {
+            let _ = db::append_log(
+                pool,
+                task_id,
+                &format!("本地 download 已整理（{} 处）", moves.len()),
+            )
+            .await;
+        }
+        for (line, src, dst) in moves {
+            let _ = db::append_log(pool, task_id, &line).await;
+            let _ = db::rewrite_file_paths_dir_move(pool, &src, &dst).await;
         }
     }
     let temp_group = download_root
@@ -399,12 +408,7 @@ fn schedule_failed_retry(service: &TelegramService, task_id: i64) {
         if failed <= 0 {
             return;
         }
-        let _ = db::append_log(
-            pool,
-            task_id,
-            &format!("定时自动重试 {failed} 条未完成项"),
-        )
-        .await;
+        let _ = db::append_log(pool, task_id, &format!("定时自动重试 {failed} 条未完成项")).await;
         let _ = db::patch_task(
             pool,
             task_id,
@@ -436,7 +440,6 @@ pub(crate) fn parse_date_bound(s: &str) -> Option<String> {
         .ok()
         .map(|d| d.format("%Y-%m-%d").to_string())
 }
-
 
 fn complete_existing(
     group_dir: &Path,
@@ -471,12 +474,8 @@ pub(crate) fn plan_download_target(
     meta: &crate::tg::MediaMeta,
     msg_id: i32,
 ) -> TargetPlan {
-    let filename = organizer::build_filename(
-        meta.filename.as_deref(),
-        caption,
-        &meta.media_type,
-        msg_id,
-    );
+    let filename =
+        organizer::build_filename(meta.filename.as_deref(), caption, &meta.media_type, msg_id);
     let msg_tags = organizer::extract_tags(caption);
     let tag_dir = if tag_folder_map.is_empty() {
         organizer::resolve_related_folder_name(&msg_tags, None, blacklist)
@@ -506,7 +505,6 @@ pub(crate) struct Counters {
     pub(crate) failed: i64,
     pub(crate) skipped: i64,
 }
-
 
 #[allow(clippy::too_many_arguments)]
 pub(crate) async fn apply_outcome(
@@ -614,7 +612,9 @@ async fn priority_resume(
     delay_max: f64,
     extra_ids: &[i64],
 ) -> bool {
-    let rows = db::list_resume_rows(pool, task_id).await.unwrap_or_default();
+    let rows = db::list_resume_rows(pool, task_id)
+        .await
+        .unwrap_or_default();
     let mut by_id: HashMap<i64, (String, String, String, u64)> = HashMap::new();
     let mut ordered: Vec<i64> = Vec::new();
     let mut seen: HashSet<i64> = HashSet::new();
@@ -635,13 +635,19 @@ async fn priority_resume(
     // 索引已命中但尚未下载的消息（如历史跳过项、文案回填命中）
     let mut extra_added = 0usize;
     for mid in extra_ids {
-        if seen.contains(mid) || db::is_message_done(pool, task_id, *mid).await.unwrap_or(false) {
+        if seen.contains(mid)
+            || db::is_message_done(pool, task_id, *mid)
+                .await
+                .unwrap_or(false)
+        {
             continue;
         }
         seen.insert(*mid);
         ordered.push(*mid);
         extra_added += 1;
-        by_id.entry(*mid).or_insert_with(|| (String::new(), String::new(), String::new(), 0));
+        by_id
+            .entry(*mid)
+            .or_insert_with(|| (String::new(), String::new(), String::new(), 0));
     }
     // 收集临时目录里可续传的 .part 残留
     let parts = list_resumable_parts(&service.inner.download_root, group_dir);
@@ -656,7 +662,8 @@ async fn priority_resume(
             }
         }
         if !need_bases.is_empty()
-            && let Ok(mapped) = db::map_basenames_to_undone_message_ids(pool, task_id, &need_bases).await
+            && let Ok(mapped) =
+                db::map_basenames_to_undone_message_ids(pool, task_id, &need_bases).await
         {
             part_mids.extend(mapped.values().copied());
         }
@@ -664,7 +671,10 @@ async fn priority_resume(
             if seen.contains(&mid) {
                 continue;
             }
-            if db::is_message_done(pool, task_id, mid).await.unwrap_or(false) {
+            if db::is_message_done(pool, task_id, mid)
+                .await
+                .unwrap_or(false)
+            {
                 continue;
             }
             let _ = db::mark_downloaded(
@@ -683,7 +693,9 @@ async fn priority_resume(
             .await;
             seen.insert(mid);
             ordered.push(mid);
-            by_id.entry(mid).or_insert_with(|| (String::new(), String::new(), String::new(), 0));
+            by_id
+                .entry(mid)
+                .or_insert_with(|| (String::new(), String::new(), String::new(), 0));
         }
     }
     if ordered.is_empty() {
@@ -699,12 +711,7 @@ async fn priority_resume(
     )
     .await;
     if extra_added > 0 {
-        let _ = db::append_log(
-            pool,
-            task_id,
-            &format!("索引命中待补下 {extra_added} 条"),
-        )
-        .await;
+        let _ = db::append_log(pool, task_id, &format!("索引命中待补下 {extra_added} 条")).await;
     }
     let mut reserved: HashSet<PathBuf> = HashSet::new();
     let mut jobs: tokio::task::JoinSet<JobOutcome> = tokio::task::JoinSet::new();
@@ -714,7 +721,7 @@ async fn priority_resume(
             break;
         }
         let id32: Vec<i32> = chunk.iter().map(|&v| v as i32).collect();
-        let msgs = match client.get_messages_by_id(peer_ref.clone(), &id32).await {
+        let msgs = match client.get_messages_by_id(peer_ref, &id32).await {
             Ok(m) => m,
             Err(e) => {
                 let err_s = e.to_string();
@@ -722,13 +729,15 @@ async fn priority_resume(
                     if !wait_flood(service, pool, task_id, chat_title, sec, token).await {
                         break;
                     }
-                    if let Ok(m) = client.get_messages_by_id(peer_ref.clone(), &id32).await {
+                    if let Ok(m) = client.get_messages_by_id(peer_ref, &id32).await {
                         m
                     } else {
                         continue;
                     }
                 } else {
-                    let _ = db::append_log(pool, task_id, &format!("优先续传读取消息失败：{err_s}")).await;
+                    let _ =
+                        db::append_log(pool, task_id, &format!("优先续传读取消息失败：{err_s}"))
+                            .await;
                     continue;
                 }
             }
@@ -745,10 +754,8 @@ async fn priority_resume(
             let Some(meta_now) = media_meta(msg) else {
                 continue;
             };
-            let (stored_path, stored_name, stored_type, stored_size) = by_id
-                .get(mid)
-                .cloned()
-                .unwrap_or_default();
+            let (stored_path, stored_name, stored_type, stored_size) =
+                by_id.get(mid).cloned().unwrap_or_default();
             let mut meta = meta_now.clone();
             if !stored_type.is_empty() {
                 meta.media_type = stored_type.clone();
@@ -756,19 +763,20 @@ async fn priority_resume(
             if stored_size > 0 {
                 meta.size = stored_size;
             }
-            let caption = resolve_caption(
-                pool,
-                chat_id,
-                client,
-                peer_ref.clone(),
-                msg,
-                &mut album_caps,
-            )
-            .await;
+            let caption =
+                resolve_caption(pool, chat_id, client, peer_ref, msg, &mut album_caps).await;
             let (dest, filename, parts) = if !stored_path.trim().is_empty() {
                 let dest = PathBuf::from(&stored_path);
                 let filename = if stored_name.trim().is_empty() {
-                    plan_download_target(group_dir, tag_folder_map, blacklist, &caption, &meta, msg.id()).filename
+                    plan_download_target(
+                        group_dir,
+                        tag_folder_map,
+                        blacklist,
+                        &caption,
+                        &meta,
+                        msg.id(),
+                    )
+                    .filename
                 } else {
                     stored_name.clone()
                 };
@@ -801,7 +809,10 @@ async fn priority_resume(
                 let _ = tokio::fs::create_dir_all(parent).await;
             }
             let dest_str = dest.to_string_lossy().to_string();
-            if db::is_message_done(pool, task_id, *mid).await.unwrap_or(false) {
+            if db::is_message_done(pool, task_id, *mid)
+                .await
+                .unwrap_or(false)
+            {
                 continue;
             }
             let _ = db::mark_downloaded(
@@ -949,7 +960,9 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
         .join(organizer::sanitize_name(&chat_title, 120));
     let _ = tokio::fs::create_dir_all(&group_dir).await;
     let _ = reclaim_stray_parts(&service.inner.download_root, &group_dir);
-    if let Ok((n, pruned)) = db::sync_local_completed_from_dir(&pool, &task.chat_id, &group_dir).await {
+    if let Ok((n, pruned)) =
+        db::sync_local_completed_from_dir(&pool, &task.chat_id, &group_dir).await
+    {
         if n > 0 {
             let _ = db::append_log(
                 &pool,
@@ -977,7 +990,9 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
     )
     .await;
     // 清理已完成正式文件对应的冗余 .part 与零字节残留
-    let done_names = db::list_done_basenames(&pool, task_id).await.unwrap_or_default();
+    let done_names = db::list_done_basenames(&pool, task_id)
+        .await
+        .unwrap_or_default();
     let _ = cleanup_temp_group(&service.inner.download_root, &group_dir, &done_names);
 
     let blacklist = load_blacklist(&service.inner.state).await;
@@ -1012,11 +1027,8 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
         task.tag_match_mode.clone()
     };
     if !include_tags.is_empty() {
-        let expanded = organizer::expand_tags_via_cooccurrence(
-            &include_tags,
-            &index_groups,
-            &blacklist,
-        );
+        let expanded =
+            organizer::expand_tags_via_cooccurrence(&include_tags, &index_groups, &blacklist);
         if expanded.len() > include_tags.len() {
             let extra: Vec<String> = expanded
                 .iter()
@@ -1070,7 +1082,7 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
             task: task.clone(),
             task_id,
             client: client.clone(),
-            peer_ref: peer_ref.clone(),
+            peer_ref,
             chat_title: chat_title.clone(),
             group_dir: group_dir.clone(),
             blacklist: blacklist.clone(),
@@ -1096,9 +1108,17 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
         task_id,
         &format!(
             "开始{}任务 · {} · 顺序{}",
-            if task.processed_count > 0 { "继续" } else { "下载" },
+            if task.processed_count > 0 {
+                "继续"
+            } else {
+                "下载"
+            },
             chat_title,
-            if newest_first { "最新优先" } else { "从旧到新" }
+            if newest_first {
+                "最新优先"
+            } else {
+                "从旧到新"
+            }
         ),
     )
     .await;
@@ -1122,9 +1142,7 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
     // 优先续传 failed/partial、可续传 .part，以及索引已命中但尚未下载的消息
     // （仅在续跑已有游标时补下历史遗漏，避免新任务绕过流式顺序扫描）
     let mut seed_ids: Vec<i64> = Vec::new();
-    if last_message_id > 0
-        && (!include_tags.is_empty() || !keywords.is_empty())
-        && !task.test_mode
+    if last_message_id > 0 && (!include_tags.is_empty() || !keywords.is_empty()) && !task.test_mode
     {
         let mt: Vec<String> = media_types.iter().cloned().collect();
         if let Ok(rows) = db::list_index_gap_rows(
@@ -1175,7 +1193,7 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
             &pool,
             task_id,
             &client,
-            peer_ref.clone(),
+            peer_ref,
             &group_dir,
             &task.chat_id,
             &chat_title,
@@ -1199,7 +1217,7 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
         if stopped_by_cancel || media_failed {
             break;
         }
-        let mut iter = client.iter_messages(peer_ref.clone());
+        let mut iter = client.iter_messages(peer_ref);
         if !newest_first {
             iter = iter.reverse(true);
             if last_message_id > 0 {
@@ -1210,279 +1228,159 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
         }
         let mut need_rescan = false;
         loop {
-        if token.is_cancelled() {
-            stopped_by_cancel = true;
-            break;
-        }
-        if let Some(deadline) = test_deadline
-            && std::time::Instant::now() >= deadline
-        {
-            test_expired = true;
-            break 'scan;
-        }
-        if let Some(limit) = cur_max_messages
-            && counters.downloaded - downloaded_start >= limit
-        {
-            hit_max_limit = true;
-            break 'scan;
-        }
-        let msg = match tokio::select! {
-            _ = token.cancelled() => { stopped_by_cancel = true; break 'scan; }
-            r = iter.next() => r,
-        } {
-            Ok(Some(m)) => m,
-            Ok(None) => break,
-            Err(e) => {
-                let err_s = e.to_string();
-                if let Some(sec) = crate::tg::parse_flood_wait(&err_s) {
-                    // 先结算在途下载，再按上限等待后从游标续扫
-                    while let Some(res) = jobs.join_next().await {
-                        if let Ok(outcome) = res {
-                            apply_outcome(
-                                &pool,
-                                task_id,
-                                &task.chat_id,
-                                &chat_title,
-                                outcome,
-                                &mut counters,
-                                last_message_id,
-                                "已下载",
-                            )
-                            .await;
+            if token.is_cancelled() {
+                stopped_by_cancel = true;
+                break;
+            }
+            if let Some(deadline) = test_deadline
+                && std::time::Instant::now() >= deadline
+            {
+                test_expired = true;
+                break 'scan;
+            }
+            if let Some(limit) = cur_max_messages
+                && counters.downloaded - downloaded_start >= limit
+            {
+                hit_max_limit = true;
+                break 'scan;
+            }
+            let msg = match tokio::select! {
+                _ = token.cancelled() => { stopped_by_cancel = true; break 'scan; }
+                r = iter.next() => r,
+            } {
+                Ok(Some(m)) => m,
+                Ok(None) => break,
+                Err(e) => {
+                    let err_s = e.to_string();
+                    if let Some(sec) = crate::tg::parse_flood_wait(&err_s) {
+                        // 先结算在途下载，再按上限等待后从游标续扫
+                        while let Some(res) = jobs.join_next().await {
+                            if let Ok(outcome) = res {
+                                apply_outcome(
+                                    &pool,
+                                    task_id,
+                                    &task.chat_id,
+                                    &chat_title,
+                                    outcome,
+                                    &mut counters,
+                                    last_message_id,
+                                    "已下载",
+                                )
+                                .await;
+                            }
                         }
+                        let _ = db::patch_task(
+                            &pool,
+                            task_id,
+                            &TaskPatch {
+                                last_message_id: Some(last_message_id),
+                                processed_count: Some(counters.processed),
+                                downloaded_count: Some(counters.downloaded),
+                                failed_count: Some(counters.failed),
+                                skipped_count: Some(counters.skipped),
+                                ..Default::default()
+                            },
+                        )
+                        .await;
+                        if !wait_flood(&service, &pool, task_id, &chat_title, sec, &token).await {
+                            stopped_by_cancel = true;
+                            break 'scan;
+                        }
+                        need_rescan = true;
+                        break;
                     }
+                    media_failed = true;
+                    let _ = db::append_log(&pool, task_id, &format!("读取消息失败：{err_s}")).await;
                     let _ = db::patch_task(
                         &pool,
                         task_id,
                         &TaskPatch {
-                            last_message_id: Some(last_message_id),
-                            processed_count: Some(counters.processed),
-                            downloaded_count: Some(counters.downloaded),
-                            failed_count: Some(counters.failed),
-                            skipped_count: Some(counters.skipped),
+                            status: Some("failed".into()),
+                            last_error: Some(format!("读取消息失败：{err_s}")),
                             ..Default::default()
                         },
                     )
                     .await;
-                    if !wait_flood(&service, &pool, task_id, &chat_title, sec, &token).await {
-                        stopped_by_cancel = true;
-                        break 'scan;
-                    }
-                    need_rescan = true;
+                    break 'scan;
+                }
+            };
+            let mid = msg.id() as i64;
+            if newest_first {
+                if last_message_id > 0 && mid >= last_message_id {
                     break;
                 }
-                media_failed = true;
-                let _ = db::append_log(&pool, task_id, &format!("读取消息失败：{err_s}")).await;
-                let _ = db::patch_task(
-                    &pool,
-                    task_id,
-                    &TaskPatch {
-                        status: Some("failed".into()),
-                        last_error: Some(format!("读取消息失败：{err_s}")),
-                        ..Default::default()
-                    },
-                )
-                .await;
-                break 'scan;
+            } else if last_message_id > 0 && mid <= last_message_id {
+                continue;
             }
-        };
-        let mid = msg.id() as i64;
-        if newest_first {
-            if last_message_id > 0 && mid >= last_message_id {
-                break;
+            if cur_start_message_id > 0 && mid < cur_start_message_id {
+                last_message_id = mid;
+                continue;
             }
-        } else if last_message_id > 0 && mid <= last_message_id {
-            continue;
-        }
-        if cur_start_message_id > 0 && mid < cur_start_message_id {
-            last_message_id = mid;
-            continue;
-        }
-        if let Some(end) = cur_end_message_id {
-            if mid > end {
+            if let Some(end) = cur_end_message_id
+                && mid > end
+            {
                 if !newest_first {
                     last_message_id = mid;
                 }
                 continue;
             }
-        }
-        tick += 1;
-        if (tick % 25 == 0 || last_reload.elapsed() >= Duration::from_secs(3))
-            && let Ok(Some(fresh)) = db::get_task(&pool, task_id).await
-        {
-            last_reload = std::time::Instant::now();
-            concurrency = fresh.concurrency.clamp(1, 8) as usize;
-            delay_min = fresh.delay_min.max(0.0);
-            delay_max = fresh.delay_max.max(delay_min);
-            cur_file_formats = fresh.file_formats.clone();
-            cur_min_file_bytes = fresh.min_file_bytes;
-            cur_max_file_bytes = fresh.max_file_bytes;
-            cur_max_messages = fresh.max_messages.filter(|v| *v > 0);
-            cur_start_message_id = fresh.start_message_id;
-            cur_end_message_id = fresh.end_message_id;
-            start_date = fresh.start_date.as_deref().and_then(parse_date_bound);
-            end_date = fresh.end_date.as_deref().and_then(parse_date_bound);
-            let mut new_tags = organizer::normalize_tag_list(&fresh.include_tags);
-            let new_kws = organizer::normalize_keyword_list(&fresh.caption_keywords);
-            let mut new_mode = if fresh.tag_match_mode.is_empty() {
-                "any".to_string()
-            } else {
-                fresh.tag_match_mode.clone()
-            };
-            if !new_tags.is_empty() {
-                let expanded = organizer::expand_tags_via_cooccurrence(
-                    &new_tags,
-                    &index_groups,
-                    &blacklist,
-                );
-                if expanded.len() > new_tags.len() {
-                    new_tags = expanded;
-                    new_mode = "any".to_string();
+            tick += 1;
+            if (tick % 25 == 0 || last_reload.elapsed() >= Duration::from_secs(3))
+                && let Ok(Some(fresh)) = db::get_task(&pool, task_id).await
+            {
+                last_reload = std::time::Instant::now();
+                concurrency = fresh.concurrency.clamp(1, 8) as usize;
+                delay_min = fresh.delay_min.max(0.0);
+                delay_max = fresh.delay_max.max(delay_min);
+                cur_file_formats = fresh.file_formats.clone();
+                cur_min_file_bytes = fresh.min_file_bytes;
+                cur_max_file_bytes = fresh.max_file_bytes;
+                cur_max_messages = fresh.max_messages.filter(|v| *v > 0);
+                cur_start_message_id = fresh.start_message_id;
+                cur_end_message_id = fresh.end_message_id;
+                start_date = fresh.start_date.as_deref().and_then(parse_date_bound);
+                end_date = fresh.end_date.as_deref().and_then(parse_date_bound);
+                let mut new_tags = organizer::normalize_tag_list(&fresh.include_tags);
+                let new_kws = organizer::normalize_keyword_list(&fresh.caption_keywords);
+                let mut new_mode = if fresh.tag_match_mode.is_empty() {
+                    "any".to_string()
+                } else {
+                    fresh.tag_match_mode.clone()
+                };
+                if !new_tags.is_empty() {
+                    let expanded = organizer::expand_tags_via_cooccurrence(
+                        &new_tags,
+                        &index_groups,
+                        &blacklist,
+                    );
+                    if expanded.len() > new_tags.len() {
+                        new_tags = expanded;
+                        new_mode = "any".to_string();
+                    }
+                }
+                let new_media: HashSet<String> = fresh
+                    .media_types
+                    .as_array()
+                    .map(|arr| {
+                        arr.iter()
+                            .filter_map(|v| v.as_str())
+                            .map(|s| s.to_lowercase())
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                if new_tags != include_tags
+                    || new_kws != keywords
+                    || new_mode != tag_mode
+                    || new_media != media_types
+                {
+                    include_tags = new_tags;
+                    keywords = new_kws;
+                    tag_mode = new_mode;
+                    media_types = new_media;
+                    let _ = db::append_log(&pool, task_id, "任务设置已更新并热生效").await;
                 }
             }
-            let new_media: HashSet<String> = fresh
-                .media_types
-                .as_array()
-                .map(|arr| {
-                    arr.iter()
-                        .filter_map(|v| v.as_str())
-                        .map(|s| s.to_lowercase())
-                        .collect()
-                })
-                .unwrap_or_default();
-            if new_tags != include_tags
-                || new_kws != keywords
-                || new_mode != tag_mode
-                || new_media != media_types
-            {
-                include_tags = new_tags;
-                keywords = new_kws;
-                tag_mode = new_mode;
-                media_types = new_media;
-                let _ = db::append_log(&pool, task_id, "任务设置已更新并热生效").await;
-            }
-        }
-        if tick % 100 == 0 {
-            let _ = db::patch_task(
-                &pool,
-                task_id,
-                &TaskPatch {
-                    last_message_id: Some(last_message_id),
-                    processed_count: Some(counters.processed),
-                    downloaded_count: Some(counters.downloaded),
-                    failed_count: Some(counters.failed),
-                    skipped_count: Some(counters.skipped),
-                    ..Default::default()
-                },
-            )
-            .await;
-        }
-
-        let ts = msg.date().as_second();
-        let day = date_key(ts);
-        if let Some(ref sd) = start_date
-            && &day < sd
-        {
-            last_message_id = mid;
-            counters.skipped += 1;
-            continue;
-        }
-        if let Some(ref ed) = end_date
-            && &day > ed
-        {
-            last_message_id = mid;
-            counters.skipped += 1;
-            continue;
-        }
-
-        let Some(meta) = media_meta(&msg) else {
-            last_message_id = mid;
-            counters.skipped += 1;
-            continue;
-        };
-        if !media_types.is_empty() && !media_types.contains(&meta.media_type.to_lowercase()) {
-            last_message_id = mid;
-            counters.skipped += 1;
-            continue;
-        }
-        if !organizer::matches_file_formats(&meta.ext, &meta.media_type, &cur_file_formats) {
-            last_message_id = mid;
-            counters.skipped += 1;
-            continue;
-        }
-        if !organizer::matches_file_size(
-            meta.size,
-            cur_min_file_bytes.max(0) as u64,
-            cur_max_file_bytes.max(0) as u64,
-        ) {
-            last_message_id = mid;
-            counters.skipped += 1;
-            continue;
-        }
-        let caption = resolve_caption(
-            &pool,
-            &task.chat_id,
-            &client,
-            peer_ref.clone(),
-            &msg,
-            &mut album_captions,
-        )
-        .await;
-        if !organizer::matches_include_tags(&caption, &include_tags, &tag_mode, &blacklist) {
-            last_message_id = mid;
-            counters.skipped += 1;
-            continue;
-        }
-        if !organizer::matches_keywords(&caption, &keywords, &tag_mode) {
-            last_message_id = mid;
-            counters.skipped += 1;
-            continue;
-        }
-        let plan = plan_download_target(
-            &group_dir,
-            &tag_folder_map,
-            &blacklist,
-            &caption,
-            &meta,
-            msg.id(),
-        );
-        let filename = plan.filename.clone();
-        // 任务内已完成 / 群组已完成 / 本地已有文件：复用路径并记录 done
-        let already_done = db::is_message_done(&pool, task_id, mid)
-            .await
-            .unwrap_or(false);
-        let chat_completed = db::get_chat_completed_path(&pool, &task.chat_id, mid)
-            .await
-            .ok()
-            .flatten();
-        if already_done || chat_completed.is_some() {
-            last_message_id = mid;
-            let reuse = chat_completed
-                .as_ref()
-                .and_then(|p| p.as_deref())
-                .and_then(|p| complete_existing(&group_dir, Some(p), mid, meta.size))
-                .or_else(|| complete_existing(&group_dir, None, mid, meta.size));
-            counters.processed += 1;
-            counters.skipped += 1;
-            let path_str = reuse
-                .as_ref()
-                .map(|p| p.to_string_lossy().to_string())
-                .unwrap_or_default();
-            let _ = db::mark_downloaded(
-                &pool,
-                task_id,
-                mid,
-                &task.chat_id,
-                &chat_title,
-                &filename,
-                &path_str,
-                &meta.media_type,
-                meta.size as i64,
-                "done",
-                None,
-            )
-            .await;
-            if counters.processed % 25 == 0 {
+            if tick % 100 == 0 {
                 let _ = db::patch_task(
                     &pool,
                     task_id,
@@ -1497,97 +1395,277 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
                 )
                 .await;
             }
-            continue;
-        }
-        let msg_tags = plan.msg_tags.clone();
-        if !msg_tags.is_empty() {
-            runtime_groups.push(msg_tags.clone());
-        }
-        let parts = plan.parts.clone();
-        let dir = plan.dir.clone();
-        let dest = plan.dest.clone();
-        let existed_complete = plan.existed_complete;
-        if existed_complete {
-            last_message_id = mid;
-            counters.processed += 1;
-            counters.skipped += 1;
-            let dest_str = dest.to_string_lossy().to_string();
-            let _ = db::mark_downloaded(
-                &pool,
-                task_id,
-                mid,
-                &task.chat_id,
-                &chat_title,
-                &filename,
-                &dest_str,
-                &meta.media_type,
-                meta.size as i64,
-                "done",
-                None,
-            )
-            .await;
-            continue;
-        }
-        reserved_paths.insert(dest.clone());
-        let _ = tokio::fs::create_dir_all(&dir).await;
-        let dest_str = dest.to_string_lossy().to_string();
-        last_message_id = mid;
 
-        let delay = if delay_max > delay_min {
-            let seed = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.subsec_nanos() as f64 / 1e9)
-                .unwrap_or(0.5);
-            delay_min + (delay_max - delay_min) * seed
-        } else {
-            delay_min
-        };
+            let ts = msg.date().as_second();
+            let day = date_key(ts);
+            if let Some(ref sd) = start_date
+                && &day < sd
+            {
+                last_message_id = mid;
+                counters.skipped += 1;
+                continue;
+            }
+            if let Some(ref ed) = end_date
+                && &day > ed
+            {
+                last_message_id = mid;
+                counters.skipped += 1;
+                continue;
+            }
 
-        if task.test_mode {
-            let body = test_placeholder(msg.id(), &caption);
-            let outcome = JobOutcome {
-                msg_id: msg.id(),
-                filename: filename.clone(),
-                dest: dest_str.clone(),
-                media_type: meta.media_type.clone(),
-                size: meta.size as i64,
-                parts: parts.clone(),
-                result: match tokio::fs::write(&dest, body.as_bytes()).await {
-                    Ok(_) => Ok(body.len() as u64),
-                    Err(e) => Err(format!("写入测试占位失败：{e}")),
-                },
+            let Some(meta) = media_meta(&msg) else {
+                last_message_id = mid;
+                counters.skipped += 1;
+                continue;
             };
-            apply_outcome(
+            if !media_types.is_empty() && !media_types.contains(&meta.media_type.to_lowercase()) {
+                last_message_id = mid;
+                counters.skipped += 1;
+                continue;
+            }
+            if !organizer::matches_file_formats(&meta.ext, &meta.media_type, &cur_file_formats) {
+                last_message_id = mid;
+                counters.skipped += 1;
+                continue;
+            }
+            if !organizer::matches_file_size(
+                meta.size,
+                cur_min_file_bytes.max(0) as u64,
+                cur_max_file_bytes.max(0) as u64,
+            ) {
+                last_message_id = mid;
+                counters.skipped += 1;
+                continue;
+            }
+            let caption = resolve_caption(
                 &pool,
-                task_id,
                 &task.chat_id,
-                &chat_title,
-                outcome,
-                &mut counters,
-                last_message_id,
-                "测试占位",
+                &client,
+                peer_ref,
+                &msg,
+                &mut album_captions,
             )
             .await;
-        } else {
-            // 下载前登记 partial，暂停/崩溃后下次启动优先续传
-            let _ = db::mark_downloaded(
-                &pool,
-                task_id,
-                mid,
-                &task.chat_id,
-                &chat_title,
-                &filename,
-                &dest_str,
-                &meta.media_type,
-                meta.size as i64,
-                "partial",
-                Some("downloading"),
-            )
-            .await;
-            // 热改并发：并发调小时先结算已有在途任务，再提交新任务
-            while jobs.len() >= concurrency {
-                if let Some(res) = jobs.join_next().await {
-                    if let Ok(outcome) = res {
+            if !organizer::matches_include_tags(&caption, &include_tags, &tag_mode, &blacklist) {
+                last_message_id = mid;
+                counters.skipped += 1;
+                continue;
+            }
+            if !organizer::matches_keywords(&caption, &keywords, &tag_mode) {
+                last_message_id = mid;
+                counters.skipped += 1;
+                continue;
+            }
+            let plan = plan_download_target(
+                &group_dir,
+                &tag_folder_map,
+                &blacklist,
+                &caption,
+                &meta,
+                msg.id(),
+            );
+            let filename = plan.filename.clone();
+            // 任务内已完成 / 群组已完成 / 本地已有文件：复用路径并记录 done
+            let already_done = db::is_message_done(&pool, task_id, mid)
+                .await
+                .unwrap_or(false);
+            let chat_completed = db::get_chat_completed_path(&pool, &task.chat_id, mid)
+                .await
+                .ok()
+                .flatten();
+            if already_done || chat_completed.is_some() {
+                last_message_id = mid;
+                let reuse = chat_completed
+                    .as_ref()
+                    .and_then(|p| p.as_deref())
+                    .and_then(|p| complete_existing(&group_dir, Some(p), mid, meta.size))
+                    .or_else(|| complete_existing(&group_dir, None, mid, meta.size));
+                counters.processed += 1;
+                counters.skipped += 1;
+                let path_str = reuse
+                    .as_ref()
+                    .map(|p| p.to_string_lossy().to_string())
+                    .unwrap_or_default();
+                let _ = db::mark_downloaded(
+                    &pool,
+                    task_id,
+                    mid,
+                    &task.chat_id,
+                    &chat_title,
+                    &filename,
+                    &path_str,
+                    &meta.media_type,
+                    meta.size as i64,
+                    "done",
+                    None,
+                )
+                .await;
+                if counters.processed % 25 == 0 {
+                    let _ = db::patch_task(
+                        &pool,
+                        task_id,
+                        &TaskPatch {
+                            last_message_id: Some(last_message_id),
+                            processed_count: Some(counters.processed),
+                            downloaded_count: Some(counters.downloaded),
+                            failed_count: Some(counters.failed),
+                            skipped_count: Some(counters.skipped),
+                            ..Default::default()
+                        },
+                    )
+                    .await;
+                }
+                continue;
+            }
+            let msg_tags = plan.msg_tags.clone();
+            if !msg_tags.is_empty() {
+                runtime_groups.push(msg_tags.clone());
+            }
+            let parts = plan.parts.clone();
+            let dir = plan.dir.clone();
+            let dest = plan.dest.clone();
+            let existed_complete = plan.existed_complete;
+            if existed_complete {
+                last_message_id = mid;
+                counters.processed += 1;
+                counters.skipped += 1;
+                let dest_str = dest.to_string_lossy().to_string();
+                let _ = db::mark_downloaded(
+                    &pool,
+                    task_id,
+                    mid,
+                    &task.chat_id,
+                    &chat_title,
+                    &filename,
+                    &dest_str,
+                    &meta.media_type,
+                    meta.size as i64,
+                    "done",
+                    None,
+                )
+                .await;
+                continue;
+            }
+            reserved_paths.insert(dest.clone());
+            let _ = tokio::fs::create_dir_all(&dir).await;
+            let dest_str = dest.to_string_lossy().to_string();
+            last_message_id = mid;
+
+            let delay = if delay_max > delay_min {
+                let seed = std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.subsec_nanos() as f64 / 1e9)
+                    .unwrap_or(0.5);
+                delay_min + (delay_max - delay_min) * seed
+            } else {
+                delay_min
+            };
+
+            if task.test_mode {
+                let body = test_placeholder(msg.id(), &caption);
+                let outcome = JobOutcome {
+                    msg_id: msg.id(),
+                    filename: filename.clone(),
+                    dest: dest_str.clone(),
+                    media_type: meta.media_type.clone(),
+                    size: meta.size as i64,
+                    parts: parts.clone(),
+                    result: match tokio::fs::write(&dest, body.as_bytes()).await {
+                        Ok(_) => Ok(body.len() as u64),
+                        Err(e) => Err(format!("写入测试占位失败：{e}")),
+                    },
+                };
+                apply_outcome(
+                    &pool,
+                    task_id,
+                    &task.chat_id,
+                    &chat_title,
+                    outcome,
+                    &mut counters,
+                    last_message_id,
+                    "测试占位",
+                )
+                .await;
+            } else {
+                // 下载前登记 partial，暂停/崩溃后下次启动优先续传
+                let _ = db::mark_downloaded(
+                    &pool,
+                    task_id,
+                    mid,
+                    &task.chat_id,
+                    &chat_title,
+                    &filename,
+                    &dest_str,
+                    &meta.media_type,
+                    meta.size as i64,
+                    "partial",
+                    Some("downloading"),
+                )
+                .await;
+                // 热改并发：并发调小时先结算已有在途任务，再提交新任务
+                while jobs.len() >= concurrency {
+                    if let Some(res) = jobs.join_next().await {
+                        if let Ok(outcome) = res {
+                            apply_outcome(
+                                &pool,
+                                task_id,
+                                &task.chat_id,
+                                &chat_title,
+                                outcome,
+                                &mut counters,
+                                last_message_id,
+                                "已下载",
+                            )
+                            .await;
+                        }
+                    } else {
+                        break;
+                    }
+                }
+                if concurrency <= 1 {
+                    let outcome = run_download_job(
+                        service.clone(),
+                        client.clone(),
+                        task_id,
+                        chat_title.clone(),
+                        msg.clone(),
+                        dest.clone(),
+                        filename.clone(),
+                        meta.clone(),
+                        parts.clone(),
+                        token.clone(),
+                        delay,
+                    )
+                    .await;
+                    apply_outcome(
+                        &pool,
+                        task_id,
+                        &task.chat_id,
+                        &chat_title,
+                        outcome,
+                        &mut counters,
+                        last_message_id,
+                        "已下载",
+                    )
+                    .await;
+                } else {
+                    jobs.spawn(run_download_job(
+                        service.clone(),
+                        client.clone(),
+                        task_id,
+                        chat_title.clone(),
+                        msg.clone(),
+                        dest.clone(),
+                        filename.clone(),
+                        meta.clone(),
+                        parts.clone(),
+                        token.clone(),
+                        delay,
+                    ));
+                    if jobs.len() >= concurrency
+                        && let Some(res) = jobs.join_next().await
+                        && let Ok(outcome) = res
+                    {
                         apply_outcome(
                             &pool,
                             task_id,
@@ -1600,72 +1678,12 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
                         )
                         .await;
                     }
-                } else {
-                    break;
                 }
             }
-            if concurrency <= 1 {
-                let outcome = run_download_job(
-                    service.clone(),
-                    client.clone(),
-                    task_id,
-                    chat_title.clone(),
-                    msg.clone(),
-                    dest.clone(),
-                    filename.clone(),
-                    meta.clone(),
-                    parts.clone(),
-                    token.clone(),
-                    delay,
-                )
-                .await;
-                apply_outcome(
-                    &pool,
-                    task_id,
-                    &task.chat_id,
-                    &chat_title,
-                    outcome,
-                    &mut counters,
-                    last_message_id,
-                    "已下载",
-                )
-                .await;
-            } else {
-                jobs.spawn(run_download_job(
-                    service.clone(),
-                    client.clone(),
-                    task_id,
-                    chat_title.clone(),
-                    msg.clone(),
-                    dest.clone(),
-                    filename.clone(),
-                    meta.clone(),
-                    parts.clone(),
-                    token.clone(),
-                    delay,
-                ));
-                if jobs.len() >= concurrency
-                    && let Some(res) = jobs.join_next().await
-                    && let Ok(outcome) = res
-                {
-                    apply_outcome(
-                        &pool,
-                        task_id,
-                        &task.chat_id,
-                        &chat_title,
-                        outcome,
-                        &mut counters,
-                        last_message_id,
-                        "已下载",
-                    )
-                    .await;
-                }
+            if token.is_cancelled() {
+                stopped_by_cancel = true;
+                break 'scan;
             }
-        }
-        if token.is_cancelled() {
-            stopped_by_cancel = true;
-            break 'scan;
-        }
         }
         if need_rescan {
             continue 'scan;
@@ -1766,9 +1784,13 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
         &service.inner.download_root,
         group_dir.file_name().and_then(|s| s.to_str()).unwrap_or(""),
     );
-    let done_names = db::list_done_basenames(&pool, task_id).await.unwrap_or_default();
+    let done_names = db::list_done_basenames(&pool, task_id)
+        .await
+        .unwrap_or_default();
     let _ = cleanup_temp_group(&service.inner.download_root, &group_dir, &done_names);
-    let failed_now = db::count_failed(&pool, task_id).await.unwrap_or(counters.failed);
+    let failed_now = db::count_failed(&pool, task_id)
+        .await
+        .unwrap_or(counters.failed);
     counters.failed = failed_now;
     let _ = db::append_log(
         &pool,
@@ -1851,7 +1873,12 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
     .await;
     if hit_max_limit {
         let limit = cur_max_messages.unwrap_or(0);
-        let _ = db::append_log(&pool, task_id, &format!("已达上限 {limit} 个文件，任务完成")).await;
+        let _ = db::append_log(
+            &pool,
+            task_id,
+            &format!("已达上限 {limit} 个文件，任务完成"),
+        )
+        .await;
     } else {
         let _ = db::append_log(&pool, task_id, "任务完成").await;
     }

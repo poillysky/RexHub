@@ -30,9 +30,9 @@ const DOWNLOAD_CHUNK_SIZE: u64 = 512 * 1024;
 
 fn part_path_for(download_root: &Path, dest: &Path) -> PathBuf {
     let temp_root = download_root.with_file_name("telegram-temp");
-    let rel = dest.strip_prefix(download_root).unwrap_or_else(|_| {
-        Path::new(dest.file_name().unwrap_or_default())
-    });
+    let rel = dest
+        .strip_prefix(download_root)
+        .unwrap_or_else(|_| Path::new(dest.file_name().unwrap_or_default()));
     let mut part = temp_root.join(rel);
     let name = part
         .file_name()
@@ -51,6 +51,7 @@ fn part_path_for(download_root: &Path, dest: &Path) -> PathBuf {
     part
 }
 
+#[allow(clippy::too_many_arguments)]
 pub async fn download_media_to(
     service: &TelegramService,
     client: &grammers_client::Client,
@@ -283,15 +284,8 @@ pub(crate) async fn run_download_job(
                 }
                 if let Some(sec) = crate::tg::parse_flood_wait(&last_err) {
                     let waited = if let Ok(pool) = service.db().await {
-                        crate::tasks::wait_flood(
-                            &service,
-                            pool,
-                            task_id,
-                            &chat_title,
-                            sec,
-                            &token,
-                        )
-                        .await
+                        crate::tasks::wait_flood(&service, pool, task_id, &chat_title, sec, &token)
+                            .await
                     } else {
                         let cfg = crate::load_config(&service.inner.state).await;
                         let wait_u = sec.saturating_add(1).min(cfg.max_flood_wait.max(30) as u64);
@@ -333,4 +327,3 @@ pub(crate) async fn run_download_job(
         result: ok.ok_or(last_err),
     }
 }
-

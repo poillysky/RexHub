@@ -40,7 +40,12 @@ pub(crate) fn refresh_live_active(service: &TelegramService, task_id: i64, chat_
     );
 }
 
-pub(crate) fn clear_active_progress(service: &TelegramService, task_id: i64, message_id: i32, chat_title: &str) {
+pub(crate) fn clear_active_progress(
+    service: &TelegramService,
+    task_id: i64,
+    message_id: i32,
+    chat_title: &str,
+) {
     if let Some(map) = service.inner.active_progress.get(&task_id) {
         map.value().remove(&message_id);
     }
@@ -53,14 +58,9 @@ pub(crate) fn set_active_progress(
     message_id: i32,
     value: serde_json::Value,
 ) {
-    let map = service
-        .inner
-        .active_progress
-        .entry(task_id)
-        .or_default();
+    let map = service.inner.active_progress.entry(task_id).or_default();
     map.insert(message_id, value);
 }
-
 
 fn remove_empty_dirs(dir: &Path) -> bool {
     let Ok(entries) = std::fs::read_dir(dir) else {
@@ -142,7 +142,7 @@ pub fn list_resumable_parts(
         .into_iter()
         .map(|(base, (path, mid, size))| (path, mid, base, size))
         .collect();
-    out.sort_by(|a, b| b.3.cmp(&a.3));
+    out.sort_by_key(|x| std::cmp::Reverse(x.3));
     out
 }
 
@@ -181,10 +181,8 @@ pub fn cleanup_temp_group(
             };
             let size = entry.metadata().map(|m| m.len()).unwrap_or(0);
             let done = completed_basenames.contains(&base.to_lowercase());
-            if size == 0 || done {
-                if std::fs::remove_file(&path).is_ok() {
-                    removed += 1;
-                }
+            if (size == 0 || done) && std::fs::remove_file(&path).is_ok() {
+                removed += 1;
             }
         }
     }
@@ -234,7 +232,9 @@ pub fn reclaim_stray_parts(download_root: &Path, group_dir: &Path) -> usize {
     if moved > 0 {
         let _ = remove_empty_dirs(group_dir);
     }
-    cleanup_temp_for_group(download_root, group_dir.file_name().and_then(|s| s.to_str()).unwrap_or(""));
+    cleanup_temp_for_group(
+        download_root,
+        group_dir.file_name().and_then(|s| s.to_str()).unwrap_or(""),
+    );
     moved
 }
-

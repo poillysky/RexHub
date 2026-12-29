@@ -49,10 +49,7 @@ struct PendingItem {
     msg_date: String,
 }
 
-fn queue_index_item(
-    item: &PendingItem,
-    buf: &mut Vec<db::IndexWriteItem>,
-) {
+fn queue_index_item(item: &PendingItem, buf: &mut Vec<db::IndexWriteItem>) {
     let tags = organizer::extract_tags(&item.caption);
     buf.push(db::IndexWriteItem {
         message_id: item.message_id,
@@ -229,7 +226,7 @@ pub async fn scan_chat(
         if token.is_cancelled() {
             break;
         }
-        let mut iter = client.iter_messages(peer_ref.clone()).reverse(true);
+        let mut iter = client.iter_messages(peer_ref).reverse(true);
         if min_id > 0 {
             iter = iter.offset_id(min_id.min(i32::MAX as i64) as i32);
         }
@@ -336,7 +333,7 @@ pub async fn scan_chat(
                 let pending = pending_album.entry(gid).or_default();
                 pending.push(item);
                 if pending.len() == 1 {
-                    let cap = lookup_album_caption(&client, peer_ref.clone(), msg.id(), gid).await;
+                    let cap = lookup_album_caption(&client, peer_ref, msg.id(), gid).await;
                     if !cap.trim().is_empty() {
                         album_captions.insert(gid, cap.clone());
                         for mut p in pending_album.remove(&gid).unwrap_or_default() {
@@ -371,8 +368,7 @@ pub async fn scan_chat(
                 if !item.caption.trim().is_empty() {
                     flush_index_writes(&pool, &chat_id, &mut write_buf).await;
                     prev_caption_id =
-                        on_caption_seen(&pool, &chat_id, &item.caption, mid, prev_caption_id)
-                            .await;
+                        on_caption_seen(&pool, &chat_id, &item.caption, mid, prev_caption_id).await;
                 } else if write_buf.len() >= 80 {
                     flush_index_writes(&pool, &chat_id, &mut write_buf).await;
                 }
@@ -498,7 +494,17 @@ pub async fn index_meta_json(service: &TelegramService, chat_id: &str) -> serde_
             r.get::<i64, _>("auto_incremental") != 0,
             r.get::<i64, _>("auto_interval_min"),
         ),
-        None => (String::new(), None, 0, 0, 0, "idle".to_string(), None, false, 60),
+        None => (
+            String::new(),
+            None,
+            0,
+            0,
+            0,
+            "idle".to_string(),
+            None,
+            false,
+            60,
+        ),
     };
     json!({
         "ok": true,
@@ -536,10 +542,7 @@ pub async fn chat_latest_message_id(service: &TelegramService, chat_id: &str) ->
 }
 
 /// 评估索引覆盖率：本地高水位与群最新消息对比。
-pub async fn assess_index_coverage(
-    service: &TelegramService,
-    chat_id: &str,
-) -> serde_json::Value {
+pub async fn assess_index_coverage(service: &TelegramService, chat_id: &str) -> serde_json::Value {
     let meta = index_meta_json(service, chat_id).await;
     let media_count = meta
         .get("media_count")
@@ -634,8 +637,7 @@ pub async fn auto_scan_loop(service: TelegramService) {
                 let interval = interval_min.clamp(5, 24 * 60);
                 if let Some(raw) = last_scan_at.as_deref()
                     && let Ok(last) = chrono::DateTime::parse_from_rfc3339(raw)
-                    && (now - last.with_timezone(&chrono::Utc)).num_seconds()
-                        < interval * 60
+                    && (now - last.with_timezone(&chrono::Utc)).num_seconds() < interval * 60
                 {
                     continue;
                 }
@@ -666,7 +668,11 @@ pub async fn auto_scan_loop(service: TelegramService) {
 
 /// 索引/标签变化后通知该群组监控任务。
 pub fn notify_index_chat(service: &TelegramService, chat_id: &str) {
-    *service.inner.index_chat_ver.entry(chat_id.to_string()).or_insert(0) += 1;
+    *service
+        .inner
+        .index_chat_ver
+        .entry(chat_id.to_string())
+        .or_insert(0) += 1;
     service.chat_notify(chat_id).notify_waiters();
     service.invalidate_task_counts(None);
 }
@@ -699,10 +705,7 @@ pub fn index_bump_state(service: &TelegramService, chat_id: &str) -> (u64, u64) 
 
 const TAG_CACHE_TTL_SECS: u64 = 300;
 
-pub async fn index_tags_json(
-    service: &TelegramService,
-    chat_id: &str,
-) -> serde_json::Value {
+pub async fn index_tags_json(service: &TelegramService, chat_id: &str) -> serde_json::Value {
     if let Some(entry) = service.inner.tag_cache.get(chat_id)
         && entry.0.elapsed() < std::time::Duration::from_secs(TAG_CACHE_TTL_SECS)
     {
@@ -718,10 +721,7 @@ pub async fn index_tags_json(
     value
 }
 
-async fn build_index_tags_json(
-    service: &TelegramService,
-    chat_id: &str,
-) -> serde_json::Value {
+async fn build_index_tags_json(service: &TelegramService, chat_id: &str) -> serde_json::Value {
     let Ok(pool) = service.db().await else {
         return json!({"ok": false, "tags": [], "bundles": [], "manual_links": [], "blacklist": []});
     };
@@ -767,8 +767,7 @@ async fn build_index_tags_json(
                 }
             }
         }
-        let mut counts: std::collections::HashMap<String, usize> =
-            std::collections::HashMap::new();
+        let mut counts: std::collections::HashMap<String, usize> = std::collections::HashMap::new();
         let mut display: std::collections::HashMap<String, String> =
             std::collections::HashMap::new();
         for group in &groups {
@@ -776,8 +775,7 @@ async fn build_index_tags_json(
             if cleaned.len() < 2 {
                 continue;
             }
-            let mut key_parts: Vec<String> =
-                cleaned.iter().map(|t| t.to_lowercase()).collect();
+            let mut key_parts: Vec<String> = cleaned.iter().map(|t| t.to_lowercase()).collect();
             key_parts.sort();
             key_parts.dedup();
             if key_parts.len() < 2 {
@@ -787,15 +785,13 @@ async fn build_index_tags_json(
             *counts.entry(key.clone()).or_insert(0) += 1;
             display.entry(key).or_insert_with(|| cleaned.join("\u{1f}"));
         }
-        let mut manual_keys: std::collections::HashSet<String> =
-            std::collections::HashSet::new();
+        let mut manual_keys: std::collections::HashSet<String> = std::collections::HashSet::new();
         for link in &manual_links {
             let cleaned = organizer::strip_relation_blacklist(link, &blacklist);
             if cleaned.len() < 2 {
                 continue;
             }
-            let mut key_parts: Vec<String> =
-                cleaned.iter().map(|t| t.to_lowercase()).collect();
+            let mut key_parts: Vec<String> = cleaned.iter().map(|t| t.to_lowercase()).collect();
             key_parts.sort();
             key_parts.dedup();
             if key_parts.len() < 2 {
@@ -853,10 +849,7 @@ pub async fn index_tag_suggest_json(
     limit: i64,
 ) -> serde_json::Value {
     let base = index_tags_json(service, chat_id).await;
-    let related = base
-        .get("related")
-        .cloned()
-        .unwrap_or_else(|| json!({}));
+    let related = base.get("related").cloned().unwrap_or_else(|| json!({}));
     let query = q.trim().trim_start_matches('#').to_lowercase();
     let mut list: Vec<(String, i64, bool)> = Vec::new();
     if let Some(arr) = base.get("tags").and_then(|v| v.as_array()) {
@@ -873,7 +866,11 @@ pub async fn index_tag_suggest_json(
             list.push((tag.to_string(), count, low.starts_with(&query)));
         }
     }
-    list.sort_by(|a, b| b.2.cmp(&a.2).then_with(|| b.1.cmp(&a.1)).then_with(|| a.0.cmp(&b.0)));
+    list.sort_by(|a, b| {
+        b.2.cmp(&a.2)
+            .then_with(|| b.1.cmp(&a.1))
+            .then_with(|| a.0.cmp(&b.0))
+    });
     let limit = limit.clamp(1, 50) as usize;
     let out: Vec<serde_json::Value> = list
         .into_iter()
@@ -881,7 +878,7 @@ pub async fn index_tag_suggest_json(
         .map(|(tag, count, _)| {
             let rel = related
                 .get(&tag)
-                .or_else(|| related.get(&tag.to_lowercase()))
+                .or_else(|| related.get(tag.to_lowercase()))
                 .cloned()
                 .unwrap_or_else(|| json!([]));
             json!({"tag": tag, "count": count, "related": rel})
