@@ -131,7 +131,35 @@
 }
 
 .tg-scroll {
+  display: flex;
+  flex-direction: column;
   padding-top: 4px;
+}
+
+.tg-settings {
+  flex: 1;
+  min-height: 0;
+  padding-bottom: 16px;
+}
+
+.tg-card--fill {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.tg-card--fill .tg-tag-cloud--manage {
+  flex: 1;
+  min-height: 0;
+  max-height: none;
+  align-content: flex-start;
+  overflow-y: auto;
+}
+
+.tg-card--fill .tg-inline {
+  flex-shrink: 0;
 }
 
 .tg-section {

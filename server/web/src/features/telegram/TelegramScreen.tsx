@@ -4254,7 +4254,7 @@ function SettingsPanel({
       ) : null}
 
       {settingsTab === 'blacklist' ? (
-      <div className="tg-card">
+      <div className="tg-card tg-card--fill">
         <div className="tg-muted">这些标签不参与建夹与关联</div>
         <div className="tg-inline">
           <input
