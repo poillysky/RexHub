@@ -21,11 +21,8 @@
 }
 
 .login-screen {
-  --login-blue: var(--brand);
-  --login-blue-deep: var(--brand);
   --login-bg: var(--app-bg);
   --border: var(--hairline);
-  --brand: var(--login-blue);
   position: absolute;
   inset: 0;
   height: auto;
