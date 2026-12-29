@@ -19,8 +19,11 @@ import {
   tabFromHash,
 } from './nav/urlNav';
 
-/** 主 Tab：仓库 / 影视 / 片商 / 短剧 / 更多 */
-export const TAB_ROUTES = ['/', '/media', '/makers', '/drama', '/settings'] as const;
+/**
+ * 主 Tab：搜索 / 影视 / 片商 / Telegram / 更多
+ * 末尾保留 /drama 仅为兼容历史类型引用（短剧入口已下线，页面不再挂载）。
+ */
+export const TAB_ROUTES = ['/', '/media', '/makers', '/telegram', '/settings', '/drama'] as const;
 export type TabRoute = (typeof TAB_ROUTES)[number];
 
 function readTabFromLocation(): TabRoute | null {
@@ -115,13 +118,15 @@ export function TabProvider({ children }: { children: ReactNode }) {
 
       prepareTabSwitch();
 
-      // 点击导航栏按钮默认回到对应主页面：通知子页回到 Hub；
+      // 再次点击当前 Tab 才回到对应主页面（通知子页回到 Hub）；
+      // 切换到其他 Tab 时保留其上次浏览位置；
       // 程序化跳转（如影视/片商「搜索」跳首页结果页）传 reset:false，避免把目标页状态重置掉
-      if (opts?.reset !== false) {
+      const isSameTab = tab === activeTabRef.current;
+      if (opts?.reset !== false && isSameTab) {
         setReselectTab(tab);
         setTabReselect((n) => n + 1);
       }
-      if (tab === activeTabRef.current) return;
+      if (isSameTab) return;
 
       // 压一层历史：系统返回可以回到上一个浏览页面；
       // navPush 会触发 NAV_EVENT，activeTab 随地址栏更新。

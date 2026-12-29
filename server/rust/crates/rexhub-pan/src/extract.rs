@@ -555,6 +555,18 @@ fn candidate_passwords(configured: &str, preferred: &str) -> Vec<String> {
     out
 }
 
+/// 115 对已经预解析成功的压缩包再次 POST `/files/push_extract` 会返回 `unzip_status=6`
+/// （即便传的是错误密码或空密码），此时不能直接判定密码错误，需要用进度接口复核真实状态。
+fn resolve_push_status(push_status: i64, probed: Option<i64>) -> i64 {
+    if push_status == 6
+        && let Some(probed) = probed.filter(|s| (0..=4).contains(s))
+    {
+        probed
+    } else {
+        push_status
+    }
+}
+
 fn is_password_error(msg: &str) -> bool {
     [
         "密码错误",
@@ -1366,7 +1378,13 @@ async fn cloud_prepare_step(inner: &Arc<PanInner>, cfg: &ExtractConfigPublic, it
         while idx < passwords.len() {
             let push = push_extract(&client, &pick, &passwords[idx]).await;
             if push.get("ok").and_then(Value::as_bool) == Some(true) {
-                status = num_i64(push.get("unzipStatus")).unwrap_or(-1);
+                let raw_status = num_i64(push.get("unzipStatus")).unwrap_or(-1);
+                status = if raw_status == 6 {
+                    let prog = read_push_progress(&client, &pick).await;
+                    resolve_push_status(raw_status, num_i64(prog.get("unzipStatus")))
+                } else {
+                    raw_status
+                };
                 break;
             }
             let msg = str_of(push.get("message"));
@@ -2408,8 +2426,20 @@ async fn local_fallback(
 
 #[cfg(test)]
 mod candidate_tests {
-    use super::{candidate_passwords, verify_reason_of};
+    use super::{candidate_passwords, resolve_push_status, verify_reason_of};
     use serde_json::json;
+
+    #[test]
+    fn duplicate_push_status_is_rechecked() {
+        assert_eq!(resolve_push_status(6, Some(4)), 4);
+        assert_eq!(resolve_push_status(6, Some(1)), 1);
+        assert_eq!(resolve_push_status(6, Some(0)), 0);
+        assert_eq!(resolve_push_status(6, Some(6)), 6);
+        assert_eq!(resolve_push_status(6, None), 6);
+        assert_eq!(resolve_push_status(6, Some(-1)), 6);
+        assert_eq!(resolve_push_status(4, Some(6)), 4);
+        assert_eq!(resolve_push_status(-1, Some(4)), -1);
+    }
 
     #[test]
     fn verify_reason_reads_deferred_reason() {

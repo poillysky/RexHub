@@ -10,6 +10,7 @@ members = [
     "crates/rexhub-auth",
     "crates/rexhub-system",
     "crates/rexhub-mcp",
+    "crates/rexhub-telegram",
     "crates/rexhub-server",
 ]
 
@@ -30,6 +31,7 @@ rexhub-pan = { path = "crates/rexhub-pan" }
 rexhub-auth = { path = "crates/rexhub-auth" }
 rexhub-system = { path = "crates/rexhub-system" }
 rexhub-mcp = { path = "crates/rexhub-mcp" }
+rexhub-telegram = { path = "crates/rexhub-telegram" }
 
 # web / async
 axum = { version = "0.8.9", features = ["multipart", "macros", "http2"] }
@@ -86,6 +88,10 @@ zip = { version = "9", features = ["aes-crypto", "legacy-zip"] }
 sevenz-rust2 = { version = "0.30", features = ["aes256"] }
 tempfile = "3"
 fs2 = "0.4"
+
+# telegram
+grammers-client = { version = "0.12", features = ["proxy"] }
+grammers-session = { version = "0.12", default-features = false, features = ["serde"] }
 
 # misc
 chrono = { version = "0.4", features = ["serde"] }

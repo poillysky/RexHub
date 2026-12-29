@@ -5,7 +5,7 @@ import { AppShell, TabProvider, TabPane } from '@/shell';
 import { HomeScreen } from '@/features/home/HomeScreen';
 import { MediaScreen } from '@/features/media/MediaScreen';
 import { MakersScreen } from '@/features/makers/MakersScreen';
-import { DramaScreen } from '@/features/drama/DramaScreen';
+import { TelegramScreen } from '@/features/telegram/TelegramScreen';
 import { SettingsScreen } from '@/features/settings/SettingsScreen';
 import { registerServiceWorker } from '@/lib/pwa';
 import { AuthGate } from '@/providers/AuthGate';
@@ -30,8 +30,8 @@ export default function HomePage() {
             <TabPane tab="/makers">
               <MakersScreen />
             </TabPane>
-            <TabPane tab="/drama">
-              <DramaScreen />
+            <TabPane tab="/telegram">
+              <TelegramScreen />
             </TabPane>
             <TabPane tab="/settings">
               <SettingsScreen />

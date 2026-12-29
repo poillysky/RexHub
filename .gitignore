@@ -56,6 +56,9 @@ server/data/_debug/
 server/data/prefix_catalog/
 server/data/scrap_facets_snap/
 server/data/rexhub/
+server/data/telegram.session
+server/data/telegram-downloads/
+server/data/telegram-temp/
 server/backups/
 !server/data/.gitkeep
 !server/data/README.md
@@ -72,6 +75,7 @@ server/config/_export/
 # 参考资料（本地参考，不入库）
 refs/reference/
 refs/ios-modular/
+refs/telegramdl/
 
 # Figma 拉取产物与本地 token
 design/figma/out/

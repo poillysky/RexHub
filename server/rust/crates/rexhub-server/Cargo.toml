@@ -23,6 +23,7 @@ rexhub-pan.workspace = true
 rexhub-auth.workspace = true
 rexhub-system.workspace = true
 rexhub-mcp.workspace = true
+rexhub-telegram.workspace = true
 axum.workspace = true
 axum-core.workspace = true
 tower.workspace = true

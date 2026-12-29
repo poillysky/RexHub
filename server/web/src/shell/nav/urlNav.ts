@@ -13,6 +13,7 @@ const TAB_HASH: Record<TabRoute, string> = {
   '/': 'home',
   '/media': 'media',
   '/makers': 'makers',
+  '/telegram': 'telegram',
   '/drama': 'drama',
   '/settings': 'settings',
 };
@@ -21,7 +22,8 @@ const HASH_TO_TAB: Record<string, TabRoute> = {
   home: '/',
   media: '/media',
   makers: '/makers',
-  drama: '/drama',
+  telegram: '/telegram',
+  drama: '/telegram',
   settings: '/settings',
   // 首页内嵌板块沿用的旧 hash
   boards: '/',

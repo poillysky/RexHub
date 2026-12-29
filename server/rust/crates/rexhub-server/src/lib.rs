@@ -128,6 +128,13 @@ pub fn build_app_with_services(state: CoreState) -> (Router, PanService) {
     let search_svc = SearchService::new(state.clone());
     let media_svc = MediaService::new(state.clone());
     let pan_svc = PanService::new(state.clone());
+    let tg_svc = rexhub_telegram::TelegramService::new(state.clone());
+    if tokio::runtime::Handle::try_current().is_ok() {
+        let auto = tg_svc.clone();
+        tokio::spawn(async move {
+            auto.auto_reconnect().await;
+        });
+    }
 
     let backend = Arc::new(mcp_backend::RexhubMcpBackend {
         search: search_svc,
@@ -185,6 +192,7 @@ pub fn build_app_with_services(state: CoreState) -> (Router, PanService) {
         .merge(rexhub_search::router(state.clone()))
         .merge(rexhub_media::router(state.clone()))
         .merge(pan_svc.router())
+        .merge(tg_svc.router())
         .merge(mcp_routes)
         .fallback(fallback)
         .method_not_allowed_fallback(method_not_allowed)

@@ -7,7 +7,7 @@ import {
   Search,
   Clapperboard,
   Building2,
-  Drama,
+  Send,
   Settings,
   ChevronLeft,
 } from 'lucide-react';
@@ -21,7 +21,7 @@ const NAV_ITEMS: { tab: TabRoute; label: string; icon: typeof Search }[] = [
   { tab: '/', label: '搜索', icon: Search },
   { tab: '/media', label: '影视', icon: Clapperboard },
   { tab: '/makers', label: '片商', icon: Building2 },
-  { tab: '/drama', label: '短剧', icon: Drama },
+  { tab: '/telegram', label: 'Telegram', icon: Send },
   { tab: '/settings', label: '更多', icon: Settings },
 ];
 

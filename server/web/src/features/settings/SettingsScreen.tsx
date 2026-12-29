@@ -28,7 +28,6 @@ import { P2PSearchPanel } from './P2PSearchPanel';
 import { AvdbPanel } from './AvdbPanel';
 import { MoviePilotPanel } from './MoviePilotPanel';
 import { MoreplayPanel } from './MoreplayPanel';
-import { ShortDramaPanel } from './ShortDramaPanel';
 import { AppearancePanel } from './AppearancePanel';
 import type { P115PanelTab } from './p115PanelCache';
 import { SETTINGS_INTENT_EVENT, type SettingsIntent } from './settingsIntent';
@@ -45,7 +44,6 @@ type Panel =
   | 'avdb'
   | 'moviepilot'
   | 'moreplay'
-  | 'shortdrama'
   | 'network';
 type Accent = 'blue' | 'orange' | 'teal' | 'indigo' | 'green' | 'pink';
 
@@ -169,15 +167,6 @@ const SECTIONS: Section[] = [
         Icon: Clapperboard,
         accent: 'blue',
         logo: '/brand/moreplay.png',
-      },
-      {
-        id: 'shortdrama',
-        title: '短剧服务',
-        desc: '聚合短剧（常规 / 私密）',
-        tags: ['影视'],
-        Icon: Clapperboard,
-        accent: 'blue',
-        logo: '/brand/drama/hongguo.png',
       },
     ],
   },
@@ -337,9 +326,6 @@ export function SettingsScreen() {
       ) : null}
       {panel === 'moreplay' ? (
         <MoreplayPanel onBack={() => setPanel('hub')} />
-      ) : null}
-      {panel === 'shortdrama' ? (
-        <ShortDramaPanel onBack={() => setPanel('hub')} />
       ) : null}
       {panel === 'appearance' ? (
         <AppearancePanel onBack={() => setPanel('hub')} />
