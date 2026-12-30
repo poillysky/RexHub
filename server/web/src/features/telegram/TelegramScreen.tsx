@@ -2121,7 +2121,7 @@ function CreateTaskModal({
             <span className="tg-muted">
               {isMonitor
                 ? '监控模式对比本地索引与已下载文件，按标签/关键词补下差集（索引需先建立或自动扫描）'
-                : '按群消息时间顺序扫描并下载媒体，目录按 #标签 归类'}
+                : '按群消息时间顺序扫描并下载媒体，目录按标签归类'}
             </span>
           </div>
 
@@ -2608,7 +2608,7 @@ function TaskSettingsModal({
             <span className="tg-group__desc">
               {downloadMode === 'monitor'
                 ? '对比本地索引与已下载记录，持续补下新增命中'
-                : '按群消息流顺序扫描并下载，目录按 #标签 归类'}
+                : '按群消息流顺序扫描并下载，目录按标签归类'}
             </span>
           </div>
           <div className="tg-checks tg-checks--fill">
@@ -3943,6 +3943,7 @@ function SettingsPanel({
         failed_retry_interval_sec: Number(runtime.failed_retry_interval_sec) || 900,
         monitor_heartbeat_sec: Number(runtime.monitor_heartbeat_sec) || 600,
         max_flood_wait: Number(runtime.max_flood_wait) || 1800,
+        temp_cleanup_interval_sec: Number(runtime.temp_cleanup_interval_sec) || 7200,
         notify_enabled: Boolean(runtime.notify_enabled),
         notify_webhook: String(runtime.notify_webhook || ''),
       })) as Record<string, unknown>;
@@ -4210,6 +4211,21 @@ function SettingsPanel({
                   setRuntime((p) => ({
                     ...p,
                     monitor_heartbeat_sec: e.target.value,
+                  }))
+                }
+              />
+            </label>
+          </div>
+          <div className="tg-form__row">
+            <label className="tg-field">
+              <span>临时目录自动清理间隔（秒）</span>
+              <input
+                value={String(runtime.temp_cleanup_interval_sec ?? 7200)}
+                inputMode="numeric"
+                onChange={(e) =>
+                  setRuntime((p) => ({
+                    ...p,
+                    temp_cleanup_interval_sec: e.target.value,
                   }))
                 }
               />

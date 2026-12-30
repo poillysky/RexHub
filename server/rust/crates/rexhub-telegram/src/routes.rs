@@ -794,10 +794,8 @@ pub async fn delete_task(
         .unwrap_or_default();
     cancel_and_wait(&svc, task_id).await;
     if !task_title.trim().is_empty() {
-        crate::tasks::cleanup_temp_for_group(
-            &svc.inner.download_root,
-            &organizer::sanitize_name(&task_title, 120),
-        );
+        let group_name = organizer::sanitize_name(&task_title, 120);
+        crate::progress::remove_temp_group(&svc.inner.download_root, &group_name);
     }
     if let Err(e) = db::delete_task_rows(pool, task_id).await {
         return err_json(format!("删除失败：{e}"));
@@ -912,7 +910,7 @@ pub async fn reorganize_local(
         let _ = db::append_log(pool, task_id, &line).await;
         count += 1;
     }
-    // 单一 #标签 布局整理（扁平化日期子目录 / 收敛旧类型目录，含 temp 镜像）
+    // 单一标签布局整理（扁平化日期子目录 / 收敛旧类型目录，含 temp 镜像）
     count += crate::tasks::reorganize_group_layout(
         pool,
         task_id,
@@ -1119,6 +1117,7 @@ fn runtime_json(cfg: &TgConfig, svc: &TelegramService) -> Value {
         "failed_retry_interval_sec": cfg.failed_retry_interval_sec,
         "monitor_heartbeat_sec": cfg.monitor_heartbeat_sec,
         "max_flood_wait": cfg.max_flood_wait,
+        "temp_cleanup_interval_sec": cfg.temp_cleanup_interval_sec,
         "notify_enabled": cfg.notify_enabled,
         "notify_webhook": cfg.notify_webhook,
         "download_dir": svc.inner.download_root.to_string_lossy(),
@@ -1142,6 +1141,7 @@ pub async fn settings_defaults(State(svc): State<TelegramService>, headers: Head
             "max_retries": 3,
             "min_folder_title_len": 2,
             "max_flood_wait": cfg.max_flood_wait,
+            "temp_cleanup_interval_sec": cfg.temp_cleanup_interval_sec,
             "failed_retry_interval_sec": cfg.failed_retry_interval_sec,
             "monitor_heartbeat_sec": cfg.monitor_heartbeat_sec,
             "download_dir": svc.inner.download_root.to_string_lossy(),
@@ -1179,6 +1179,12 @@ pub async fn put_runtime(
     cfg.monitor_heartbeat_sec =
         as_i64(&body, "monitor_heartbeat_sec", cfg.monitor_heartbeat_sec).clamp(60, 86400);
     cfg.max_flood_wait = as_i64(&body, "max_flood_wait", cfg.max_flood_wait).clamp(60, 86400);
+    cfg.temp_cleanup_interval_sec = as_i64(
+        &body,
+        "temp_cleanup_interval_sec",
+        cfg.temp_cleanup_interval_sec,
+    )
+    .clamp(300, 86400);
     cfg.notify_enabled = as_bool(&body, "notify_enabled", cfg.notify_enabled);
     if let Some(s) = body.get("notify_webhook").and_then(Value::as_str) {
         cfg.notify_webhook = s.trim().to_string();
@@ -1187,6 +1193,7 @@ pub async fn put_runtime(
         return err_json(e);
     }
     svc.inner.slot_notify.notify_waiters();
+    svc.inner.temp_cleanup_notify.notify_waiters();
     ok_json(runtime_json(&cfg, &svc))
 }
 

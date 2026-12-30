@@ -222,6 +222,7 @@ pub struct TgConfig {
     pub failed_retry_interval_sec: i64,
     pub monitor_heartbeat_sec: i64,
     pub max_flood_wait: i64,
+    pub temp_cleanup_interval_sec: i64,
     pub notify_enabled: bool,
     pub notify_webhook: String,
 }
@@ -252,6 +253,10 @@ impl TgConfig {
                 .get("max_flood_wait")
                 .and_then(Value::as_i64)
                 .unwrap_or(1800),
+            temp_cleanup_interval_sec: v
+                .get("temp_cleanup_interval_sec")
+                .and_then(Value::as_i64)
+                .unwrap_or(7200),
             notify_enabled: v
                 .get("notify_enabled")
                 .and_then(Value::as_bool)
@@ -286,6 +291,7 @@ pub async fn save_config(state: &CoreState, cfg: &TgConfig) -> Result<(), String
         "failed_retry_interval_sec": cfg.failed_retry_interval_sec,
         "monitor_heartbeat_sec": cfg.monitor_heartbeat_sec,
         "max_flood_wait": cfg.max_flood_wait,
+        "temp_cleanup_interval_sec": cfg.temp_cleanup_interval_sec,
         "notify_enabled": cfg.notify_enabled,
         "notify_webhook": cfg.notify_webhook,
     });

@@ -220,13 +220,52 @@ async fn monitor_gap_query_filters() {
 }
 
 #[test]
+fn dead_temp_dirs_cleanup() {
+    let root = std::env::temp_dir().join(format!("rexhub-tg-deadtemp-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&root);
+    let downloads = root.join("telegram-downloads");
+    let temp = root.join("telegram-temp");
+    std::fs::create_dir_all(downloads.join("存活群")).unwrap();
+    // 存活群：一个可续传 .part、一个零字节 .part、一个非 .part、一个空壳子目录、
+    // 一个成品已存在的 .part
+    std::fs::create_dir_all(temp.join("存活群/空壳子")).unwrap();
+    std::fs::write(temp.join("存活群/a.mp4.part"), b"data").unwrap();
+    std::fs::write(temp.join("存活群/b.mp4.part"), b"").unwrap();
+    std::fs::write(temp.join("存活群/note.txt"), b"x").unwrap();
+    std::fs::write(downloads.join("存活群/done.mp4"), b"done").unwrap();
+    std::fs::write(temp.join("存活群/done.mp4.part"), b"data").unwrap();
+    // 已删除任务的孤儿群：即使有 .part 也不再可续录，整体清理
+    std::fs::create_dir_all(temp.join("已删群")).unwrap();
+    std::fs::write(temp.join("已删群/c.mp4.part"), b"data").unwrap();
+    // 运行中群：即使有零字节文件也整体跳过
+    std::fs::create_dir_all(temp.join("运行中群")).unwrap();
+    std::fs::write(temp.join("运行中群/d.mp4.part"), b"").unwrap();
+
+    let known: std::collections::HashSet<String> = ["存活群".to_string(), "运行中群".to_string()]
+        .into_iter()
+        .collect();
+    let mut running = std::collections::HashSet::new();
+    running.insert("运行中群".to_string());
+    let removed = crate::progress::cleanup_dead_temp_dirs(&downloads, &known, &running);
+    assert!(removed > 0);
+    assert!(temp.join("存活群/a.mp4.part").is_file());
+    assert!(!temp.join("存活群/b.mp4.part").exists());
+    assert!(!temp.join("存活群/note.txt").exists());
+    assert!(!temp.join("存活群/空壳子").exists());
+    assert!(!temp.join("存活群/done.mp4.part").exists());
+    assert!(!temp.join("已删群").exists());
+    assert!(temp.join("运行中群/d.mp4.part").is_file());
+    let _ = std::fs::remove_dir_all(&root);
+}
+
+#[test]
 fn folder_rules() {
     let mut blacklist = std::collections::HashSet::new();
     blacklist.insert("推荐".to_string());
     let parts = resolve_folder_parts("#风流狗尾巴 7.18自录", Some("VID_20260718.mp4"), &blacklist);
     assert_eq!(
         parts,
-        vec!["#风流狗尾巴".to_string(), "2026.7.18".to_string()]
+        vec!["风流狗尾巴".to_string(), "2026.7.18".to_string()]
     );
     let parts = resolve_folder_parts("没有标签", None, &blacklist);
     assert_eq!(parts, vec!["_未分类".to_string()]);
@@ -241,14 +280,14 @@ fn tag_union_merge_and_expand() {
         vec!["风流狗尾巴".to_string()],
     ];
     let map = build_tag_folder_map_from_groups(&groups, None, &blacklist);
-    assert_eq!(map.get("1").map(String::as_str), Some("#1 #2 #3"));
-    assert_eq!(map.get("3").map(String::as_str), Some("#1 #2 #3"));
+    assert_eq!(map.get("1").map(String::as_str), Some("1 2 3"));
+    assert_eq!(map.get("3").map(String::as_str), Some("1 2 3"));
     assert_eq!(
         map.get("风流狗尾巴").map(String::as_str),
-        Some("#风流狗尾巴")
+        Some("风流狗尾巴")
     );
     let folder = canonical_tag_folder(None, &["1".to_string()], Some(&map), &blacklist);
-    assert_eq!(folder, "#1 #2 #3");
+    assert_eq!(folder, "1 2 3");
     let expanded = expand_tags_via_cooccurrence(&["1".to_string()], &groups, &blacklist);
     assert_eq!(expanded, vec!["1", "2", "3"]);
 }
@@ -267,7 +306,7 @@ fn merge_related_disk_folders() {
     let groups = vec![vec!["1".to_string(), "2".to_string()]];
     let moves = merge_related_tag_folders(&dir, &groups, &blacklist);
     assert!(!moves.is_empty());
-    let merged = dir.join("#1 #2");
+    let merged = dir.join("1 2");
     assert!(merged.join("2026.7.18/f1.mp4").is_file());
     assert!(merged.join("2026.7.19/f2.mp4").is_file());
     assert!(!dir.join("#1").exists());

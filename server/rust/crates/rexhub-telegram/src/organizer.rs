@@ -265,12 +265,28 @@ pub fn format_merged_folder_name(tags: &[String]) -> String {
     if uniq.is_empty() {
         return "_未分类".to_string();
     }
-    let name = uniq
-        .iter()
-        .map(|t| format!("#{t}"))
-        .collect::<Vec<_>>()
-        .join(" ");
+    let name = uniq.join(" ");
     sanitize_name(&name, 180)
+}
+
+/// 从标签目录名解析标签（新布局无 `#` 前缀，兼容旧 `#标签` 目录名）。
+pub fn folder_name_tags(name: &str) -> Vec<String> {
+    let trimmed = name.trim();
+    if trimmed.is_empty() || trimmed == "_未分类" || looks_like_date_folder(trimmed) {
+        return Vec::new();
+    }
+    let mut out = Vec::new();
+    let mut seen = HashSet::new();
+    for raw in trimmed.split_whitespace() {
+        let tag = normalize_tag_name(raw.trim_start_matches('#'));
+        if tag.is_empty() {
+            continue;
+        }
+        if seen.insert(tag.to_lowercase()) {
+            out.push(tag);
+        }
+    }
+    out
 }
 
 // ---------------------------------------------------------------------------
@@ -494,7 +510,7 @@ fn tag_uf_from_group_dir(
                 continue;
             }
             if let Some(name) = p.file_name().and_then(|s| s.to_str()) {
-                let tags = strip_relation_blacklist(&extract_tags(name), blacklist);
+                let tags = strip_relation_blacklist(&folder_name_tags(name), blacklist);
                 if !tags.is_empty() {
                     uf.union_group(&tags);
                 }
@@ -581,7 +597,7 @@ pub fn resolve_related_folder_name(
     if let Some(map) = tag_folder_map {
         for t in &ordered {
             if let Some(mapped) = folder_map_lookup(map, t) {
-                let n = extract_tags(mapped).len() as i32;
+                let n = folder_name_tags(mapped).len() as i32;
                 if n > best_n {
                     best_n = n;
                     best = Some(mapped.clone());
@@ -590,7 +606,7 @@ pub fn resolve_related_folder_name(
         }
     }
     if let Some(best) = best {
-        let mut members = strip_relation_blacklist(&extract_tags(&best), blacklist);
+        let mut members = strip_relation_blacklist(&folder_name_tags(&best), blacklist);
         let have: HashSet<String> = members.iter().map(|m| m.to_lowercase()).collect();
         let extra: Vec<String> = ordered
             .into_iter()
@@ -625,7 +641,7 @@ pub fn canonical_tag_folder(
             let prev = folder_map_lookup(&mapping, &tag).cloned();
             let newer = prev
                 .as_ref()
-                .map(|p| extract_tags(&folder).len() >= extract_tags(p).len())
+                .map(|p| folder_name_tags(&folder).len() >= folder_name_tags(p).len())
                 .unwrap_or(true);
             if newer {
                 mapping.insert(tag.clone(), folder.clone());
@@ -782,7 +798,7 @@ pub fn collapse_legacy_media_dirs(group_dir: &std::path::Path) -> Vec<FolderMove
     moves
 }
 
-/// 将已有群组目录整理为 `#标签` 单一布局：扁平化日期子目录、收敛旧类型目录。
+/// 将已有群组目录整理为标签单一布局：扁平化日期子目录、收敛旧类型目录。
 pub fn reorganize_group_to_tag_layout(group_dir: &std::path::Path) -> Vec<FolderMove> {
     if !group_dir.is_dir() {
         return Vec::new();
@@ -867,7 +883,7 @@ pub fn merge_related_tag_folders(
             let p = entry.path();
             if p.is_dir()
                 && let Some(name) = p.file_name().and_then(|s| s.to_str())
-                && !extract_tags(name).is_empty()
+                && !folder_name_tags(name).is_empty()
             {
                 tag_dirs.push(p);
             }
@@ -886,7 +902,7 @@ pub fn merge_related_tag_folders(
         let Some(name) = d.file_name().and_then(|s| s.to_str()) else {
             continue;
         };
-        let tags = extract_tags(name);
+        let tags = folder_name_tags(name);
         let target = resolve_related_folder_name(&tags, Some(&tag_to_folder), blacklist);
         if !target.is_empty() && target != name && target != "_未分类" {
             plan.push((d.clone(), target));
@@ -1333,10 +1349,8 @@ mod tests {
             resolve_date_folder("7.18", Some("VID_20260718_x.mp4")),
             Some("2026.7.18".into())
         );
-        assert_eq!(
-            format_merged_folder_name(&["2".into(), "1".into()]),
-            "#1 #2"
-        );
+        assert_eq!(format_merged_folder_name(&["2".into(), "1".into()]), "1 2");
+        assert_eq!(folder_name_tags("#旧标签 新标签"), vec!["旧标签", "新标签"]);
         assert_eq!(sanitize_name("a/b:c", 120), "a_b_c");
     }
 }

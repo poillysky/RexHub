@@ -152,10 +152,12 @@ pub struct TelegramInner {
     pub tag_cache: DashMap<String, (std::time::Instant, serde_json::Value)>,
     pub download_root: std::path::PathBuf,
     pub auto_index_started: std::sync::atomic::AtomicBool,
+    pub temp_cleanup_started: std::sync::atomic::AtomicBool,
     pub index_chat_ver: DashMap<String, u64>,
     pub index_global_ver: std::sync::atomic::AtomicU64,
     pub active_tasks: std::sync::atomic::AtomicUsize,
     pub slot_notify: tokio::sync::Notify,
+    pub temp_cleanup_notify: tokio::sync::Notify,
     pub generations: DashMap<i64, u64>,
     pub active_progress: DashMap<i64, DashMap<i32, serde_json::Value>>,
     pub task_count_cache: DashMap<i64, (std::time::Instant, serde_json::Value)>,
@@ -188,10 +190,12 @@ impl TelegramService {
                 tag_cache: DashMap::new(),
                 download_root,
                 auto_index_started: std::sync::atomic::AtomicBool::new(false),
+                temp_cleanup_started: std::sync::atomic::AtomicBool::new(false),
                 index_chat_ver: DashMap::new(),
                 index_global_ver: std::sync::atomic::AtomicU64::new(0),
                 active_tasks: std::sync::atomic::AtomicUsize::new(0),
                 slot_notify: tokio::sync::Notify::new(),
+                temp_cleanup_notify: tokio::sync::Notify::new(),
                 generations: DashMap::new(),
                 active_progress: DashMap::new(),
                 task_count_cache: DashMap::new(),
@@ -373,6 +377,7 @@ impl TelegramService {
 
     pub async fn auto_reconnect(&self) {
         self.start_auto_index_loop();
+        self.start_temp_cleanup_loop();
         let mut resume_ids: Vec<i64> = Vec::new();
         if let Ok(pool) = self.db().await
             && let Ok(tasks) = db::list_tasks(pool).await
@@ -424,6 +429,54 @@ impl TelegramService {
             }
             self.start_auto_index_loop();
         }
+    }
+
+    /// 定时清理临时目录中无法再续录的死文件（启动立即执行一次，之后按配置间隔）。
+    pub fn start_temp_cleanup_loop(&self) {
+        if self
+            .inner
+            .temp_cleanup_started
+            .swap(true, std::sync::atomic::Ordering::SeqCst)
+        {
+            return;
+        }
+        let svc = self.clone();
+        tokio::spawn(async move {
+            loop {
+                svc.cleanup_dead_temp_once().await;
+                let cfg = load_config(&svc.inner.state).await;
+                let sec = cfg.temp_cleanup_interval_sec.clamp(300, 86400) as u64;
+                tokio::select! {
+                    _ = tokio::time::sleep(std::time::Duration::from_secs(sec)) => {}
+                    // 保存运行设置后立即按新间隔重新计时
+                    _ = svc.inner.temp_cleanup_notify.notified() => {}
+                }
+            }
+        });
+    }
+
+    pub async fn cleanup_dead_temp_once(&self) {
+        // 读取任务列表失败时宁可跳过，避免把可续录文件误判为孤儿
+        let Ok(pool) = self.db().await else {
+            return;
+        };
+        let Ok(tasks) = db::list_tasks(pool).await else {
+            return;
+        };
+        let mut known = std::collections::HashSet::new();
+        let mut running = std::collections::HashSet::new();
+        for t in tasks {
+            let group = organizer::sanitize_name(&t.chat_title, 120);
+            if t.status == "running" {
+                running.insert(group.clone());
+            }
+            known.insert(group);
+        }
+        let root = self.inner.download_root.clone();
+        let _ = tokio::task::spawn_blocking(move || {
+            progress::cleanup_dead_temp_dirs(&root, &known, &running);
+        })
+        .await;
     }
 
     pub fn start_auto_index_loop(&self) {

@@ -325,7 +325,7 @@ async fn resolve_caption(
     cap
 }
 
-/// 整理下载目录与临时目录为 `#标签` 单一布局，并同步改写历史路径。
+/// 整理下载目录与临时目录为标签单一布局，并同步改写历史路径。
 pub(crate) async fn reorganize_group_layout(
     pool: &sqlx::SqlitePool,
     task_id: i64,
@@ -980,7 +980,7 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
             .await;
         }
     }
-    // 启动前整理本地/临时目录为 #标签 单一布局（旧日期/类型目录迁移）
+    // 启动前整理本地/临时目录为标签单一布局（旧日期/类型目录迁移）
     let _ = reorganize_group_layout(
         &pool,
         task_id,

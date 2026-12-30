@@ -91,6 +91,129 @@ pub fn cleanup_temp_for_group(download_root: &Path, group_name: &str) {
     }
 }
 
+/// 删除临时目录中某个群组的全部残留（用于删除任务等不再续录的场景）。
+pub fn remove_temp_group(download_root: &Path, group_name: &str) {
+    let temp_group = download_root
+        .with_file_name("telegram-temp")
+        .join(group_name);
+    if temp_group.is_dir() {
+        let _ = std::fs::remove_dir_all(&temp_group);
+    }
+}
+
+/// 判断临时文件是否仍可续录：仅非空 `.part` 且对应成品文件尚未生成时才保留。
+fn temp_file_resumable(temp_group_root: &Path, download_group_dir: &Path, path: &Path) -> bool {
+    let Some(name) = path.file_name().and_then(|s| s.to_str()) else {
+        return false;
+    };
+    let Some(base) = name.strip_suffix(".part") else {
+        return false;
+    };
+    if base.is_empty() {
+        return false;
+    }
+    let size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
+    if size == 0 {
+        return false;
+    }
+    let rel = path.strip_prefix(temp_group_root).unwrap_or(path);
+    let rel_parent = rel.parent().unwrap_or(Path::new(""));
+    let dest = download_group_dir.join(rel_parent).join(base);
+    !dest.is_file()
+}
+
+/// 清理临时群组目录中的死文件（无法再续录的文件），清理后产生的空目录一并收掉。
+/// `download_group_dir` 为 None 表示该群组已无任何任务（孤儿群组），其文件全部为死文件。
+/// 返回是否仍有保留的文件。
+fn clean_dead_temp_tree(
+    dir: &Path,
+    temp_group_root: &Path,
+    download_group_dir: Option<&Path>,
+    removed: &mut usize,
+) -> bool {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return false;
+    };
+    let mut kept = false;
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Ok(ft) = entry.file_type() else {
+            kept = true;
+            continue;
+        };
+        if ft.is_dir() {
+            if clean_dead_temp_tree(&path, temp_group_root, download_group_dir, removed) {
+                kept = true;
+            } else if std::fs::remove_dir(&path).is_ok() {
+                *removed += 1;
+            }
+            continue;
+        }
+        if !ft.is_file() {
+            // 非普通文件保守保留
+            kept = true;
+            continue;
+        }
+        let resumable =
+            download_group_dir.is_some_and(|g| temp_file_resumable(temp_group_root, g, &path));
+        if resumable {
+            kept = true;
+        } else if std::fs::remove_file(&path).is_ok() {
+            *removed += 1;
+        }
+    }
+    kept
+}
+
+/// 自动清理临时目录中的死文件（无法再续录的文件），不误删可续录的 `.part`：
+/// - `known_groups` 中不存在的群组（任务已删除）其文件全部视为死文件；
+/// - 存活群组内仅保留可续录的 `.part`（>0 字节且对应成品文件尚未生成），
+///   零字节 `.part`、非 `.part`、成品已存在的 `.part` 均视为死文件；
+/// - 清理后产生的空目录一并收掉；`running_groups` 中运行中的群组整体跳过。
+///
+/// 返回清理的目录/文件数量。
+pub fn cleanup_dead_temp_dirs(
+    download_root: &Path,
+    known_groups: &std::collections::HashSet<String>,
+    running_groups: &std::collections::HashSet<String>,
+) -> usize {
+    let temp_root = download_root.with_file_name("telegram-temp");
+    if !temp_root.is_dir() {
+        return 0;
+    }
+    let mut removed = 0usize;
+    let Ok(entries) = std::fs::read_dir(&temp_root) else {
+        return 0;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        let Ok(ft) = entry.file_type() else {
+            continue;
+        };
+        if ft.is_dir() {
+            let Some(name) = path.file_name().and_then(|s| s.to_str()) else {
+                continue;
+            };
+            if running_groups.contains(name) {
+                continue;
+            }
+            let group_dir = known_groups
+                .contains(name)
+                .then(|| download_root.join(name));
+            let kept = clean_dead_temp_tree(&path, &path, group_dir.as_deref(), &mut removed);
+            if !kept && std::fs::remove_dir(&path).is_ok() {
+                removed += 1;
+            }
+            continue;
+        }
+        // 临时根目录下的散落文件不属于任何群组，无法被续录逻辑命中，视为死文件
+        if ft.is_file() && std::fs::remove_file(&path).is_ok() {
+            removed += 1;
+        }
+    }
+    removed
+}
+
 /// 临时目录中可续传的 `.part`：返回 (路径, 解析出的消息 ID, 最终文件名, 字节数)。
 pub fn list_resumable_parts(
     download_root: &Path,
