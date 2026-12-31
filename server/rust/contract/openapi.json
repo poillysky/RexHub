@@ -2437,7 +2437,7 @@
   },
   "info": {
     "title": "RexHub API",
-    "version": "1.0.18"
+    "version": "1.0.19"
   },
   "openapi": "3.1.0",
   "paths": {
