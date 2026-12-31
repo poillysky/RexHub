@@ -42,6 +42,8 @@ services:
       - ./data:/app/data
       # 私有配置（app.local.json：115 账号 / AI key / 资源库 DSN 等）
       - ./config:/app/config
+      # 备份文件（元库/资源库备份 zip 等）持久化
+      - ./backups:/app/backups
 
     dns:
       - 223.5.5.5

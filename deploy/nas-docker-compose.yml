@@ -83,6 +83,7 @@ services:
     volumes:
       - ./data:/app/data
       - ./config:/app/config
+      - ./backups:/app/backups
     dns:
       - 223.5.5.5
       - 8.8.8.8

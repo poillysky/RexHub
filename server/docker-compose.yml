@@ -39,6 +39,8 @@ services:
       - ./data:/app/data
       # 可选：app.local.json（资源库 DSN / AI key / 115 账号等），不填则用镜像内默认
       - ./config:/app/config
+      # 备份文件（元库/资源库备份 zip 等）持久化
+      - ./backups:/app/backups
     dns:
       - 223.5.5.5
       - 8.8.8.8
