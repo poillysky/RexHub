@@ -4,7 +4,7 @@
 
 ## 0. 版本号约定
 
-版本号格式 `X.Y.Z`（当前示例 `1.0.18`）。升版本时以下文件需全部同步替换：
+版本号格式 `X.Y.Z`（当前示例 `1.0.19`）。升版本时以下文件需全部同步替换：
 
 - `.github/workflows/docker-build.yml`（注释、workflow_dispatch 描述、`DEFAULT_VERSION`）
 - `deploy/docker-compose.rexhub.yml`（注释与 `image:`）
@@ -21,7 +21,7 @@
 一键替换（在仓库根目录执行）：
 
 ```bash
-OLD=1.0.17 NEW=1.0.18
+OLD=1.0.18 NEW=1.0.19
 for f in \
   .github/workflows/docker-build.yml \
   deploy/docker-compose.rexhub.yml \
@@ -121,3 +121,9 @@ curl -s -o /dev/null -w '%{http_code}\n' http://192.168.2.38:3020/
 
 - 功能：Telegram 本地录制目录去掉 `#` 前缀并兼容旧目录；新增临时目录死文件自动清理（仅删除无法续录的文件）；运行设置页新增「临时目录自动清理间隔（秒）」，默认 7200，范围 300–86400，保存后立即生效。
 - 流程：提交 `b890060`（功能）→ `5ce60cc`（release v1.0.18）→ tag `v1.0.18` → Actions 构建成功 → NAS 更新 compose 并部署 `poillysky/rexhub:1.0.18`，容器 healthy，`http://192.168.2.38:3020/` 返回 200。
+
+## 7. 本次发布记录（v1.0.19）
+
+- 功能：多源搜索去重规则优化（色花堂按 forum_id+tid 帖子维度保留同 hash 不同帖子、CloudSaver 保留全部网盘链接类型、去除仅按标题+大小的跨源误删）；P2P Search 无 ed2k 时用 40 位 info hash 生成 magnet 兜底；单源聚合预算提升至 35 秒；所有来源失败时展示错误提示与重试按钮；标签管理胶囊高度统一。
+- 流程：提交 `63d67fe`（功能）→ `fd5d86d`（release v1.0.19）→ tag `v1.0.19` → Actions 两次均 completed successfully → NAS 更新 compose 并部署 `poillysky/rexhub:1.0.19`，容器 healthy，`http://192.168.2.38:3020/` 返回 200；已停掉本机开发后端避免 Telegram 会话互顶。
+- NAS 执行 docker 需密码：`echo '<NAS密码>' | sudo -S docker ...`（密码见本机 `~/.dsh/skills/nas-assistant.md`，不写入仓库）。
