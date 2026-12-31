@@ -1223,6 +1223,11 @@
   max-height: 220px;
 }
 
+.tg-tag-cloud--manage .tg-tag {
+  height: 36px;
+  padding: 0 12px;
+}
+
 .tg-tag {
   display: inline-flex;
   align-items: center;

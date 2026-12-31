@@ -126,6 +126,36 @@ async fn scope_direct_validation_and_max_want() {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
+async fn scope_p2p_hash_only_builds_magnet_fallback() {
+    let ctx = make_ctx().await;
+    let (srv, mock) = start_p2p_mock().await;
+    ctx.state
+        .settings
+        .put(
+            "p2psearch",
+            json!({"enabled": true, "baseUrl": srv.base_url, "apiKey": "", "timeoutSec": 5}),
+        )
+        .await
+        .unwrap();
+    let hash = "0123456789ABCDEF0123456789ABCDEF01234567";
+    *mock.custom_rows.lock().unwrap() = Some(json!([
+        {"hash": hash, "filename": "仅 Hash 资源.mkv", "size": 123456}
+    ]));
+    let svc = SearchService::new(ctx.state.clone());
+    let out = svc
+        .run_scope_search(&json!({
+            "scope": "movie", "keyword": uniq("P2P磁力兜底"), "page": 1, "page_size": 10,
+            "source": "p2psearch"
+        }))
+        .await
+        .unwrap();
+    assert_eq!(out["sourceErrors"], json!({}));
+    let item = &out["items"][0];
+    assert_eq!(item["magnet"], json!(format!("magnet:?xt=urn:btih:{hash}")));
+    assert!(item["ed2k"].is_null());
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn scope_singleflight_success_computes_once_and_follower_timeout() {
     let ctx = make_ctx().await;
     let (srv, mock) = start_p2p_mock().await;
@@ -364,8 +394,8 @@ async fn scope_round_robin_merge_case_dedupe_and_sorts() {
         .collect();
     assert_eq!(
         titles,
-        vec!["A1", "P1", "A2", "P2", "A3", "P3"],
-        "round-robin interleaving + case-insensitive dedupe of trailing 'a1': {out}"
+        vec!["A1", "P1", "A2", "P2", "A3", "P3", "a1"],
+        "round-robin interleaving；同名同大小但 hash/链接不同的资源不再跨源误删: {out}"
     );
     assert_eq!(out["hasMore"], false);
     assert!(
@@ -427,6 +457,7 @@ async fn scope_round_robin_merge_case_dedupe_and_sorts() {
             "avdb",
             "avdb",
             "avdb",
+            "p2psearch",
             "p2psearch",
             "p2psearch",
             "p2psearch"
@@ -524,7 +555,7 @@ async fn scope_link_tail_dedupe_and_raw_more_has_more() {
         }))
         .await
         .unwrap();
-    assert_eq!(out_more["items"].as_array().unwrap().len(), 1);
+    assert_eq!(out_more["items"].as_array().unwrap().len(), 5);
     assert_eq!(
         out_more["hasMore"], true,
         "raw_more must keep hasMore true when source returned >= want: {out_more}"

@@ -67,6 +67,20 @@ export function HomeResultsBody({ h, scrollBodyRef, sentinelRef }: Props) {
               </button>
             </div>
           </div>
+        ) : h.scopeItems.length === 0 && sourceErrorText ? (
+          <div className="app-error">
+            <p>部分搜索来源请求失败，结果可能不完整</p>
+            <p>{sourceErrorText}</p>
+            <div className="app-actions" style={{ justifyContent: 'center' }}>
+              <button
+                type="button"
+                className="app-btn-secondary"
+                onClick={h.retrySearch}
+              >
+                重试
+              </button>
+            </div>
+          </div>
         ) : h.scopeItems.length === 0 ? (
           <div className="app-empty">
             <p>没有匹配结果</p>

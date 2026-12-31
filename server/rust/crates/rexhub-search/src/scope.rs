@@ -18,7 +18,7 @@ use crate::resource_service::{SearchParams, search_resources};
 pub const SCOPE_MAX_PAGE: i64 = 100;
 pub const SCOPE_MAX_PAGE_SIZE: i64 = 100;
 pub const SCOPE_MAX_WANT: i64 = 5000;
-const SCOPE_BUDGET_S: f64 = 25.0;
+const SCOPE_BUDGET_S: f64 = 35.0;
 const SCOPE_BUDGET_MAX_S: f64 = 60.0;
 const SCOPE_CACHE_TTL_S: u64 = 10;
 const SCOPE_CACHE_MAX: usize = 64;
@@ -411,13 +411,6 @@ fn keyword_terms(keyword: &str) -> Vec<String> {
     }
 }
 
-fn item_id_dedupe_key(row: &Value) -> (String, i64) {
-    (
-        py_str_or_empty(row.get("title")).trim().to_lowercase(),
-        row_val_i64(row.get("size")),
-    )
-}
-
 async fn fetch_bitmagnet(
     state: &CoreState,
     kw: &str,
@@ -441,7 +434,6 @@ async fn fetch_bitmagnet(
     .await?;
     let mut out = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
-    let mut seen_pairs: HashSet<(String, i64)> = HashSet::new();
     for row in data
         .get("items")
         .and_then(Value::as_array)
@@ -455,7 +447,7 @@ async fn fetch_bitmagnet(
         } else {
             ih_alt.trim().to_string()
         };
-        if info_hash.is_empty() || !seen.insert(info_hash.clone()) {
+        if info_hash.is_empty() || !seen.insert(info_hash.trim().to_uppercase()) {
             continue;
         }
         let name = py_str_or_empty(row.get("name"));
@@ -467,12 +459,6 @@ async fn fetch_bitmagnet(
         } else {
             info_hash.clone()
         };
-        let pair = item_id_dedupe_key(
-            &json!({"title": title, "size": row.get("size").cloned().unwrap_or(json!(0))}),
-        );
-        if !seen_pairs.insert(pair) {
-            continue;
-        }
         let magnet = {
             let m1 = py_str_or_empty(row.get("magnet"));
             if !m1.is_empty() {
@@ -544,12 +530,18 @@ async fn fetch_cloudsaver(
             .into_iter()
             .flatten()
         {
-            let uid = py_str_or_empty(row.get("id"));
-            let t_uid = py_str_or_empty(row.get("title"));
-            let uid = if uid.trim().is_empty() {
-                t_uid.trim().to_string()
+            let row_id = py_str_or_empty(row.get("id"));
+            let title_key = py_str_or_empty(row.get("title"));
+            let first_url = row
+                .get("links")
+                .and_then(Value::as_array)
+                .and_then(|a| a.first())
+                .map(|l| py_str_or_empty(l.get("url")))
+                .unwrap_or_default();
+            let uid = if row_id.trim().is_empty() {
+                format!("{}|{}", title_key.trim(), first_url.trim())
             } else {
-                uid.trim().to_string()
+                row_id.trim().to_string()
             };
             if !uid.is_empty() && !seen_rows.insert(uid) {
                 continue;
@@ -570,13 +562,6 @@ async fn fetch_cloudsaver(
         {
             let url = py_str_or_empty(link.get("url")).trim().to_string();
             if url.is_empty() {
-                continue;
-            }
-            let mut kind = py_str_or_empty(link.get("type")).trim().to_lowercase();
-            if kind.is_empty() {
-                kind = crate::cloudsaver_client::normalize_cloud_type("", &url);
-            }
-            if kind != "115" && kind != "magnet" {
                 continue;
             }
             let label_raw = py_str_or_empty(link.get("label"));
@@ -732,7 +717,6 @@ async fn fetch_sehuatang(
     let mut items: Vec<Value> = Vec::new();
     let mut fallbacks: Vec<Vec<(String, String)>> = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
-    let mut seen_pairs: HashSet<(String, i64)> = HashSet::new();
     let mut page = 1i64;
     let step = 20i64;
     while (items.len() as i64) < want {
@@ -799,8 +783,20 @@ async fn fetch_sehuatang(
             } else {
                 hard_id.clone()
             };
-            let pair = (title.trim().to_lowercase(), row_val_i64(row.get("size")));
-            if hard_id.is_empty() || !seen.insert(hard_id.clone()) || !seen_pairs.insert(pair) {
+            // 色花堂按帖子维度去重：同一 hash 出现在不同帖子时都要保留，不得互相拦截。
+            let forum_id = py_str_or_empty(row.get("forum_id")).trim().to_string();
+            let tid = row.get("tid").and_then(Value::as_i64).unwrap_or(0);
+            let post_key = if tid > 0 {
+                format!("{forum_id}:{tid}")
+            } else {
+                String::new()
+            };
+            let identity = if post_key.is_empty() {
+                hard_id.clone()
+            } else {
+                format!("{post_key}#{hard_id}")
+            };
+            if hard_id.is_empty() || !seen.insert(identity.clone()) {
                 continue;
             }
             let magnet = if !magnet_from_links.is_empty() {
@@ -850,7 +846,7 @@ async fn fetch_sehuatang(
             items.push(make_item(MakeItemArgs {
                 source: "sehuatang",
                 category: "torrent",
-                item_id: hard_id,
+                item_id: identity,
                 title,
                 size_bytes: row_val_i64(row.get("size")),
                 published: sehuatang_published(&row),
@@ -910,7 +906,6 @@ async fn fetch_avdb(
     let client = AvdbClient::new(state);
     let mut items = Vec::new();
     let mut seen: HashSet<String> = HashSet::new();
-    let mut seen_pairs: HashSet<(String, i64)> = HashSet::new();
     let mut page = 1i64;
     let step = TORRENT_LIMIT_MAX;
     while (items.len() as i64) < want {
@@ -944,14 +939,7 @@ async fn fetch_avdb(
             } else {
                 "未命名资源".to_string()
             };
-            let pair = (
-                title.trim().to_lowercase(),
-                row_val_i64(row.get("sizeBytes")),
-            );
             if !dedupe_key.is_empty() && !seen.insert(dedupe_key.clone()) {
-                continue;
-            }
-            if !seen_pairs.insert(pair) {
                 continue;
             }
             let links = if !download.is_empty()
@@ -1037,6 +1025,24 @@ async fn fetch_p2psearch(
             continue;
         }
         let ed2k = py_str_or_empty(row.get("ed2k")).trim().to_string();
+        // 优先使用上游返回的 magnet；缺失且无 ed2k 时用 40 位 info hash 兜底拼磁力链，
+        // 避免 P2P Search 条目在前端因没有任何下载链接而显示“暂无可用下载链接”。
+        let raw_magnet = py_str_or_empty(row.get("magnet")).trim().to_string();
+        let fallback_magnet = if ed2k.is_empty()
+            && info_hash.len() == 40
+            && info_hash.chars().all(|c| c.is_ascii_hexdigit())
+        {
+            format!("magnet:?xt=urn:btih:{info_hash}")
+        } else {
+            String::new()
+        };
+        let magnet = if raw_magnet.starts_with("magnet:") {
+            Some(raw_magnet)
+        } else if !fallback_magnet.is_empty() {
+            Some(fallback_magnet)
+        } else {
+            None
+        };
         let title_raw = py_str_or_empty(row.get("filename"));
         let title_alt = py_str_or_empty(row.get("title"));
         let title = if !title_raw.is_empty() {
@@ -1053,7 +1059,7 @@ async fn fetch_p2psearch(
             title,
             size_bytes: row_val_i64(row.get("size")),
             published: None,
-            magnet: None,
+            magnet,
             ed2k: if ed2k.is_empty() { None } else { Some(ed2k) },
             links: Vec::new(),
             thumb_url: None,
@@ -1385,24 +1391,44 @@ async fn compute_scope_search(
         }
     }
 
-    let mut seen: HashSet<(String, i64, String)> = HashSet::new();
+    let mut seen: HashSet<(String, String)> = HashSet::new();
     let mut deduped: Vec<Value> = Vec::new();
     for item in merged {
-        let size = row_val_i64(item.get("sizeBytes"));
-        let tail = if size != 0 {
-            String::new()
+        let source = py_str_or_empty(item.get("source"));
+        let hash = py_str_or_empty(item.get("hash")).trim().to_uppercase();
+        let first_url = item
+            .get("links")
+            .and_then(Value::as_array)
+            .and_then(|a| a.first())
+            .map(|l| py_str_or_empty(l.get("url")))
+            .filter(|s| !s.is_empty())
+            .or_else(|| {
+                ["magnet", "ed2k"]
+                    .iter()
+                    .map(|k| py_str_or_empty(item.get(*k)))
+                    .find(|s| !s.is_empty())
+            })
+            .unwrap_or_default();
+        // 合理去重：色花堂按帖子保留（同 hash 不同帖子不合并）；有 hash 的资源按 hash 合并；
+        // 无 hash 的资源按「标题+大小+首个链接」去重，避免同名同大小但链接不同的资源被误删。
+        let key = if source == "sehuatang" {
+            (
+                "sehuatang-post".to_string(),
+                py_str_or_empty(item.get("id")),
+            )
+        } else if !hash.is_empty() {
+            ("hash".to_string(), hash)
         } else {
-            item.get("links")
-                .and_then(Value::as_array)
-                .and_then(|a| a.first())
-                .map(|l| py_str_or_empty(l.get("url")))
-                .unwrap_or_default()
+            (
+                "link".to_string(),
+                format!(
+                    "{}|{}|{}",
+                    py_str_or_empty(item.get("title")).trim().to_lowercase(),
+                    row_val_i64(item.get("sizeBytes")),
+                    first_url
+                ),
+            )
         };
-        let key = (
-            py_str_or_empty(item.get("title")).trim().to_lowercase(),
-            size,
-            tail,
-        );
         if seen.insert(key) {
             deduped.push(item);
         }
