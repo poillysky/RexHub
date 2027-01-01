@@ -1054,6 +1054,10 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
         }
     }
     let mut runtime_groups: Vec<Vec<String>> = Vec::new();
+    // 标签共现展开成本高，热重载时仅在原始标签配置变化后才重新计算。
+    let mut raw_tags_snapshot: Option<Vec<String>> = None;
+    let mut expanded_tags_cache: Vec<String> = Vec::new();
+    let mut expanded_more_cache = false;
     let mut start_date = task.start_date.as_deref().and_then(parse_date_bound);
     let mut end_date = task.end_date.as_deref().and_then(parse_date_bound);
     let newest_first = task.download_order == "newest_first";
@@ -1340,24 +1344,39 @@ pub async fn run_task(service: TelegramService, task_id: i64, token: Cancellatio
                 cur_end_message_id = fresh.end_message_id;
                 start_date = fresh.start_date.as_deref().and_then(parse_date_bound);
                 end_date = fresh.end_date.as_deref().and_then(parse_date_bound);
-                let mut new_tags = organizer::normalize_tag_list(&fresh.include_tags);
+                let raw_tags = organizer::normalize_tag_list(&fresh.include_tags);
                 let new_kws = organizer::normalize_keyword_list(&fresh.caption_keywords);
-                let mut new_mode = if fresh.tag_match_mode.is_empty() {
+                let raw_mode = if fresh.tag_match_mode.is_empty() {
                     "any".to_string()
                 } else {
                     fresh.tag_match_mode.clone()
                 };
-                if !new_tags.is_empty() {
-                    let expanded = organizer::expand_tags_via_cooccurrence(
-                        &new_tags,
-                        &index_groups,
-                        &blacklist,
-                    );
-                    if expanded.len() > new_tags.len() {
-                        new_tags = expanded;
-                        new_mode = "any".to_string();
+                let (new_tags, expanded_more) = if raw_tags_snapshot.as_ref() == Some(&raw_tags) {
+                    (expanded_tags_cache.clone(), expanded_more_cache)
+                } else {
+                    let mut tags = raw_tags.clone();
+                    let mut more = false;
+                    if !tags.is_empty() {
+                        let expanded = organizer::expand_tags_via_cooccurrence(
+                            &tags,
+                            &index_groups,
+                            &blacklist,
+                        );
+                        if expanded.len() > tags.len() {
+                            tags = expanded;
+                            more = true;
+                        }
                     }
-                }
+                    raw_tags_snapshot = Some(raw_tags);
+                    expanded_tags_cache = tags.clone();
+                    expanded_more_cache = more;
+                    (tags, more)
+                };
+                let new_mode = if expanded_more {
+                    "any".to_string()
+                } else {
+                    raw_mode
+                };
                 let new_media: HashSet<String> = fresh
                     .media_types
                     .as_array()

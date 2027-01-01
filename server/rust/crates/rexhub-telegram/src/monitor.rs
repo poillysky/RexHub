@@ -303,7 +303,16 @@ pub(crate) async fn run_monitor_task(
     let mut logged_no_tags = false;
     let mut standby_logged = false;
     let mut runtime_groups: Vec<Vec<String>> = Vec::new();
-    let mut filters_snapshot = (include_tags.clone(), keywords.clone(), media_types.clone());
+    let mut filters_snapshot = (
+        include_tags.clone(),
+        keywords.clone(),
+        media_types.clone(),
+        tag_mode.clone(),
+    );
+    // 标签共现展开涉及全量标签组并查集，只在原始标签配置变化时重算，避免监控空转时每秒重复计算。
+    let mut raw_tags_snapshot: Option<Vec<String>> = None;
+    let mut expanded_tags_cache: Vec<String> = Vec::new();
+    let mut expanded_more_cache = false;
 
     // 确保本地索引存在；首次监控任务自动触发全量索引并展示索引进度
     let meta0 = crate::index::index_meta_json(&ctx.service, &ctx.task.chat_id).await;
@@ -469,28 +478,48 @@ pub(crate) async fn run_monitor_task(
                     .collect()
             })
             .unwrap_or_default();
-        let mut fresh_tags = raw_tags.clone();
-        let mut fresh_mode = if fresh.tag_match_mode.is_empty() {
+        let raw_mode = if fresh.tag_match_mode.is_empty() {
             "any".to_string()
         } else {
             fresh.tag_match_mode.clone()
         };
-        if !fresh_tags.is_empty() {
-            let expanded = organizer::expand_tags_via_cooccurrence(
-                &fresh_tags,
-                &ctx.index_groups,
-                &ctx.blacklist,
-            );
-            if expanded.len() > fresh_tags.len() {
-                fresh_tags = expanded;
-                fresh_mode = "any".to_string();
+        let (fresh_tags, expanded_more) = if raw_tags_snapshot.as_ref() == Some(&raw_tags) {
+            (expanded_tags_cache.clone(), expanded_more_cache)
+        } else {
+            let mut tags = raw_tags.clone();
+            let mut more = false;
+            if !tags.is_empty() {
+                let expanded = organizer::expand_tags_via_cooccurrence(
+                    &tags,
+                    &ctx.index_groups,
+                    &ctx.blacklist,
+                );
+                if expanded.len() > tags.len() {
+                    tags = expanded;
+                    more = true;
+                }
             }
-        }
+            raw_tags_snapshot = Some(raw_tags.clone());
+            expanded_tags_cache = tags.clone();
+            expanded_more_cache = more;
+            (tags, more)
+        };
+        let fresh_mode = if expanded_more {
+            "any".to_string()
+        } else {
+            raw_mode
+        };
         let filters_changed = fresh_tags != filters_snapshot.0
             || fresh_kws != filters_snapshot.1
-            || fresh_media != filters_snapshot.2;
+            || fresh_media != filters_snapshot.2
+            || fresh_mode != filters_snapshot.3;
         if filters_changed {
-            filters_snapshot = (fresh_tags.clone(), fresh_kws.clone(), fresh_media.clone());
+            filters_snapshot = (
+                fresh_tags.clone(),
+                fresh_kws.clone(),
+                fresh_media.clone(),
+                fresh_mode.clone(),
+            );
             include_tags = fresh_tags;
             keywords = fresh_kws;
             media_types = fresh_media;
@@ -553,20 +582,29 @@ pub(crate) async fn run_monitor_task(
                 }
                 sticky = None;
                 monitor_idle_live(&ctx);
-                let _ = db::patch_task(
-                    &ctx.pool,
-                    ctx.task_id,
-                    &TaskPatch {
-                        status: Some("running".into()),
-                        last_error: None,
-                        processed_count: Some(counters.processed),
-                        downloaded_count: Some(counters.downloaded),
-                        failed_count: Some(counters.failed),
-                        skipped_count: Some(counters.skipped),
-                        ..Default::default()
-                    },
-                )
-                .await;
+                // 状态与计数均未变化时不重复写库，避免空转心跳频繁触发磁盘写入。
+                if fresh.status != "running"
+                    || fresh.last_error.is_some()
+                    || fresh.processed_count != counters.processed
+                    || fresh.downloaded_count != counters.downloaded
+                    || fresh.failed_count != counters.failed
+                    || fresh.skipped_count != counters.skipped
+                {
+                    let _ = db::patch_task(
+                        &ctx.pool,
+                        ctx.task_id,
+                        &TaskPatch {
+                            status: Some("running".into()),
+                            last_error: None,
+                            processed_count: Some(counters.processed),
+                            downloaded_count: Some(counters.downloaded),
+                            failed_count: Some(counters.failed),
+                            skipped_count: Some(counters.skipped),
+                            ..Default::default()
+                        },
+                    )
+                    .await;
+                }
             } else {
                 let wanted_tags: Vec<String> = include_tags
                     .iter()
@@ -705,20 +743,28 @@ pub(crate) async fn run_monitor_task(
                     sticky = None;
                     standby_logged = false;
                     monitor_idle_live(&ctx);
-                    let _ = db::patch_task(
-                        &ctx.pool,
-                        ctx.task_id,
-                        &TaskPatch {
-                            status: Some("running".into()),
-                            last_error: None,
-                            processed_count: Some(counters.processed),
-                            downloaded_count: Some(counters.downloaded),
-                            failed_count: Some(counters.failed),
-                            skipped_count: Some(counters.skipped),
-                            ..Default::default()
-                        },
-                    )
-                    .await;
+                    if fresh.status != "running"
+                        || fresh.last_error.is_some()
+                        || fresh.processed_count != counters.processed
+                        || fresh.downloaded_count != counters.downloaded
+                        || fresh.failed_count != counters.failed
+                        || fresh.skipped_count != counters.skipped
+                    {
+                        let _ = db::patch_task(
+                            &ctx.pool,
+                            ctx.task_id,
+                            &TaskPatch {
+                                status: Some("running".into()),
+                                last_error: None,
+                                processed_count: Some(counters.processed),
+                                downloaded_count: Some(counters.downloaded),
+                                failed_count: Some(counters.failed),
+                                skipped_count: Some(counters.skipped),
+                                ..Default::default()
+                            },
+                        )
+                        .await;
+                    }
                 }
             }
         }
